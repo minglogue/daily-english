@@ -74,6 +74,7 @@ input{font:500 16px var(--f);width:100%;min-height:54px;border:0;border-radius:1
 /* character */
 .bot{display:block}.bot .eye{animation:blink 4s infinite;transform-origin:center;transform-box:fill-box}@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
 .talk .mo{animation:mo .28s infinite alternate;transform-origin:center;transform-box:fill-box}@keyframes mo{from{transform:scaleY(.35)}to{transform:scaleY(1.25)}}
+.gap{display:inline-block;min-width:92px;border-bottom:3px solid var(--blue);line-height:1}
 #toast{position:absolute;left:20px;right:20px;bottom:110px;z-index:12;background:var(--ink);color:#fff;border-radius:16px;padding:14px 18px;font-size:15px;animation:in .2s}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.conf{display:none}}
 </style>
@@ -260,11 +261,316 @@ x:['I use to live in Seoul.','I used to live in Seoul.','지난 이야기라서 
 q:[['I ___ to be shy.','used','use','am used','예전 상태는 used to'],['We used to ___ here.','live','living','lived','used to 뒤에는 원래 모양'],["I'm used to ___ early.",'getting up','get up','got up','익숙하다는 뜻일 때는 -ing'],['Did you ___ to play the piano?','use','used','using','did가 과거라서 use로 돌아와'],['He used to smoke, but now he ___.',"doesn't","didn't","isn't",'지금은 안 하니까 doesn\'t']],
 m:[['나는 예전에 부산에 살았어.','I used to live in Busan.'],['예전에는 커피를 안 좋아했어.',"I didn't use to like coffee."],['나는 일찍 일어나는 데 익숙해.',"I'm used to getting up early."]]}}
 ];
+/* daily words: word|뜻|sentence containing the word as written|번역 (three levels, taught in this order) */
+const BANK=[`
+wake up|일어나다|I wake up at six every day.|나는 매일 여섯 시에 일어나.
+tired|피곤한|I'm tired after work.|나는 퇴근하면 피곤해.
+hungry|배고픈|Are you hungry now?|지금 배고파?
+breakfast|아침 식사|I eat breakfast at home.|나는 집에서 아침을 먹어.
+late|늦은|Sorry, I'm late.|미안, 늦었어.
+early|일찍|She gets up early.|걔는 일찍 일어나.
+busy|바쁜|I'm busy this week.|나 이번 주에 바빠.
+free|한가한|Are you free on Sunday?|일요일에 한가해?
+station|역|Where is the station?|역이 어디야?
+bus stop|버스 정류장|The bus stop is over there.|버스 정류장은 저기야.
+ticket|표|I need one ticket.|표 한 장이 필요해.
+bathroom|화장실|Where is the bathroom?|화장실이 어디예요?
+water|물|Can I have some water?|물 좀 주세요.
+menu|메뉴판|Can I see the menu?|메뉴판 좀 볼 수 있을까요?
+order|주문하다|I'd like to order now.|지금 주문하고 싶어요.
+spicy|매운|This soup is spicy.|이 국은 매워.
+sweet|단|This cake is too sweet.|이 케이크는 너무 달아.
+delicious|맛있는|Dinner was delicious.|저녁이 맛있었어.
+cheap|싼|This bag is cheap.|이 가방은 싸.
+expensive|비싼|That hotel is expensive.|그 호텔은 비싸.
+buy|사다|I want to buy shoes.|나는 신발을 사고 싶어.
+pay|돈을 내다|Can I pay by card?|카드로 내도 돼요?
+open|열려 있는|Is the store open today?|오늘 가게 열려 있어?
+closed|닫힌|The museum is closed on Monday.|미술관은 월요일에 닫아.
+weather|날씨|The weather is nice today.|오늘 날씨가 좋아.
+rain|비|I don't like rain.|나는 비를 안 좋아해.
+cold|추운|It's cold outside.|밖이 추워.
+hot|더운|It's hot in here.|여기 안은 더워.
+umbrella|우산|Take your umbrella.|우산 가져가.
+phone|전화기|My phone is dead.|내 전화기가 꺼졌어.
+call|전화하다|I'll call you later.|나중에 전화할게.
+wait|기다리다|Please wait here.|여기서 기다려 주세요.
+help|돕다|Can you help me?|나 좀 도와줄래?
+look for|찾다|I look for my keys every morning.|나는 아침마다 열쇠를 찾아.
+find|찾아내다|I can't find my phone.|내 전화기를 못 찾겠어.
+lose|잃어버리다|Don't lose your ticket.|표 잃어버리지 마.
+forget|잊다|Don't forget your bag.|가방 잊지 마.
+remember|기억하다|I remember her name.|나는 그 사람 이름을 기억해.
+know|알다|I know this song.|나 이 노래 알아.
+think|생각하다|I think it's good.|나는 그게 좋다고 생각해.
+understand|이해하다|I don't understand this word.|이 단어가 이해가 안 돼.
+speak|말하다|I speak a little English.|나는 영어를 조금 말해.
+listen|듣다|I listen to music on the bus.|나는 버스에서 음악을 들어.
+read|읽다|I read before bed.|나는 자기 전에 읽어.
+write|쓰다|Please write your name here.|여기에 이름을 써 주세요.
+learn|배우다|I want to learn English.|나는 영어를 배우고 싶어.
+practice|연습하다|We practice every day.|우리는 매일 연습해.
+start|시작하다|Let's start now.|지금 시작하자.
+finish|끝내다|I finish work at six.|나는 여섯 시에 일을 끝내.
+sleep|자다|I sleep seven hours.|나는 일곱 시간 자.
+cook|요리하다|My husband can cook well.|우리 남편은 요리를 잘해.
+clean|청소하다|We clean the house on Saturday.|우리는 토요일에 집을 청소해.
+wash|씻다|I wash my hands before dinner.|나는 저녁 먹기 전에 손을 씻어.
+kitchen|부엌|He is in the kitchen.|걔는 부엌에 있어.
+bedroom|침실|The bedroom is small.|침실이 작아.
+window|창문|Please close the window.|창문 좀 닫아 줘.
+door|문|Someone is at the door.|문 앞에 누가 있어.
+family|가족|My family lives in Busan.|우리 가족은 부산에 살아.
+husband|남편|My husband likes travel.|우리 남편은 여행을 좋아해.
+wife|아내|His wife is a teacher.|걔 아내는 선생님이야.
+child|아이|The child is sleeping.|아이가 자고 있어.
+neighbor|이웃|Our neighbor is kind.|우리 이웃은 친절해.
+kind|친절한|You are so kind.|너 정말 친절하다.
+funny|웃긴|This show is really funny.|이 공연은 정말 웃겨.
+happy|행복한|I'm happy to see you.|널 봐서 행복해.
+sad|슬픈|The ending was sad.|결말이 슬펐어.
+angry|화난|Are you angry with me?|나한테 화났어?
+sick|아픈|I was sick yesterday.|나 어제 아팠어.
+hospital|병원|She works at a hospital.|걔는 병원에서 일해.
+medicine|약|Take this medicine after lunch.|점심 먹고 이 약을 먹어.
+walk|걷다|Let's walk to the park.|공원까지 걷자.
+run|달리다|I run in the morning.|나는 아침에 달려.
+drive|운전하다|I can't drive.|나는 운전을 못 해.
+turn left|왼쪽으로 돌다|Please turn left at the bank.|은행에서 왼쪽으로 도세요.
+near|가까이에|There is a cafe near my house.|우리 집 가까이에 카페가 있어.
+far|먼|Is it far from here?|여기서 멀어?
+map|지도|Look at the map.|지도를 봐.
+airport|공항|How do I get to the airport?|공항에 어떻게 가요?
+passport|여권|I need my passport.|나는 여권이 필요해.
+suitcase|여행 가방|My suitcase is heavy.|내 여행 가방은 무거워.
+heavy|무거운|This box is heavy.|이 상자는 무거워.
+light|가벼운|My bag is light.|내 가방은 가벼워.
+seat|자리|Is this seat taken?|이 자리 주인 있어요?
+stage|무대|I can see the stage well.|무대가 잘 보여.
+actor|배우|He is my favorite actor.|그 사람은 내가 제일 좋아하는 배우야.
+singer|가수|She is a great singer.|그 사람은 훌륭한 가수야.
+dance|춤추다|They dance so well.|저 사람들 춤을 정말 잘 춰.
+picture|사진|Can you take our picture?|우리 사진 좀 찍어 줄래요?
+color|색|What color do you like?|무슨 색 좋아해?
+draw|그리다|I draw on weekends.|나는 주말에 그림을 그려.
+paint|물감으로 그리다|I want to paint flowers.|나는 꽃을 그리고 싶어.
+beautiful|아름다운|What a beautiful city!|정말 아름다운 도시다!
+beach|해변|We went to the beach.|우리는 해변에 갔어.
+mountain|산|The mountain is so high.|산이 정말 높아.
+weekend|주말|How was your weekend?|주말 어땠어?
+birthday|생일|Today is my birthday.|오늘은 내 생일이야.
+present|선물|This present is for you.|이 선물은 너 거야.
+visit|방문하다|I want to visit London.|나는 런던을 방문하고 싶어.
+stay|머무르다|We stay here for three days.|우리는 여기서 사흘 머물러.
+together|함께|Let's study together.|함께 공부하자.
+`,`
+borrow|빌리다|Can I borrow your pen?|펜 좀 빌려도 돼?
+lend|빌려주다|I can lend you my umbrella.|내 우산 빌려줄 수 있어.
+reservation|예약|I have a reservation for two.|두 명 예약했어요.
+available|이용 가능한|Is this table available?|이 테이블 이용할 수 있어요?
+refund|환불|Can I get a refund?|환불받을 수 있을까요?
+exchange|교환하다|I'd like to exchange this shirt.|이 셔츠를 교환하고 싶어요.
+receipt|영수증|Do you need a receipt?|영수증 필요하세요?
+recommend|추천하다|What do you recommend?|뭘 추천하세요?
+prefer|더 좋아하다|I prefer tea to coffee.|나는 커피보다 차를 더 좋아해.
+decide|결정하다|I can't decide what to eat.|뭘 먹을지 결정을 못 하겠어.
+choose|고르다|You can choose the movie.|영화는 네가 골라도 돼.
+invite|초대하다|Let's invite them to dinner.|저녁에 걔네를 초대하자.
+introduce|소개하다|Let me introduce my friend.|내 친구를 소개할게.
+hang out|같이 놀다|Do you want to hang out tomorrow?|내일 같이 놀래?
+catch up|밀린 얘기를 나누다|We should catch up soon.|우리 조만간 밀린 얘기 좀 하자.
+run late|늦어지다|I always run late on Mondays.|나는 월요일마다 늦어져.
+pick up|데리러 가다|I'll pick up Tom at the station.|내가 역으로 톰을 데리러 갈게.
+drop off|내려 주다|Can you drop off this box at my office?|이 상자 내 사무실에 내려 줄래?
+on the way|가는 중인|I'm on the way home.|나 집에 가는 중이야.
+crowded|붐비는|The subway is so crowded.|지하철이 정말 붐벼.
+transfer|갈아타다|You have to transfer at City Hall.|시청역에서 갈아타야 해.
+delay|지연|There is a delay on Line 2.|2호선에 지연이 있어.
+departure|출발|What is the departure time?|출발 시간이 언제야?
+arrive|도착하다|We arrive at noon.|우리는 정오에 도착해.
+luggage|짐|Where can I leave my luggage?|짐을 어디에 맡길 수 있어요?
+sightseeing|관광|We went sightseeing all day.|우리는 하루 종일 관광했어.
+local|현지의|I love trying local food.|나는 현지 음식 먹어 보는 걸 좋아해.
+souvenir|기념품|I bought a souvenir for my mom.|엄마 드릴 기념품을 샀어.
+view|전망|The room has a great view.|그 방은 전망이 좋아.
+adventure|모험|The trip was a real adventure.|그 여행은 진짜 모험이었어.
+audience|관객|The audience loved the show.|관객이 공연을 정말 좋아했어.
+performance|공연|The performance starts at eight.|공연은 여덟 시에 시작해.
+lyrics|가사|I know all the lyrics.|나는 가사를 다 알아.
+rehearsal|리허설|They have a rehearsal today.|걔네는 오늘 리허설이 있어.
+character|등장인물|Which character do you like?|어떤 등장인물을 좋아해?
+scene|장면|The last scene made me cry.|마지막 장면 때문에 울었어.
+exhibition|전시회|There is a new exhibition downtown.|시내에 새 전시회가 있어.
+artist|예술가|Who is your favorite artist?|제일 좋아하는 예술가가 누구야?
+painting|그림|This painting is very old.|이 그림은 아주 오래됐어.
+impressive|인상적인|The stage design was impressive.|무대 디자인이 인상적이었어.
+boring|지루한|The first half was boring.|전반부는 지루했어.
+excited|신난|I'm excited about our trip.|우리 여행 때문에 신나.
+nervous|긴장한|I get nervous when I speak English.|나는 영어로 말할 때 긴장해.
+proud|자랑스러운|I'm proud of you.|네가 자랑스러워.
+worried|걱정하는|Are you worried about the test?|시험이 걱정돼?
+upset|속상한|Why are you upset?|왜 속상해?
+lonely|외로운|I felt lonely at first.|처음에는 외로웠어.
+comfortable|편안한|These shoes are comfortable.|이 신발은 편해.
+awkward|어색한|The silence was awkward.|침묵이 어색했어.
+polite|예의 바른|He is always polite.|걔는 항상 예의 발라.
+honest|솔직한|Thanks for being honest.|솔직하게 말해 줘서 고마워.
+patient|참을성 있는|My teacher is very patient.|우리 선생님은 참을성이 많아.
+stubborn|고집 센|My brother is so stubborn.|내 동생은 정말 고집이 세.
+generous|너그러운|Your aunt is very generous.|너희 이모는 정말 너그러우시다.
+promise|약속하다|I promise I'll be there.|거기 가겠다고 약속할게.
+argue|말다툼하다|We never argue about money.|우리는 돈 때문에 말다툼한 적이 없어.
+apologize|사과하다|I want to apologize for yesterday.|어제 일을 사과하고 싶어.
+forgive|용서하다|Please forgive me.|나를 용서해 줘.
+agree|동의하다|I agree with you.|네 말에 동의해.
+explain|설명하다|Can you explain it again?|다시 설명해 줄래?
+suggest|제안하다|I suggest we leave now.|지금 떠나는 걸 제안할게.
+complain|불평하다|He likes to complain about work.|걔는 일에 대해 불평하는 걸 좋아해.
+miss|그리워하다|I miss my old friends.|옛 친구들이 그리워.
+used to|예전에 ~하곤 했다|I used to play the piano.|나는 예전에 피아노를 치곤 했어.
+get used to|익숙해지다|You will get used to it.|곧 익숙해질 거야.
+look forward to|기대하다|I look forward to the weekend.|나는 주말을 기대해.
+give up|포기하다|Don't give up so soon.|그렇게 빨리 포기하지 마.
+figure out|알아내다|I can't figure out this map.|이 지도를 도무지 모르겠어.
+take care of|돌보다|I take care of my niece on Fridays.|나는 금요일마다 조카를 돌봐.
+get along|잘 지내다|We get along really well.|우리는 정말 잘 지내.
+grow up|자라다|Where did you grow up?|어디에서 자랐어?
+turn off|끄다|Please turn off the light.|불 좀 꺼 줘.
+throw away|버리다|Don't throw away the box.|그 상자 버리지 마.
+run out of|다 떨어지다|We always run out of milk.|우리는 늘 우유가 다 떨어져.
+groceries|장 본 것|I need to buy groceries.|나 장 봐야 해.
+laundry|빨래|I do the laundry on Sundays.|나는 일요일에 빨래를 해.
+chore|집안일|Which chore do you hate most?|제일 싫어하는 집안일이 뭐야?
+messy|지저분한|My desk is messy.|내 책상은 지저분해.
+leftovers|남은 음식|Let's eat the leftovers tonight.|오늘 밤엔 남은 음식을 먹자.
+recipe|요리법|This recipe is easy.|이 요리법은 쉬워.
+habit|습관|Reading is a good habit.|독서는 좋은 습관이야.
+schedule|일정|My schedule is full.|내 일정은 꽉 찼어.
+appointment|약속|I have a doctor's appointment.|나 병원 예약이 있어.
+deadline|마감|The deadline is Friday.|마감은 금요일이야.
+coworker|동료|My coworker is from Canada.|내 동료는 캐나다 사람이야.
+experience|경험|It was a great experience.|좋은 경험이었어.
+improve|나아지다|My English will improve.|내 영어는 나아질 거야.
+mistake|실수|Everyone makes a mistake sometimes.|누구나 가끔 실수해.
+pronunciation|발음|Your pronunciation is clear.|네 발음은 또렷해.
+mean|의미하다|What does this mean?|이게 무슨 의미야?
+save|저축하다|We save money for travel.|우리는 여행 가려고 돈을 저축해.
+afford|~할 여유가 있다|I can't afford a new car.|새 차를 살 여유가 없어.
+healthy|건강한|I want to stay healthy.|나는 건강하게 지내고 싶어.
+exercise|운동하다|I exercise three times a week.|나는 일주일에 세 번 운동해.
+sore|쑤시는|My legs are sore.|다리가 쑤셔.
+allergic|알레르기가 있는|I'm allergic to nuts.|나는 견과류 알레르기가 있어.
+pregnant|임신한|My sister is pregnant.|우리 언니는 임신했어.
+bedtime|잘 시간|It's past your bedtime.|네 잘 시간이 지났어.
+share|나누다|Let's share the dessert.|디저트 나눠 먹자.
+quiet|조용한|I found a quiet cafe.|조용한 카페를 찾았어.
+`,`
+reluctant|내키지 않는|He was reluctant to talk about it.|걔는 그 얘기를 내켜 하지 않았어.
+overwhelmed|벅찬|I feel overwhelmed at work.|나 일이 벅차.
+exhausted|녹초가 된|I was exhausted after the flight.|비행 후에 녹초가 됐어.
+grateful|고마워하는|I'm grateful for your help.|도와줘서 고마워.
+relieved|안심한|I'm relieved to hear that.|그 말을 들으니 안심이야.
+frustrated|답답한|I get frustrated when I can't find the words.|할 말이 안 떠오르면 답답해.
+curious|궁금한|I'm curious about your culture.|네 문화가 궁금해.
+thoughtful|사려 깊은|That was a thoughtful gift.|그건 사려 깊은 선물이었어.
+considerate|배려하는|Our neighbors are very considerate.|우리 이웃들은 배려심이 깊어.
+outgoing|외향적인|She is more outgoing than me.|걔는 나보다 외향적이야.
+reserved|내성적인|He seems reserved at first.|걔는 처음엔 내성적으로 보여.
+reliable|믿을 만한|We need a reliable car.|우리는 믿을 만한 차가 필요해.
+flexible|유연한|My working hours are flexible.|내 근무 시간은 유연해.
+spontaneous|즉흥적인|We took a spontaneous trip.|우리는 즉흥적인 여행을 갔어.
+memorable|기억에 남는|It was a memorable evening.|기억에 남는 저녁이었어.
+breathtaking|숨이 멎을 듯한|The view was breathtaking.|전망이 숨이 멎을 듯했어.
+authentic|진짜 그대로의|This place serves authentic Thai food.|여기는 진짜 태국 음식을 팔아.
+touristy|관광객이 많은|That area is too touristy.|그 지역은 관광객이 너무 많아.
+itinerary|여행 일정|Our itinerary is too tight.|우리 여행 일정이 너무 빡빡해.
+accommodation|숙소|Have you booked the accommodation?|숙소 예약했어?
+destination|목적지|Paris is a popular destination.|파리는 인기 있는 여행지야.
+jet lag|시차 적응 문제|I still have jet lag.|아직도 시차 적응이 안 됐어.
+layover|경유 시간|We have a six-hour layover in Dubai.|두바이에서 여섯 시간 경유해.
+wander|돌아다니다|I love to wander around old streets.|나는 오래된 거리를 돌아다니는 걸 좋아해.
+explore|탐험하다|Let's explore the old town.|구시가지를 탐험하자.
+plot|줄거리|The plot was hard to follow.|줄거리를 따라가기 어려웠어.
+adaptation|각색 작품|The musical is an adaptation of a novel.|그 뮤지컬은 소설을 각색한 작품이야.
+standing ovation|기립 박수|The cast got a standing ovation.|출연진은 기립 박수를 받았어.
+intermission|중간 휴식|Let's get drinks during intermission.|중간 휴식 때 마실 것 사자.
+cast|출연진|The whole cast was amazing.|출연진 전체가 대단했어.
+masterpiece|걸작|Critics call it a masterpiece.|평론가들은 그걸 걸작이라고 불러.
+sculpture|조각품|The sculpture is made of glass.|그 조각품은 유리로 만들어졌어.
+abstract|추상적인|I don't get abstract art.|나는 추상 미술을 잘 모르겠어.
+contemporary|현대의|She collects contemporary art.|걔는 현대 미술을 수집해.
+inspire|영감을 주다|Her stories inspire me.|그 사람 이야기는 내게 영감을 줘.
+interpret|해석하다|People interpret this painting differently.|사람들은 이 그림을 다르게 해석해.
+subtle|미묘한|There is a subtle difference.|미묘한 차이가 있어.
+vivid|생생한|I had a vivid dream.|생생한 꿈을 꿨어.
+overrated|과대평가된|I think that movie is overrated.|나는 그 영화가 과대평가됐다고 생각해.
+underrated|과소평가된|He is an underrated actor.|그 사람은 과소평가된 배우야.
+compromise|타협|We finally reached a compromise.|우리는 마침내 타협했어.
+misunderstanding|오해|It was just a misunderstanding.|그냥 오해였어.
+assume|추측하다|Don't assume he knows.|걔가 알 거라고 추측하지 마.
+admit|인정하다|I admit I was wrong.|내가 틀렸다는 걸 인정해.
+regret|후회하다|You won't regret it.|후회하지 않을 거야.
+convince|설득하다|I tried to convince my husband.|남편을 설득하려고 했어.
+appreciate|고맙게 여기다|I really appreciate your time.|시간 내 줘서 정말 고마워.
+encourage|격려하다|Good teachers encourage their students.|좋은 선생님은 학생을 격려해.
+support|지지하다|I'll support your decision.|네 결정을 지지할게.
+struggle|애먹다|I struggle with long sentences.|나는 긴 문장에 애먹어.
+overcome|극복하다|She worked hard to overcome her fear.|걔는 두려움을 극복하려고 노력했어.
+achieve|이루다|You can achieve your goal.|넌 목표를 이룰 수 있어.
+postpone|미루다|Can we postpone the meeting?|회의를 미룰 수 있을까?
+cancel|취소하다|I had to cancel my trip.|여행을 취소해야 했어.
+procrastinate|할 일을 미루다|I procrastinate when I'm stressed.|나는 스트레스받으면 할 일을 미뤄.
+prioritize|우선순위를 정하다|We need to prioritize our tasks.|우리는 일의 우선순위를 정해야 해.
+negotiate|협상하다|I want to negotiate my salary.|연봉을 협상하고 싶어.
+commute|통근|My commute takes an hour.|내 통근은 한 시간 걸려.
+burnout|번아웃|He quit because of burnout.|걔는 번아웃 때문에 그만뒀어.
+workload|업무량|My workload doubled this month.|이번 달 업무량이 두 배가 됐어.
+promotion|승진|She got a promotion last week.|걔는 지난주에 승진했어.
+raise|키우다|It takes patience to raise a child.|아이를 키우려면 인내심이 필요해.
+bilingual|두 언어를 쓰는|I want my kids to be bilingual.|아이들이 두 언어를 쓰면 좋겠어.
+fluent|유창한|He is fluent in three languages.|걔는 3개 국어가 유창해.
+accent|억양|I love your accent.|네 억양이 참 좋아.
+expression|표현|Is that a common expression?|그거 흔한 표현이야?
+slang|속어|I don't understand the slang.|나는 그 속어를 못 알아들어.
+come up with|생각해 내다|Can you come up with a better idea?|더 좋은 생각을 해 낼 수 있어?
+put off|미루다|Don't put off the call.|전화를 미루지 마.
+end up|결국 ~하게 되다|We always end up at the same cafe.|우리는 결국 늘 같은 카페에 가게 돼.
+bring up|말을 꺼내다|I didn't want to bring up money.|돈 얘기를 꺼내고 싶지 않았어.
+get over|극복하다|It took months to get over it.|그걸 극복하는 데 몇 달이 걸렸어.
+make up for|만회하다|Let me make up for last night.|어젯밤 일을 만회하게 해 줘.
+turn out|~인 것으로 드러나다|Things usually turn out fine.|일은 대개 괜찮게 풀려.
+keep in touch|연락하고 지내다|Let's keep in touch.|연락하고 지내자.
+open up|마음을 열다|It's hard for me to open up.|나는 마음을 여는 게 어려워.
+stand out|눈에 띄다|Her voice makes her stand out.|그 사람은 목소리 때문에 눈에 띄어.
+look down on|깔보다|Never look down on anyone.|절대 누구도 깔보지 마.
+live up to|기대에 부응하다|The show didn't live up to the hype.|그 공연은 떠들썩한 기대에 못 미쳤어.
+supposed to|~하기로 되어 있는|We are supposed to meet at five.|우리는 다섯 시에 만나기로 되어 있어.
+worth|~할 가치가 있는|The museum is worth a visit.|그 미술관은 가 볼 가치가 있어.
+essential|필수적인|Sleep is essential for health.|잠은 건강에 필수적이야.
+inevitable|피할 수 없는|Some mistakes are inevitable.|어떤 실수는 피할 수 없어.
+temporary|일시적인|It's only a temporary job.|그건 임시직일 뿐이야.
+significant|상당한|There was a significant change.|상당한 변화가 있었어.
+obvious|분명한|The answer was obvious.|답은 분명했어.
+ridiculous|터무니없는|That price is ridiculous.|그 가격은 터무니없어.
+suspicious|수상한|That email looks suspicious.|그 이메일은 수상해 보여.
+sensitive|예민한|My skin is very sensitive.|내 피부는 아주 예민해.
+genuine|진심 어린|He gave me a genuine smile.|걔는 내게 진심 어린 미소를 지었어.
+nostalgic|옛 추억에 젖은|This song makes me nostalgic.|이 노래를 들으면 옛 추억에 젖어.
+content|만족하는|I'm content with my life.|나는 내 삶에 만족해.
+perspective|관점|Travel changed my perspective.|여행이 내 관점을 바꿨어.
+tradition|전통|It's a family tradition.|그건 우리 집 전통이야.
+opportunity|기회|Don't miss this opportunity.|이 기회를 놓치지 마.
+consequence|결과|Every choice has a consequence.|모든 선택에는 결과가 따라.
+priority|우선순위|Family is my top priority.|가족이 내 최우선이야.
+boundary|경계|It's okay to set a boundary.|선을 그어도 괜찮아.
+meticulous|꼼꼼한|She is meticulous about details.|걔는 세부 사항에 꼼꼼해.
+resilient|회복력이 강한|Children are more resilient than we think.|아이들은 우리 생각보다 회복력이 강해.
+`].map((t,i)=>t.trim().split('\n').map(l=>{const[en,ko,s,k]=l.split('|');return{id:'v-'+en.replace(/ /g,'-'),en,ko,s,k,lv:i}})).flat();
 
 </script>
 <script>
 {
-const WEB_V=6;
+const WEB_V=7;
 const app=document.getElementById('app');
 const el=(t,p,...k)=>{const e=document.createElement(t);for(const a in p||{}){const v=p[a];if(a==='on')e.onclick=v;else if(a==='cls')e.className=v;else if(a==='html')e.innerHTML=v;else if(v===true)e.setAttribute(a,'');else if(v!==false&&v!=null)e.setAttribute(a,v)}e.append(...k.flat(9).filter(x=>x!=null&&x!==false&&x!==''));return e};
 const D=(c,...k)=>el('div',{cls:c},...k),T=(c,t)=>el('p',{cls:c},t);
@@ -291,7 +597,7 @@ const fail=e=>{console.error('save',e);toast('기록이 저장되지 않았어. 
 const put=(p,v)=>{const c=copy(v);queue=queue.then(()=>db.doc(p).set(c)).catch(fail)};
 const saveMeta=()=>local?ls.set('et-meta',META)||fail():put(path('meta'),META);
 /* home screen widget: word of the day, from what the learner is studying now */
-let wT;function widget(){if(!CAP?.StudyWidget)return;clearTimeout(wT);wT=setTimeout(()=>{if(!P?.level)return;const nx=nextLesson(),i=nx?nx[0]:0,near=[...UNITS.slice(i,i+3),...UNITS.slice(Math.max(0,i-2),i)].flatMap(u=>u.w);CAP.StudyWidget.update({data:JSON.stringify({words:near.map(w=>[w[0],w[1]])})}).catch(()=>{})},400)}
+let wT;function widget(){if(!CAP?.StudyWidget)return;clearTimeout(wT);wT=setTimeout(()=>{if(!P?.level)return;const near=newWords(10).map(w=>[w.en,w.ko]);CAP.StudyWidget.update({data:JSON.stringify({words:near.map(w=>[w[0],w[1]])})}).catch(()=>{})},400)}
 function saveP(){widget();if(local){ls.set('et-'+pid,P)||fail();return}if(pDirty)return;pDirty=true;const p=path(pid),me=P;queue=queue.then(()=>{pDirty=false;return db.doc(p).set(copy(me))}).catch(e=>{pDirty=false;fail(e)})}
 const wid=en=>en.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60);
 function saveW(...ws){ws.forEach(w=>words.set(w.id,w));if(local)ls.set('et-'+pid+'-w',[...words.values()])||fail();else ws.forEach(w=>put(path('lists/'+pid+'words/'+w.id),w))}
@@ -327,29 +633,48 @@ const WHY={not_granted:'마이크가 꺼져 있어. 설정에서 마이크를 �
 function micBtn(onText,o={}){const live=el('div',{cls:'say','aria-live':'polite'},o.idle||'눌러서 말하기'),b=el('button',{type:'button',cls:'mic','aria-label':'말하기'},ic('mic'));
  const icon=n=>b.replaceChildren(ic(n));
  b.onclick=()=>{alive();if(cur){if(cur.b===b)cur.stop();return}hush();const lang=o.lang||'en';
-  const s=cur={b,text:'',over:false,part(t){const x=(s.text+' '+t).trim();if(x)live.textContent=x},state(x){if(x==='listening'){b.className='mic on';icon('stop');live.textContent='듣고 있어. 다 말하면 눌러줘'}else{b.className='mic wait';live.textContent=x==='finishing'?'확인하는 중':'마이크 켜는 중'}},
+  const s=cur={b,text:'',over:false,part(t){const x=(s.text+' '+t).trim();if(x)live.textContent=x},state(x){if(x==='listening'){b.className='mic on';icon('stop');live.textContent='듣고 있어. 쉬었다 말해도 돼. 다 말하면 눌러줘'}else{b.className='mic wait';live.textContent=x==='finishing'?'확인하는 중':'마이크 켜는 중'}},
    end(r){if(s.over)return;s.over=true;if(cur===s)cur=null;b.className='mic';icon('mic');const t=s.text.trim();if(t){live.textContent=o.idle||'눌러서 말하기';onText(t)}else live.textContent=WHY[r]||'소리를 못 들었어. 다시 말해줘.'}};
   s.state('starting');
-  if(CAP?.SpeechRecognition){native(s,lang);return}
+  if(CAP?.SpeechRecognition){native(s,lang,o.target);return}
   if(dict){s.stop=()=>dict.stop();dict.start({language:lang}).catch(e=>{if(e?.code==='unavailable'&&lang==='en'&&SR){dict=null;s.end();live.textContent='한 번 더 눌러줘.'}else s.end(e?.code)});return}
   if(!SR)return s.end('unavailable');
   const r=new SR();r.lang=lang==='ko'?'ko-KR':'en-US';r.interimResults=true;let err='';
-  r.onresult=e=>{const f=[],p=[];for(const x of e.results)(x.isFinal?f:p).push(x[0].transcript);s.text=f.join(' ');s.part(p.join(' '))};
-  r.onerror=e=>err=/not-allowed/.test(e.error)?'not_granted':e.error==='no-speech'?'':'upstream_error';r.onend=()=>s.end(err);s.stop=()=>{s.state('finishing');r.stop()};s.state('listening');try{r.start()}catch{s.end('upstream_error')}};
+  r.onresult=e=>{const f=[],p=[];for(const x of e.results)(x.isFinal?f:p).push(x[0].transcript);s.text=[base,...f].filter(Boolean).join(' ');s.part(p.join(' '))};
+  r.onerror=e=>err=/not-allowed/.test(e.error)?'not_granted':e.error==='no-speech'?'':'upstream_error';let base='',pressed=false,empty=0;r.onend=()=>{if(s.over)return;const t=s.text.trim();if(t===base)empty++;else empty=0;base=t;if(err||pressed||empty>=(t?2:4)||o.target&&t&&match(o.target,t).rate>=.95)return s.end(err);try{r.start()}catch{s.end(err)}};s.stop=()=>{pressed=true;s.state('finishing');r.stop()};s.state('listening');try{r.start()}catch{s.end('upstream_error')}};
  return{b,live}}
-async function native(s,lang){const R=CAP.SpeechRecognition,hs=[];let best='';let iv,quietFor=0;const fin=r=>{clearInterval(iv);hs.forEach(h=>h.remove());if(s.over)return;s.text=best;s.end(r)};s.stop=()=>{s.state('finishing');R.stop().catch(()=>{});setTimeout(()=>fin(),900)};
+/* Android ends a turn at every short pause, so keep opening new turns until the learner presses stop or has said the whole target. */
+async function native(s,lang,target){const R=CAP.SpeechRecognition,N=CAP.StudySpeech,code=lang==='ko'?'ko-KR':'en-US',hs=[],got=[];let pressed=false,round=null,quietRounds=0;
+ const join=x=>[...got,x].filter(Boolean).join(' ');
+ const fin=r=>{hs.forEach(h=>h.remove());if(s.over)return;s.text=join('');s.end(r)};
+ s.stop=()=>{if(pressed)return;pressed=true;s.state('finishing');(N||R).stop().catch(()=>{});round?.closing(1800)};
+ const pick=alts=>target?alts.map(x=>[match(target,join(x)).rate,x]).reduce((a,b)=>b[0]>a[0]?b:a)[1]:alts[0];
+ const turn=()=>new Promise(res=>{let alts=[],t,poll,idle=0,over=false;const done=e=>{if(over)return;over=true;clearTimeout(t);clearInterval(poll);round=null;res({alts,e})};
+  round={heard(a,last){a=arr(a).filter(Boolean);if(a.length){alts=a;s.part(join(pick(a)));alive()}if(last||this.shut&&a.length)done()},shut:false,closing(ms){this.shut=true;clearTimeout(t);t=setTimeout(done,ms)},fail:done};
+  (N?N.start({language:code,hint:target||''}):R.start({language:code,maxResults:5,partialResults:true,popup:false})).catch(e=>done(String(e?.message||e)));
+  if(!N)poll=setInterval(async()=>{const on=await R.isListening().then(x=>x.listening,()=>false);idle=on?0:idle+1;if(idle>3)done()},500)});
  try{let p=await R.checkPermissions();if(p.speechRecognition!=='granted')p=await R.requestPermissions();if(p.speechRecognition!=='granted')return fin('not_granted');
-  hs.push(await R.addListener('partialResults',d=>{if(d.matches?.[0]){best=d.matches[0];s.part(best);alive()}}),await R.addListener('listeningState',d=>{if(d.status==='stopped')setTimeout(()=>fin(),1200)}));
-  if(s.over){hs.forEach(h=>h.remove());return}s.state('listening');await R.start({language:lang==='ko'?'ko-KR':'en-US',maxResults:3,partialResults:true,popup:false});iv=setInterval(async()=>{if(s.over)return fin();const on=await R.isListening().then(x=>x.listening,()=>false);quietFor=on?0:quietFor+1;if(quietFor>4)fin()},500)}catch(e){console.warn(e);fin('upstream_error')}}
+  if(N)hs.push(await N.addListener('speech',d=>{if(d.type==='partial')round?.heard(d.matches);else if(d.type==='final')round?.heard(d.matches,true);else round?.fail(d.code)}));
+  else hs.push(await R.addListener('partialResults',d=>round?.heard(d.matches)),await R.addListener('listeningState',d=>{if(d.status==='stopped')round?.closing(1500)}));
+  await new Promise(r=>setTimeout(r,200));let bad=0;
+  while(!s.over&&!pressed){s.state('listening');if(got.length)s.part(join(''));const t0=Date.now(),{alts,e}=await turn();if(s.over)break;
+   if(alts.length){got.push(pick(alts));quietRounds=0}else quietRounds++;
+   if(!alts.length&&Date.now()-t0<700&&++bad>4)return fin('upstream_error');
+   if(pressed||target&&got.length&&match(target,join('')).rate>=.95||quietRounds>=(got.length?2:5))break;await new Promise(r=>setTimeout(r,150))}
+  if(s.over)(N||R).stop().catch(()=>{});fin()}catch(e){console.warn(e);fin('upstream_error')}}
 const stopMic=()=>{if(cur){const c=cur;c.over=true;cur=null;try{c.stop()}catch{}}};
 
 const NUM={0:'zero',1:'one',2:'two',3:'three',4:'four',5:'five',6:'six',7:'seven',8:'eight',9:'nine',10:'ten'},LONG={"i'm":'i am',"you're":'you are',"we're":'we are',"they're":'they are',"he's":'he is',"she's":'she is',"it's":'it is',"that's":'that is',"what's":'what is',"let's":'let us',"don't":'do not',"doesn't":'does not',"didn't":'did not',"can't":'can not',cannot:'can not',"won't":'will not',"isn't":'is not',"aren't":'are not',"i'll":'i will',"i've":'i have',"i'd":'i would',gonna:'going to'};
 const norm=t=>t.toLowerCase().replace(/[’`]/g,"'").replace(/[^a-z0-9' ]+/g,' ').split(/\s+/).filter(Boolean);
 const flat=ws=>ws.flatMap((w,i)=>(LONG[w]||NUM[w]||w).split(' ').map(x=>[x,i]));
+/* near misses count: recognisers often mishear a learner by one or two letters */
+function lev(a,b){let p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=c}return p[b.length]}
+const SAME=[['to','too','two'],['for','four'],['a','an','the'],['their','there'],['see','sea'],['hear','here'],['one','won'],['no','know'],['right','write'],['wear','where'],['buy','by','bye'],['son','sun'],['its','it']];
+const near=(a,b)=>a===b||SAME.some(g=>g.includes(a)&&g.includes(b))||Math.min(a.length,b.length)>=4&&lev(a,b)<=(a.length>=7?2:1);
 /* which target words were recognised, in order */
 function match(target,heard){const words=target.split(/\s+/),A=flat(words.map(w=>norm(w).join(''))).filter(x=>x[0]),B=flat(norm(heard)),n=A.length,m=B.length,G=Array.from({length:n+1},()=>Array(m+1).fill(0));
- for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)G[i][j]=A[i][0]===B[j][0]?1+G[i+1][j+1]:Math.max(G[i+1][j],G[i][j+1]);
- const miss=new Set();let i=0,j=0,h=0;while(i<n){if(j<m&&A[i][0]===B[j][0]){h++;i++;j++}else if(j<m&&G[i][j+1]>G[i+1][j])j++;else{miss.add(A[i][1]);i++}}
+ for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)G[i][j]=near(A[i][0],B[j][0])?1+G[i+1][j+1]:Math.max(G[i+1][j],G[i][j+1]);
+ const miss=new Set();let i=0,j=0,h=0;while(i<n){if(j<m&&near(A[i][0],B[j][0])){h++;i++;j++}else if(j<m&&G[i][j+1]>G[i+1][j])j++;else{miss.add(A[i][1]);i++}}
  return{words,miss,rate:n?h/n:0}}
 
 /* ===== Claude ===== */
@@ -361,7 +686,7 @@ const LV=['','왕초보','기초','초중급','중급','중상급'];
 /* ===== frame ===== */
 let scr=0,tab='home';
 function mount(...k){scr++;hush();stopMic();app.replaceChildren(...k.flat().filter(Boolean));return scr}
-function tabs(){const due=dueList().length;return el('nav',{'aria-label':'메뉴'},[['home','홈','home'],['talk','대화','talk'],['rep','복습','rep'],['me','나','me']].map(([k,t,i])=>el('button',{type:'button',cls:tab===k?'on':'','aria-current':tab===k?'page':null,on:()=>open(k)},el('span',{style:'position:relative;display:block;height:24px'},ic(i),k==='rep'&&due>0&&el('span',{cls:'badge'},due>99?'99+':due)),t)))}
+function tabs(){const due=dueList().length+wDue().length;return el('nav',{'aria-label':'메뉴'},[['home','홈','home'],['talk','대화','talk'],['rep','단어','abc'],['me','나','me']].map(([k,t,i])=>el('button',{type:'button',cls:tab===k?'on':'','aria-current':tab===k?'page':null,on:()=>open(k)},el('span',{style:'position:relative;display:block;height:24px'},ic(i),k==='rep'&&due>0&&el('span',{cls:'badge'},due>99?'99+':due)),t)))}
 const open=k=>{tab=k;widget();({home,talk,rep:review,me})[k]()};
 function sheet(...k){const d=el('div',{cls:'dim',on:e=>e.target===d&&d.remove()},el('div',{cls:'sheet',role:'dialog','aria-modal':'true'},k));app.append(d);d.querySelector('button')?.focus({preventScroll:true});return()=>d.remove()}
 
@@ -402,6 +727,7 @@ function home(){const nx=nextLesson(),m=Math.floor(day().m),h=new Date().getHour
  mount(s,tabs());s.append(D('row',el('div',{cls:'grow'},el('h2',{},`${hi}, ${name()}`)),el('span',{cls:'pill','aria-label':`연속 ${streak()}일`},(()=>{const f=ic('fire');f.style.color='#f08a00';f.style.width='19px';return f})(),streak()+'일')));
  if(nx){const u=UNITS[nx[0]];s.append(D('hero',bot(104),T('','이어서 배우기'),el('h2',{},u.t),T('',`${KIND[nx[1]][0]} · 약 ${[7,6,8,5][nx[1]]}분`),D('goal',el('i',{style:`width:${Math.min(100,m/P.goal*100)}%`})),el('p',{style:'margin-top:8px'},`오늘 ${m}분 / ${P.goal}분`),btn(P.at?.i&&P.at.k===key(u,nx[1])?'이어서 하기':'시작하기',()=>lesson(...nx),'white')))}
  else s.append(D('hero',bot(104),el('h2',{},'모든 레슨 완료!'),T('','복습과 자유 대화로 계속 이어가자.'),btn('대화하러 가기',()=>open('talk'),'white')));
+ s.append(el('button',{type:'button',cls:'card tap',style:'margin:0 0 30px',on:()=>open('rep')},el('span',{cls:'ic'},ic('abc')),el('span',{cls:'grow'},el('h3',{},'오늘의 단어'),T('sub',`말 안 해도 돼 · 오늘 ${day().w||0}개 / ${wGoal()}개`)),ic('go')));
  UNITS.forEach((u,i)=>{if(u.lv!==stage){stage=u.lv;s.append(el('h2',{cls:'stage'},['','첫걸음','일상 넓히기','깊은 대화'][stage]))}
   s.append(el('section',{cls:'unit',id:'u'+i},D('uh',el('div',{},el('b',{},u.t),T('sub',u.s))),D('path',KIND.map(([t,icn],k)=>{const d=isDone(u,k),now=nx&&nx[0]===i&&nx[1]===k;return el('button',{type:'button',cls:'node'+(now?' now':d?' done':''),'aria-label':`${u.t} ${t}${d?' 완료':''}`,on:()=>peek(i,k)},el('span',{cls:'dot'},ic(d&&!now?'ok':icn)),t)}))))})}
 function peek(i,k){const u=UNITS[i],c=sheet(T('sub',u.t),el('h2',{},KIND[k][0]),T('ko',KIND[k][2]),btn(isDone(u,k)?'다시 하기':'시작하기',()=>{c();lesson(i,k)}))}
@@ -420,8 +746,8 @@ const fb=(ok,h,t)=>D('fb'+(ok?'':' w'),el('b',{},h),t&&T('',t));
 const sWords=ws=>a=>{a.show([T('ask','오늘 만날 단어'),D('',ws.map(([e,k])=>el('button',{type:'button',cls:'word tap',on:()=>say(e)},el('span',{style:'color:var(--blue);display:flex'},ic('ear')),el('b',{cls:'grow'},e),el('span',{cls:'sub'},k))))],btn('다 들어봤어',a.next))};
 const sPick=(q,right,wrong,o={})=>a=>{const opts=shuffle([right,...wrong].map((t,i)=>[t,!i])),bs=opts.map(([t,r])=>{const b=el('button',{type:'button',cls:'opt tap',on:()=>{bs.forEach((x,j)=>{x.disabled=true;if(opts[j][1])x.classList.add('r')});if(!r)b.classList.add('w');ding(r);a.score(r);o.rate?.(r);if(!r&&!o.once)a.again(sPick(q,right,wrong,{...o,once:true,rate:null}));if(o.audio||o.full)say(o.full||q);a.dock(fb(r,r?'정답!':'아쉬워',o.why||(!r?'정답: '+right:'')),btn('계속',a.next))}},t);return b});
  a.show([T('ask',o.ask||'알맞은 걸 골라줘'),o.audio?ear(q,'big'):T(o.ko?'big2':'en',q),D('col',bs)],o.audio?link('다시 듣기',()=>say(q)):null);if(o.audio)say(q)};
-function heard(target,t){const r=match(target,t);return{ok:r.rate>=.7,all:!r.miss.size,view:el('p',{cls:'en',style:'font-size:27px'},r.words.map((w,i)=>[el('span',{cls:r.miss.has(i)?'mis':'hit'},w),' ']))}}
-const speakDock=(a,target,done,skip)=>{const m=micBtn(t=>done(t));return[m.live,m.b,link(skip||'지금은 말하기 어려워',()=>{quietNow=true;toast('이번 레슨은 조용히 누르기로 바꿨어.');done(null)})]};
+function heard(target,t){const r=match(target,t);return{ok:r.rate>=.6,all:!r.miss.size,view:el('p',{cls:'en',style:'font-size:27px'},r.words.map((w,i)=>[el('span',{cls:r.miss.has(i)?'mis':'hit'},w),' ']))}}
+const speakDock=(a,target,done,skip)=>{const m=micBtn(t=>done(t),{target});return[m.live,m.b,link(skip||'지금은 말하기 어려워',()=>{quietNow=true;toast('이번 레슨은 조용히 누르기로 바꿨어.');done(null)})]};
 const sLearn=([en,ko,tip])=>a=>{const body=[T('ask','듣고 따라 말해봐'),D('row',ear(en),D('grow',T('en',en))),T('ko',ko),tip&&T('tip',tip)];
  const after=t=>{if(t==null)return a.show(body,btn('계속',a.next));const h=heard(en,t);ding(h.ok);a.show([T('ask','들린 대로 표시했어'),h.view,T('ko',ko)],[fb(h.ok,h.all?'완벽해!':h.ok?'좋아!':'한 번만 더 해보자',h.all?'':'빨간 단어를 조금 더 또렷하게 말해봐.'),h.ok?btn('계속',a.next):btn('다시 말하기',()=>{a.show(body,speakDock(a,en,after));say(en)}),!h.ok&&link('넘어가기',a.next)])};
  a.show(body,quiet()?btn('계속',a.next):speakDock(a,en,after));say(en)};
@@ -453,14 +779,33 @@ function lesson(ui,k){const u=UNITS[ui];quietNow=false;const others=(x,list,n=3)
  if(k===3)st=[sDialog(u.d,'한 번 듣고 시작하자'),sRole(u),...shuffle(u.p).slice(0,2).map(p=>sRecall(p[0],p[1]))];
  play(u.t,st,(r,t)=>{delete P.at;if(!isDone(u,k))P.dn=[...P.dn,key(u,k)];const d=day();d.s['l'+k]=(d.s['l'+k]||0)+1;P.from=ui;saveP();
   if(k===0){const add=[...u.w,...u.p].map(([en,ko])=>({id:wid(en),en,ko,box:0,due:ymd(1)})).filter(w=>!words.has(w.id));if(add.length)saveW(...add)}finish(r,t,u,k)},undefined,{from:P.at?.k===key(u,k)?P.at.i:0,save:i=>{P.at={k:key(u,k),i};saveP()}})}
-function finish(r,t,u,k){const nx=nextLesson(),c=D('conf',Array.from({length:36},(_,i)=>el('i',{style:`left:${Math.random()*100}%;background:${['#2457ff','#ffb800','#ff7a6b','#8aa6ff'][i%4]};animation-delay:${Math.random()*.6}s`})));
- mount(c,el('main',{cls:'body mid',style:'align-items:center;text-align:center'},bot(150,true),el('h1',{},r===t?'완벽하게 해냈어!':r/t>.7?'정말 잘했어!':'끝까지 해냈어!'),T('ko',u?`${u.t} · ${KIND[k][0]} 완료`:'오늘 복습 완료'),el('div',{cls:'stat',style:'width:100%;margin-top:10px'},[[t?`${r}/${t}`:'-','맞은 문제'],[Math.floor(day().m)+'분','오늘 공부'],[streak()+'일','연속']].map(([a,b])=>el('div',{},el('b',{},a),el('span',{cls:'sub'},b))))),
+function finish(r,t,u,k,label){const nx=nextLesson(),c=D('conf',Array.from({length:36},(_,i)=>el('i',{style:`left:${Math.random()*100}%;background:${['#2457ff','#ffb800','#ff7a6b','#8aa6ff'][i%4]};animation-delay:${Math.random()*.6}s`})));
+ mount(c,el('main',{cls:'body mid',style:'align-items:center;text-align:center'},bot(150,true),el('h1',{},r===t?'완벽하게 해냈어!':r/t>.7?'정말 잘했어!':'끝까지 해냈어!'),T('ko',u?`${u.t} · ${KIND[k][0]} 완료`:label||'오늘 복습 완료'),el('div',{cls:'stat',style:'width:100%;margin-top:10px'},[[t?`${r}/${t}`:'-','맞은 문제'],[Math.floor(day().m)+'분','오늘 공부'],[streak()+'일','연속']].map(([a,b])=>el('div',{},el('b',{},a),el('span',{cls:'sub'},b))))),
  D('dock',k===3&&sample&&btn('이 상황으로 자유롭게 대화하기',()=>chat({t:u.t,en:'a natural free version of this situation: '+u.d.map(x=>x[1]).join(' / ')}),'soft'),nx?btn('다음 레슨',()=>lesson(...nx)):'',link('홈으로',()=>open('home'))));ding(true)}
 
+/* ===== daily words: a silent quiz with spaced repetition ===== */
+const BW=new Map(BANK.map(w=>[w.id,w])),wGoal=()=>P.wg||10,wLv=()=>P.wl??[0,0,0,1,2,2][P.level],wSound=()=>P.ws??P.mode!=='quiet',wsay=t=>wSound()&&say(t);
+const newWords=n=>{const v=wLv(),k=w=>w.lv>=v?w.lv-v:3+v-w.lv;return BANK.filter(w=>!words.has(w.id)).sort((a,b)=>k(a)-k(b)).slice(0,n)},wDue=()=>[...words.values()].filter(w=>w.due<=today()&&BW.has(w.id)).map(w=>({...BW.get(w.id),box:w.box})),wLeft=()=>Math.max(0,wGoal()-(day().w||0));
+const kind=w=>/다$/.test(w.ko)?'v':/[한은는운린쁜픈른]$/.test(w.ko)?'a':'n';
+const decoys=(w,f)=>{const o=shuffle(BANK.filter(x=>x[f]!==w[f]&&x.ko!==w.ko&&Math.abs(x.lv-w.lv)<2)),k=kind(w);return[...o.filter(x=>kind(x)===k),...o].map(x=>x[f]).filter((x,i,l)=>l.indexOf(x)===i).slice(0,3)};
+const cut=w=>{const i=w.s.search(new RegExp('\\b'+w.en+'\\b'));return[w.s.slice(0,i),w.s.slice(i+w.en.length)]};
+const gap=(w,fill)=>{const[a,b]=cut(w);return el('p',{cls:'en',style:'font-size:25px;line-height:1.5'},a,el('span',{cls:fill?'hit':'gap'},fill||'\u00a0'),b)};
+function wRate(w,ok){const old=words.get(w.id),box=ok?Math.min(5,old?(old.box||0)+1:2):0;saveW({id:w.id,en:w.en,ko:w.ko,box,due:ymd(GAP[box])});if(!old){const d=day();d.w=(d.w||0)+1;const l=[...(P.wr||[]),ok?1:0].slice(-10),n=l.reduce((a,b)=>a+b,0);P.wr=l;if(l.length===10&&(n>=9&&wLv()<2||n<=2&&wLv()>0)){P.wl=wLv()+(n>=9?1:-1);P.wr=[];toast(n>=9?'잘하네! 다음부터 조금 더 어려운 단어가 나와.':'다음부터 조금 더 쉬운 단어가 나와.')}}saveP()}
+const wAfter=(a,w,ok,ask,note)=>{a.show([T('ask',ask),gap(w,w.en),T('ko',w.k),el('button',{type:'button',cls:'card tap',on:()=>say(w.en)},el('span',{cls:'ic'},ic('ear')),el('span',{cls:'grow'},el('h3',{},w.en),T('sub',w.ko)))],[fb(ok,note||(ok?'정답!':'이 단어야'),ok?'':'조금 뒤에 다시 나와.'),btn('계속',a.next)]);wsay(w.s)};
+const wDone=(a,w,ok,o,ask,note)=>{ding(ok);if(!o.once){a.score(ok);wRate(w,ok)}if(!ok)a.again(sCloze(w,{once:true}));wAfter(a,w,ok,ask,note)};
+const sCloze=(w,o={})=>a=>{const ask=o.fresh?'새 단어 · 빈칸에 뭐가 들어갈까?':'빈칸에 뭐가 들어갈까?',go=x=>wDone(a,w,x===w.en,o,ask);a.show([T('ask',ask),gap(w),T('ko',w.k),T('tip',w.ko),D('col',shuffle([w.en,...decoys(w,'en')]).map(x=>el('button',{type:'button',cls:'opt tap',on:()=>go(x)},x)))],link('잘 모르겠어',()=>go('')))};
+const sMean=w=>a=>{const go=x=>wDone(a,w,x===w.ko,{},'무슨 뜻일까?');a.show([T('ask','무슨 뜻일까?'),el('p',{cls:'en'},w.en),D('col',shuffle([w.ko,...decoys(w,'ko')]).map(x=>el('button',{type:'button',cls:'opt tap',on:()=>go(x)},x)))],link('잘 모르겠어',()=>go('')))};
+const sType=w=>a=>{const i=el('input',{id:'w-in',autocomplete:'off',autocapitalize:'none',spellcheck:'false',placeholder:w.en[0]+' …','aria-label':'빈칸에 들어갈 말'});let hinted=false;const go=()=>{const x=norm(i.value).join(' '),t=norm(w.en).join(' ');if(!x)return i.focus();const near1=x!==t&&t.length>4&&lev(x,t)===1;wDone(a,w,x===t||near1,{},'빈칸을 채워줘',near1?'거의 맞았어! 철자만 확인해봐':'')},f=el('form',{},i);f.onsubmit=e=>{e.preventDefault();go()};
+ a.show([T('ask','빈칸을 채워줘'),gap(w),T('ko',w.k),T('tip',w.ko),f],[btn('확인',go),D('row',link('힌트',()=>{i.placeholder=hinted?w.en:w.en.slice(0,Math.ceil(w.en.length/2))+' …';hinted=true}),link('잘 모르겠어',()=>wDone(a,w,false,{},'빈칸을 채워줘')))])};
+function daily(more){quietNow=false;const rev=shuffle(wDue()).slice(0,20).map(w=>(w.box||0)<2?sMean(w):sType(w)),fresh=newWords(more||wLeft()).map(w=>sCloze(w,{fresh:true})),st=[];while(rev.length||fresh.length){st.push(...rev.splice(0,2),...fresh.splice(0,2))}if(!st.length)return open('rep');
+ play('오늘의 단어',st,(r,t)=>{day().s.wd=1;saveP();finish(r,t,null,null,'오늘의 단어 완료')},()=>open('rep'),{from:0,save(){}})}
+function wHero(){const left=wLeft(),due=wDue().length,g=wGoal(),w=day().w||0,fresh=newWords(1).length;const done=!due&&(!left||!fresh);
+ return D('hero',bot(104),T('','오늘의 단어'),el('h2',{},done?'오늘 단어 끝!':`새 단어 ${Math.min(left,newWords(left).length)}개`+(due?` · 복습 ${due}개`:'')),el('p',{style:'margin-right:110px'},'말 안 해도 되는 퀴즈'),D('goal',el('i',{style:`width:${Math.min(100,w/g*100)}%`})),el('p',{style:'margin-top:8px'},`오늘 ${w}개 / ${g}개`),done?fresh?btn('10개 더 하기',()=>daily(10),'white'):T('','준비된 단어를 다 배웠어. 복습은 때가 되면 나와.'):btn(w?'이어서 하기':'시작하기',()=>daily(),'white'))}
+
 /* ===== review: spaced repetition ===== */
-const GAP=[1,2,4,8,16,35],dueList=()=>[...words.values()].filter(w=>w.due<=today());
+const GAP=[1,2,4,8,16,35],dueList=()=>[...words.values()].filter(w=>w.due<=today()&&!BW.has(w.id));
 function review(){const due=dueList(),all=words.size,ms=P.miss.length;const s=D('scroll');mount(s,tabs());
- s.append(el('h1',{style:'margin:6px 0 20px'},'복습'),due.length?D('hero',bot(104),T('','잊기 전에 다시 보기'),el('h2',{},`${due.length}개가 기다려`),T('','한 번에 최대 12개씩'),btn('복습 시작',()=>drill(due),'white')):el('div',{cls:'card',style:'margin-bottom:22px'},el('span',{cls:'ic'},ic('ok')),el('div',{},el('h3',{},'오늘 복습할 게 없어'),T('sub',all?'배운 말은 잊어버릴 때쯤 다시 나와.':'표현 레슨을 끝내면 여기에 쌓여.'))));
+ s.append(el('h1',{style:'margin:6px 0 20px'},'단어'),wHero(),el('h3',{style:'margin:0 0 10px'},'하루에 새 단어'),chips([5,10,20,30].map(x=>[x,x+'개']),v=>wGoal()===v,v=>P.wg=v),el('div',{style:'height:10px'}),chips([[true,'소리 켜기'],[false,'소리 끄기']],v=>wSound()===v,v=>P.ws=v),el('h3',{style:'margin:28px 0 10px'},'레슨 복습'),due.length?el('button',{type:'button',cls:'card tap',style:'margin-bottom:22px',on:()=>drill(due)},el('span',{cls:'ic'},ic('rep')),el('span',{cls:'grow'},el('h3',{},`${due.length}개 복습하기`),T('sub','레슨에서 배운 말을 다시 해봐')),ic('go')):el('div',{cls:'card',style:'margin-bottom:22px'},el('span',{cls:'ic'},ic('ok')),el('div',{},el('h3',{},'지금은 복습할 게 없어'),T('sub',all?'배운 말은 잊어버릴 때쯤 다시 나와.':'표현 레슨을 끝내면 여기에 쌓여.'))));
  if(ms)s.append(el('h3',{style:'margin:8px 0 10px'},'대화에서 고친 문장'),btn(`${Math.min(8,ms)}문장 다시 말하기`,()=>{const l=P.miss.slice(0,8);play('고친 문장',l.map(m=>sRecall(m.better,m.ko||m.orig,{rate:ok=>{if(ok){P.miss=P.miss.filter(x=>x!==m);saveP()}}})),finish,()=>open('rep'))},'soft'));
  if(all)s.append(el('h3',{style:'margin:26px 0 4px'},`배운 단어와 표현 ${all}개`),D('',[...words.values()].slice(-120).reverse().map(w=>el('button',{type:'button',cls:'word tap',on:()=>say(w.en)},el('span',{style:'color:var(--blue);display:flex'},ic('ear')),el('span',{cls:'grow'},el('b',{},w.en),T('sub',w.ko))))))}
 function drill(due){quietNow=false;const l=shuffle(due).slice(0,12),pool=[...words.values()];const rate=w=>ok=>{const c={...w};c.box=ok?Math.min(5,(w.box||0)+1):0;c.due=ymd(GAP[c.box]);saveW(c)};
