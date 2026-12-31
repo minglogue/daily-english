@@ -570,7 +570,7 @@ resilient|회복력이 강한|Children are more resilient than we think.|아이�
 </script>
 <script>
 {
-const WEB_V=8;
+const WEB_V=9;
 const app=document.getElementById('app');
 const el=(t,p,...k)=>{const e=document.createElement(t);for(const a in p||{}){const v=p[a];if(a==='on')e.onclick=v;else if(a==='cls')e.className=v;else if(a==='html')e.innerHTML=v;else if(v===true)e.setAttribute(a,'');else if(v!==false&&v!=null)e.setAttribute(a,v)}e.append(...k.flat(9).filter(x=>x!=null&&x!==false&&x!==''));return e};
 const D=(c,...k)=>el('div',{cls:c},...k),T=(c,t)=>el('p',{cls:c},t);
@@ -678,8 +678,28 @@ function match(target,heard){const words=target.split(/\s+/),A=flat(words.map(w=
  return{words,miss,rate:n?h/n:0}}
 
 /* ===== Claude ===== */
-const ERR={not_granted:'클로드 사용을 허용해야 대화할 수 있어. 새로고침하고 허용을 눌러줘.',rate_limited:'지금은 사용량이 다 찼어. 조금 뒤에 다시 해줘.',session_expired:'클로드에 다시 로그인해줘.'};
-async function ask(input,o={}){await ready.sample;if(!sample)throw{code:'off'};return sample.json(input,{cache:false,effort:'low',...o})}
+const ERR={not_granted:'클로드 사용을 허용해야 대화할 수 있어. 새로고침하고 허용을 눌러줘.',rate_limited:'지금은 사용량이 다 찼어. 조금 뒤에 다시 해줘.',session_expired:'클로드에 다시 로그인해줘.',busy:'잠깐 사이에 너무 많이 말했어. 1분 뒤에 다시 해줘.',day:'오늘 무료 대화를 다 썼어. 오후 5시쯤 다시 채워져. 그동안 레슨이나 단어를 하자.',key:'구글 키가 맞지 않아. 나 탭에서 키를 다시 넣어줘.',slow:'구글이 지금 바쁜가 봐. 조금 뒤에 다시 해줘.'};
+/* The installed app talks to Google's Gemini with the learner's own free key. The key stays on this phone. */
+const GEM='https://generativelanguage.googleapis.com/v1beta/models/',GMODELS=['gemini-3.5-flash-lite','gemini-3.1-flash-lite'];
+const gkey=()=>CAP?ls.get('et-gem'):null,ai=()=>!!(sample||gkey());
+async function gemini(input,{onText,key=gkey()}={}){const [sys,...rest]=input;if(rest[0]?.role!=='user')rest.unshift({role:'user',content:'(The call just connected.)'});
+ const body=JSON.stringify({systemInstruction:{parts:[{text:sys.content}]},contents:rest.map(m=>({role:m.role==='user'?'user':'model',parts:[{text:m.content}]})),generationConfig:{responseMimeType:'application/json',maxOutputTokens:2048}});let bad;
+ for(const model of GMODELS){const c=new AbortController();let t;const wait=()=>{clearTimeout(t);t=setTimeout(()=>c.abort(),20000)};wait();
+  try{const res=await fetch(GEM+model+':streamGenerateContent?alt=sse',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':key},body,signal:c.signal});
+   if(!res.ok){const e=await res.text();console.warn('gemini',model,res.status,e.slice(0,300));
+    if(res.status===401||res.status===403||/API_KEY_INVALID|API key/i.test(e))throw{code:'key',stop:true};
+    bad={code:res.status===429?(/PerDay/i.test(e)?'day':'busy'):'slow'};continue}
+   const rd=res.body.getReader(),dec=new TextDecoder();let buf='',text='';
+   const line=l=>{if(!l.startsWith('data:'))return;let j;try{j=JSON.parse(l.slice(5))}catch{return}for(const q of j.candidates?.[0]?.content?.parts||[])if(q.text&&!q.thought)text+=q.text};
+   for(;;){const{done,value}=await rd.read();wait();buf+=done?dec.decode():dec.decode(value,{stream:true});const L=buf.split(/\r?\n/);buf=done?'':L.pop();L.forEach(line);if(text)onText?.({text});if(done)break}
+   return JSON.parse(text.slice(text.indexOf('{'),text.lastIndexOf('}')+1))}
+  catch(e){if(e?.stop)throw e;bad=e?.code&&typeof e.code==='string'?e:{code:e?.name==='AbortError'||e?.name==='SyntaxError'?'slow':undefined}}finally{clearTimeout(t)}}
+ throw bad}
+function connect(done){const i=el('input',{id:'gem-key',placeholder:'키 붙여넣기','aria-label':'구글 키',autocomplete:'off',autocapitalize:'off',spellcheck:'false'}),msg=el('p',{cls:'sub','aria-live':'polite'}),go=btn('연결하기',async()=>{const key=i.value.replace(/\s/g,'');if(key.length<20)return msg.textContent='키를 붙여넣어줘.';go.disabled=true;msg.textContent='확인하는 중이야';
+  try{await gemini([{role:'user',content:'Reply only with the JSON {"ok":true}'},{role:'user',content:'Hello'}],{key});ls.set('et-gem',key);close();done?.()}catch(e){msg.textContent=e?.code==='key'?'이 키는 안 돼. 처음부터 끝까지 복사했는지 봐줘.':ERR[e?.code]||'확인하지 못했어. 인터넷을 확인해줘.'}go.disabled=false});
+ const close=sheet(el('h2',{},'AI 대화 연결'),el('p',{cls:'ko'},'구글에서 무료 키를 하나 만들어서 여기에 붙여넣으면 돼. 카드 등록은 하지 마. 그래야 돈이 안 나가.'),btn('구글에서 키 만들기',()=>{location.href='https://aistudio.google.com/apikey'},'soft'),i,msg,go,
+  T('sub','대화한 글은 구글로 보내지고, 무료에서는 구글이 AI를 개선하는 데 쓰거나 사람이 볼 수 있어. 전화번호나 주소 같은 건 말하지 마. 키는 이 폰에만 저장돼.'),gkey()&&link('연결 끊기',()=>{ls.del('et-gem');close();done?.()}))}
+async function ask(input,o={}){await ready.sample;if(!sample&&gkey())return gemini(input,o);if(!sample)throw{code:'off'};return sample.json(input,{cache:false,effort:'low',...o})}
 const LVEN=['','absolute beginner: 3-6 word sentences, only the most common words','elementary: short simple sentences, everyday words','pre-intermediate: simple connected sentences','intermediate: natural everyday English','upper intermediate: fully natural English'];
 const LV=['','왕초보','기초','초중급','중급','중상급'];
 
@@ -782,7 +802,7 @@ function lesson(ui,k){const u=UNITS[ui];quietNow=false;const others=(x,list,n=3)
   if(k===0){const add=[...u.w,...u.p].map(([en,ko])=>({id:wid(en),en,ko,box:0,due:ymd(1)})).filter(w=>!words.has(w.id));if(add.length)saveW(...add)}finish(r,t,u,k)},undefined,{from:P.at?.k===key(u,k)?P.at.i:0,save:i=>{P.at={k:key(u,k),i};saveP()}})}
 function finish(r,t,u,k,label){const nx=nextLesson(),c=D('conf',Array.from({length:36},(_,i)=>el('i',{style:`left:${Math.random()*100}%;background:${['#2457ff','#ffb800','#ff7a6b','#8aa6ff'][i%4]};animation-delay:${Math.random()*.6}s`})));
  mount(c,el('main',{cls:'body mid',style:'align-items:center;text-align:center'},bot(150,true),el('h1',{},r===t?'완벽하게 해냈어!':r/t>.7?'정말 잘했어!':'끝까지 해냈어!'),T('ko',u?`${u.t} · ${KIND[k][0]} 완료`:label||'오늘 복습 완료'),el('div',{cls:'stat',style:'width:100%;margin-top:10px'},[[t?`${r}/${t}`:'-','맞은 문제'],[Math.floor(day().m)+'분','오늘 공부'],[streak()+'일','연속']].map(([a,b])=>el('div',{},el('b',{},a),el('span',{cls:'sub'},b))))),
- D('dock',k===3&&sample&&btn('이 상황으로 자유롭게 대화하기',()=>chat({t:u.t,en:'a natural free version of this situation: '+u.d.map(x=>x[1]).join(' / ')}),'soft'),nx?btn('다음 레슨',()=>lesson(...nx)):'',link('홈으로',()=>open('home'))));ding(true)}
+ D('dock',k===3&&ai()&&btn('이 상황으로 자유롭게 대화하기',()=>chat({t:u.t,en:'a natural free version of this situation: '+u.d.map(x=>x[1]).join(' / ')}),'soft'),nx?btn('다음 레슨',()=>lesson(...nx)):'',link('홈으로',()=>open('home'))));ding(true)}
 
 /* ===== daily words: a silent quiz with spaced repetition ===== */
 const BW=new Map(BANK.map(w=>[w.id,w])),wGoal=()=>P.wg||10,wLv=()=>P.wl??[0,0,0,1,2,2][P.level],wSound=()=>P.ws??P.mode!=='quiet',wsay=t=>wSound()&&say(t);
@@ -815,17 +835,17 @@ function drill(due){quietNow=false;const l=shuffle(due).slice(0,12),pool=[...wor
 /* ===== free conversation ===== */
 const SC=[['둘이서 부부 대화','폰 하나로 번갈아 말해요','two',null,true],['오늘 하루 수다','편하게 아무 이야기나','talk','free friendly conversation about the learner\'s day and interests'],['외국인 친구와 약속 잡기','만날 날을 정해봐요','two','a new foreign friend and the learner get to know each other and plan to hang out'],['공연 보고 나서','뮤지컬과 연극 감상 나누기','talk','two friends chat right after seeing a musical or play; ask which shows the learner likes'],['미술관에서','그림을 보며 이야기해요','talk','two friends walk through an art museum and talk about what they see and feel'],['여행 계획 세우기','가고 싶은 곳을 말해봐요','talk','a friend asks where the learner wants to travel and plans it together'],['카페에서 주문','직원과 대화해요','talk','the learner orders at a cafe; you are the barista'],['호텔 체크인','프런트 직원과 대화해요','talk','the learner checks in at a hotel; you are the receptionist']];
 async function talk(){const s=D('scroll');const n=mount(s,tabs());s.append(el('h1',{style:'margin:6px 0 6px'},'대화'),el('p',{cls:'sub',style:'margin-bottom:20px'},'틀려도 괜찮아. 튜터가 자연스러운 문장으로 고쳐줄게.'));await ready.sample;if(n!==scr)return;
- if(!sample)s.append(el('div',{cls:'warn'},'여기서는 아직 AI 튜터가 연결되지 않았어. 레슨의 실전 대화는 그대로 할 수 있어.'));
- const old=ls.get('et-chat-'+pid);if(sample&&old?.log?.length>1&&old.sc)s.append(el('button',{type:'button',cls:'card blue tap',style:'margin-bottom:12px',on:()=>chat(old.sc,old.log)},el('span',{cls:'ic'},ic('rep')),el('span',{cls:'grow'},el('h3',{},'하던 대화 이어서'),T('sub',old.sc.t)),ic('go')));
- const ppl=META.people;s.append(D('col',SC.filter(x=>!x[4]||ppl.length>1).map(([t,d,i,en,pair])=>el('button',{type:'button',cls:'card tap',disabled:!sample,style:sample?'':'opacity:.5',on:()=>chat({t,en:en||'a relaxed chat between a couple sharing one phone',pair:pair?ppl.slice(0,2).map(x=>x.name):null})},el('span',{cls:'ic'},ic(i)),el('span',{cls:'grow'},el('h3',{},t),T('sub',d)),ic('go')))))}
-async function chat(sc,old){const log=old||[],mine=name(),pair=sc.pair;let busy=false,spk=mine,typing=P.mode==='quiet'||!canMic();const keep=()=>ls.set('et-chat-'+pid,{sc,log});
+ if(!ai())s.append(CAP?el('button',{type:'button',cls:'card blue tap',style:'margin-bottom:12px',on:()=>connect(()=>open('talk'))},el('span',{cls:'ic'},ic('talk')),el('span',{cls:'grow'},el('h3',{},'AI 대화 연결하기'),T('sub','구글 무료 키로 말하기')),ic('go')):el('div',{cls:'warn'},'여기서는 아직 AI 튜터가 연결되지 않았어. 레슨의 실전 대화는 그대로 할 수 있어.'));
+ const old=ls.get('et-chat-'+pid);if(ai()&&old?.log?.length>1&&old.sc)s.append(el('button',{type:'button',cls:'card blue tap',style:'margin-bottom:12px',on:()=>chat(old.sc,old.log)},el('span',{cls:'ic'},ic('rep')),el('span',{cls:'grow'},el('h3',{},'하던 대화 이어서'),T('sub',old.sc.t)),ic('go')));
+ const ppl=META.people;s.append(D('col',SC.filter(x=>!x[4]||ppl.length>1).map(([t,d,i,en,pair])=>el('button',{type:'button',cls:'card tap',disabled:!ai(),style:ai()?'':'opacity:.5',on:()=>chat({t,en:en||'a relaxed chat between a couple sharing one phone',pair:pair?ppl.slice(0,2).map(x=>x.name):null})},el('span',{cls:'ic'},ic(i)),el('span',{cls:'grow'},el('h3',{},t),T('sub',d)),ic('go')))))}
+async function chat(sc,old){const log=old||[],mine=name(),pair=sc.pair,anon=!sample,AL=['Mina','Juno'],tag=x=>anon&&pair?AL[pair.indexOf(x)]||x:x,un=x=>anon&&pair?str(x).replace(/\b(Mina|Juno)\b/g,m=>pair[AL.indexOf(m)]||m):str(x);let busy=false,spk=mine,typing=P.mode==='quiet'||!canMic();const keep=()=>ls.set('et-chat-'+pid,{sc,log});
  const list=el('div',{style:'display:flex;flex-direction:column;gap:10px','aria-live':'polite'}),dock=D('dock'),body=el('main',{cls:'body'},el('div',{style:'margin:0 auto'},bot(96,true)),list);
  const n=mount(D('bar',el('button',{type:'button',cls:'x','aria-label':'나가기',on:()=>{keep();open('talk')}},ic('x')),el('h3',{cls:'grow',style:'text-align:center'},sc.t),el('button',{type:'button',cls:'link',on:end},'끝')),body,dock);const down=()=>body.scrollTo(0,body.scrollHeight);
- const rules=`You are a warm, patient English conversation tutor on a voice call. Learner: Korean native speaker named ${JSON.stringify(mine)}. English level: ${LVEN[P.level]}. Interests: ${P.topics.join(', ')||'everyday life'}.
+ const rules=`You are a warm, patient English conversation tutor on a voice call. Learner: Korean native speaker${anon?'':' named '+JSON.stringify(mine)}. English level: ${LVEN[P.level]}. Interests: ${P.topics.join(', ')||'everyday life'}.
 Scene: ${sc.en}. Stay in the scene, keep the talk moving, and end every turn with ONE easy question.
 Speak at the learner's level, at most ${P.level<3?'2 short sentences':'3 sentences'}. Your words are read aloud: no lists, emoji or symbols.
 Messages come from speech recognition: ignore punctuation, capitals and likely mis-hearings. If they speak Korean or ask how to say something, give the English phrase and invite them to say it.
-${pair?`TWO learners share this call: ${JSON.stringify(pair)}. Each message starts with the speaker's name. React briefly, then invite the OTHER one by name, so they talk to each other more than to you.\n`:''}"fix": only for a real mistake or clearly unnatural English in the last message, otherwise null. Never invent mistakes.
+${pair?`TWO learners share this call: ${JSON.stringify(pair.map(tag))}. Each message starts with the speaker's name. React briefly, then invite the OTHER one by name, so they talk to each other more than to you.\n`:''}"fix": only for a real mistake or clearly unnatural English in the last message, otherwise null. Never invent mistakes.
 Every reply is only JSON with keys in this order: {"say":"your English reply","ko":"Korean translation of say","fix":null or {"better":"corrected full sentence","ko":"its Korean meaning","why":"one short Korean reason"},"hints":[{"en":"a possible answer","ko":"..."},{"en":"...","ko":"..."}]}. All Korean is natural, friendly 반말.`;
  const user=t=>{list.append(D('msg b',t));down()},tutor=a=>{if(a.fix)list.append(D('fix',el('b',{},a.fix.better),a.fix.why));const k=el('small',{hidden:true},a.ko),m=el('button',{type:'button',cls:'msg a tap','aria-label':'다시 듣고 뜻 보기',on:()=>{k.hidden=false;say(a.say)}},a.say,k);list.append(m);down()};
  const input=()=>{const hs=arr(log.at(-1)?.a?.hints).filter(h=>h?.en),names=pair&&chipsRow();let main;
@@ -834,10 +854,10 @@ Every reply is only JSON with keys in this order: {"say":"your English reply","k
   dock.replaceChildren(...[names,main,el('div',{cls:'row wrap',style:'justify-content:center'},hs.length&&link('뭐라고 하지?',()=>{const c=sheet(el('h2',{},'이렇게 말해봐'),hs.slice(0,2).map(h=>el('button',{type:'button',cls:'opt tap',on:()=>{if(typing){c();send(str(h.en))}else say(str(h.en))}},str(h.en),el('span',{cls:'sub',style:'display:block'},str(h.ko)))),btn('닫기',()=>c(),'line'))}),!typing&&link('한국어로 물어보기',()=>{const c=sheet(el('h2',{},'한국어로 말해봐'),T('sub','영어로 어떻게 말하는지 알려줄게.'),el('div',{cls:'col',style:'justify-items:center;padding:20px 0;position:relative;z-index:0'},(()=>{const m=micBtn(t=>{c();send(t)},{lang:'ko'});return[m.live,m.b]})()))}),canMic()&&link(typing?'말로 하기':'글로 쓰기',()=>{typing=!typing;stopMic();input()}))].flat(9).filter(Boolean))};
  const chipsRow=()=>{const r=D('row');pair.forEach(w=>{const b=el('button',{type:'button',cls:'chip'+(w===spk?' on':''),'aria-pressed':w===spk,on:()=>{spk=w;[...r.children].forEach(c=>{c.classList.toggle('on',c===b);c.setAttribute('aria-pressed',c===b)})}},w);r.append(b)});return r};
  async function send(t){if(busy)return;if(pair)t=spk+': '+t;log.push({u:t});user(t);await turn()}
- async function turn(){busy=true;let spoke='';dock.replaceChildren(T('say','튜터가 생각하고 있어'));const msgs=[{role:'user',content:rules},...log.slice(-24).map(x=>x.u!=null?{role:'user',content:x.u}:{role:'assistant',content:JSON.stringify(x.a)})];if(!log.length)msgs.push({role:'user',content:'(The call just connected. Greet me and start the scene.)'});
-  try{const r=await ask(msgs,{onText({text}){if(spoke||n!==scr)return;const m=text.match(/"say"\s*:\s*("(?:[^"\\]|\\.)*")/);if(m)try{spoke=JSON.parse(m[1]);say(spoke)}catch{}}});if(!r?.say)throw{};
-   const a={say:str(r.say),ko:str(r.ko),fix:r.fix?.better?{better:str(r.fix.better),ko:str(r.fix.ko),why:str(r.fix.why)}:null,hints:arr(r.hints).slice(0,2)},u=[...log].reverse().find(x=>x.u!=null);
-   if(a.fix&&(!pair||u?.u.startsWith(mine+':'))){P.miss=[{orig:u?.u||'',...a.fix},...P.miss].slice(0,40);saveP()}log.push({a});keep();if(n!==scr)return;tutor(a);input();if(!spoke)say(a.say)}
+ async function turn(){busy=true;let spoke='';dock.replaceChildren(T('say','튜터가 생각하고 있어'));const msgs=[{role:'user',content:rules},...log.slice(-24).map(x=>x.u!=null?{role:'user',content:pair&&anon?pair.reduce((t,w)=>t===x.u&&t.startsWith(w+': ')?tag(w)+t.slice(w.length):t,x.u):x.u}:{role:'assistant',content:JSON.stringify(x.r||x.a)})];if(!log.length)msgs.push({role:'user',content:'(The call just connected. Greet me and start the scene.)'});
+  try{const r=await ask(msgs,{onText({text}){if(spoke||n!==scr)return;const m=text.match(/"say"\s*:\s*("(?:[^"\\]|\\.)*")/);if(m)try{spoke=un(JSON.parse(m[1]));say(spoke)}catch{}}});if(!r?.say)throw{};
+   const a={say:un(r.say),ko:un(r.ko),fix:r.fix?.better?{better:un(r.fix.better),ko:un(r.fix.ko),why:un(r.fix.why)}:null,hints:arr(r.hints).slice(0,2).map(h=>({en:un(h?.en),ko:un(h?.ko)}))},u=[...log].reverse().find(x=>x.u!=null);
+   if(a.fix&&(!pair||u?.u.startsWith(mine+':'))){P.miss=[{orig:u?.u||'',...a.fix},...P.miss].slice(0,40);saveP()}log.push(anon&&pair?{a,r}:{a});keep();if(n!==scr)return;tutor(a);input();if(!spoke)say(a.say)}
   catch(e){console.error(e);if(n===scr)dock.replaceChildren(T('say',ERR[e?.code]||'연결이 끊겼어.'),btn('다시 하기',()=>!busy&&turn()))}finally{busy=false}}
  function end(){const u=log.filter(x=>x.u!=null).length,f=log.filter((x,i)=>x.a?.fix&&(!pair||log[i-1]?.u?.startsWith(mine+':'))).map(x=>x.a.fix);ls.del('et-chat-'+pid);if(!u)return open('talk');day().s.talk=1;saveP();
   mount(el('main',{cls:'body'},el('div',{style:'margin:12px auto 0'},bot(120,true)),el('h1',{style:'text-align:center'},`${u}번 말했어!`),f.length?[T('ask','더 자연스럽게 고친 문장'),f.map(x=>el('div',{cls:'fb'},el('b',{},x.better),T('sub',x.why))),T('sub','복습 탭에서 다시 말해볼 수 있어.')]:el('p',{cls:'ko',style:'text-align:center'},'고칠 문장 없이 잘 말했어.')),D('dock',btn('끝내기',()=>open('talk'))))}
@@ -848,7 +868,7 @@ function me(){const s=D('scroll');mount(s,tabs());const w=Array.from({length:7},
  s.append(el('div',{cls:'row',style:'margin-bottom:20px'},el('div',{cls:'grow'},el('h1',{},name()),T('sub',LV[P.level]+' 레벨')),link('사람 바꾸기',who)),
  D('stat',[[streak()+'일','연속'],[P.dn.length+'개','끝낸 레슨'],[words.size+'개','배운 말']].map(([a,b])=>el('div',{},el('b',{},a),el('span',{cls:'sub'},b)))),h('이번 주'),D('week',w.map(([m,d],i)=>el('div',{cls:i===6?'t':''},m?m+'분':'',el('i',{style:`height:${Math.max(6,m/mx*70)}px`}),d))),
  h('공부 방식'),modeChips(),h('하루 목표'),chips([20,30,60,90].map(x=>[x,x+'분']),v=>P.goal===v,v=>P.goal=v),h('듣기 속도'),chips([[true,'천천히'],[false,'보통']],v=>P.slow===v,v=>P.slow=v),h('레벨'),chips(LV.slice(1).map((t,i)=>[i+1,t]),v=>P.level===v,v=>{P.level=v;P.from=startOf(v)}),h('관심사'),topicChips(),
- el('div',{cls:'col',style:'margin-top:30px'},CAP&&btn(upd||newApp?'새 버전으로 업데이트':'업데이트 확인',runUpdate,upd||newApp?'':'line'),CAP?.StudyWidget&&T('sub','홈 화면을 길게 누르고 위젯에서 이 앱을 고르면 오늘의 단어가 보여.'),T('sub',(local?'기록은 이 기기에만 저장돼. ':'')+'화면 버전 '+WEB_V)))}
+ el('div',{cls:'col',style:'margin-top:30px'},CAP&&btn(gkey()?'AI 대화 키 바꾸기':'AI 대화 연결하기',()=>connect(me),gkey()?'line':'soft'),CAP&&btn(upd||newApp?'새 버전으로 업데이트':'업데이트 확인',runUpdate,upd||newApp?'':'line'),CAP?.StudyWidget&&T('sub','홈 화면을 길게 누르고 위젯에서 이 앱을 고르면 오늘의 단어가 보여.'),T('sub',(local?'기록은 이 기기에만 저장돼. ':'')+'화면 버전 '+WEB_V)))}
 
 /* ===== updates for the installed app ===== */
 const OTA=window.OTA_URL||'https://raw.githubusercontent.com/minglogue/daily-english/main/';let upd=null;
