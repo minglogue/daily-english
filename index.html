@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>매일 한 시간 영어</title>
+<meta name="claude:search" content="A Korean-language English speaking app for beginners. Learners follow a path of short lessons (phrases, listening, grammar, role-play), say sentences aloud, review with spaced repetition and hold voice conversations with an AI tutor. Clean white interface with vivid blue, rounded bubbles and a speech-bubble character. Also: English conversation practice, AI speaking tutor, language course.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{color-scheme:light;--ink:#0f1630;--sub:#626b85;--line:#e7eaf3;--bg:#fff;--gray:#f4f6fb;--blue:#2457ff;--deep:#1238c4;--tint:#ebf0ff;--ok:#0a9d5c;--okb:#e5f8ee;--no:#e0403f;--nob:#ffeeed;--sun:#ffb800;
+--f:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;--t:var(--safe-area-inset-top,env(safe-area-inset-top,0px));--b:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{height:100%;margin:0}body{background:var(--gray);color:var(--ink);font:500 16px/1.5 var(--f);letter-spacing:-.01em;word-break:keep-all;overflow-wrap:anywhere;overscroll-behavior:none}
+#app{height:100%;max-width:560px;margin:auto;background:var(--bg);display:flex;flex-direction:column;position:relative;overflow:hidden}
+h1,h2,h3,p{margin:0}h1{font-size:30px;line-height:1.25;font-weight:800;letter-spacing:-.03em}h2{font-size:23px;line-height:1.3;font-weight:800;letter-spacing:-.03em}h3{font-size:17px;font-weight:700;line-height:1.35}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;text-align:inherit}:focus-visible{outline:3px solid #8aa6ff;outline-offset:2px}
+.sub{color:var(--sub);font-size:15px}.grow{flex:1}.row{display:flex;align-items:center;gap:10px}.col{display:grid;gap:10px}.wrap{flex-wrap:wrap}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.scroll{flex:1;overflow-y:auto;padding:calc(18px + var(--t)) 20px 28px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;padding:12px 20px;border-radius:18px;background:var(--blue);color:#fff;font-weight:700;font-size:17px;transition:transform .12s,background .12s}
+.btn:active,.tap:active{transform:scale(.97)}.btn.soft{background:var(--tint);color:var(--blue)}.btn.line{background:var(--gray);color:var(--ink)}.btn.white{background:#fff;color:var(--blue)}.btn:disabled{opacity:.4}
+.link{color:var(--sub);font-weight:600;min-height:44px;padding:8px 12px;text-align:center}
+.tap{transition:transform .12s}
+/* tabs */
+nav{display:flex;border-top:1px solid var(--line);padding:6px 8px calc(6px + var(--b));background:#fff}
+nav button{flex:1;display:grid;justify-items:center;gap:2px;padding:6px 0;min-height:52px;color:#969eb4;font-size:13px;font-weight:600;text-align:center;border-radius:14px}nav .on{color:var(--blue)}
+.badge{position:absolute;top:-4px;right:-10px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--no);color:#fff;font-size:13px;line-height:18px;text-align:center}
+/* home */
+.pill{display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:0 13px;border-radius:18px;background:var(--gray);font-weight:700;font-size:15px}
+.hero{position:relative;background:var(--blue);color:#fff;border-radius:28px;padding:24px 22px 20px;margin:18px 0 30px;overflow:hidden}
+.hero::before{content:"";position:absolute;width:260px;height:260px;border-radius:50%;background:#4a76ff;right:-80px;top:-90px}
+.hero>*{position:relative}.hero .bot{position:absolute;right:14px;top:14px;width:104px}.hero p{color:#d9e3ff;font-size:15px}.hero h2{font-size:26px;margin:4px 110px 6px 0}.hero .btn{margin-top:20px}
+.goal{height:8px;border-radius:4px;background:#ffffff38;margin-top:16px;overflow:hidden}.goal i{display:block;height:100%;border-radius:4px;background:#fff}
+.stage{font-weight:800;font-size:20px;margin:8px 0 14px}
+.unit{padding:2px 0 26px}.uh{display:flex;gap:12px;align-items:baseline;margin-bottom:16px}.uh b{font-size:18px;letter-spacing:-.02em}
+.path{display:grid;grid-template-columns:repeat(4,1fr);position:relative}
+.path::before{content:"";position:absolute;left:12.5%;right:12.5%;top:32px;height:6px;border-radius:3px;background:var(--line)}
+.node{display:grid;justify-items:center;gap:7px;position:relative;font-size:14px;font-weight:600;color:var(--sub);text-align:center}
+.dot{width:66px;height:66px;border-radius:26px 26px 26px 9px;background:var(--gray);box-shadow:0 0 0 5px #fff;color:#8d96ae;display:grid;place-items:center;transition:transform .12s}.node:active .dot{transform:scale(.93)}
+.dot .i{width:27px;height:27px}.node.done .dot{background:var(--tint);color:var(--blue)}.node.now .dot{background:var(--blue);color:#fff;animation:pulse 2s infinite}.node.now{color:var(--ink)}
+@keyframes pulse{0%{box-shadow:0 0 0 5px #fff,0 0 0 5px #2457ff66}70%,100%{box-shadow:0 0 0 5px #fff,0 0 0 17px #2457ff00}}
+/* sheet */
+.dim{position:absolute;inset:0;background:#0f163073;display:flex;align-items:flex-end;z-index:9;animation:fade .18s}.sheet{width:100%;background:#fff;border-radius:28px 28px 0 0;padding:26px 22px calc(20px + var(--b));display:grid;gap:14px;animation:up .26s cubic-bezier(.2,.9,.3,1)}
+@keyframes up{from{transform:translateY(60%)}}@keyframes fade{from{opacity:0}}@keyframes in{from{opacity:0;transform:translateY(12px)}}
+/* player */
+.bar{display:flex;align-items:center;gap:14px;padding:calc(12px + var(--t)) 16px 8px}.x{width:44px;height:44px;display:grid;place-items:center;color:var(--sub);border-radius:14px}
+.prog{flex:1;height:12px;border-radius:6px;background:var(--line);overflow:hidden}.prog i{display:block;height:100%;border-radius:6px;background:var(--blue);transition:width .35s}
+.body{flex:1;overflow-y:auto;padding:18px 22px 24px;display:flex;flex-direction:column;gap:18px;animation:in .28s}.body.mid{justify-content:center}
+.dock{padding:12px 20px calc(18px + var(--b));display:grid;gap:8px;justify-items:center;background:#fff}
+.ask{font-size:16px;color:var(--sub);font-weight:600}.en{font-size:32px;line-height:1.28;font-weight:800;letter-spacing:-.03em}.ko{font-size:18px;color:var(--sub);font-weight:500}
+.ear{width:56px;height:56px;border-radius:20px 20px 20px 7px;background:var(--tint);color:var(--blue);display:grid;place-items:center;flex:none}.ear.big{width:112px;height:112px;border-radius:40px 40px 40px 12px;background:var(--blue);color:#fff;margin:auto}.ear.big .i{width:50px;height:50px}
+.tip{background:var(--gray);border-radius:16px;padding:13px 16px;font-size:15px;color:#434c67}
+.opt{width:100%;min-height:60px;padding:14px 18px;border-radius:18px;background:var(--gray);font-weight:600;font-size:17px;box-shadow:inset 0 0 0 2px transparent;transition:.12s}.opt.r{background:var(--okb);color:var(--ok);box-shadow:inset 0 0 0 2px var(--ok)}.opt.w{background:var(--nob);color:var(--no);box-shadow:inset 0 0 0 2px var(--no)}
+.word{display:flex;align-items:center;gap:14px;width:100%;padding:13px 4px;border-bottom:1px solid var(--line)}.word b{font-size:19px}
+.mic{width:88px;height:88px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;position:relative;transition:transform .15s}.mic .i{width:38px;height:38px}.mic:active{transform:scale(.94)}
+.mic.on::before,.mic.on::after{content:"";position:absolute;inset:0;border-radius:50%;background:#2457ff40;z-index:-1;animation:ring 1.5s infinite}.mic.on::after{animation-delay:.6s}@keyframes ring{to{transform:scale(1.75);opacity:0}}.dock{position:relative;z-index:0}
+.mic.wait{background:#a9b9ee}.say{min-height:26px;text-align:center;font-size:16px;color:var(--sub)}
+.hit{color:var(--ok)}.mis{color:var(--no)}
+.fb{width:100%;border-radius:20px;padding:16px 18px;background:var(--okb);display:grid;gap:4px;animation:in .22s}.fb b{color:var(--ok);font-size:18px}.fb.w{background:var(--nob)}.fb.w b{color:var(--no)}
+.tiles{display:flex;flex-wrap:wrap;gap:8px}.tile{min-height:48px;padding:8px 16px;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 1.5px #d5dbec,0 2px 0 #d5dbec;font-weight:700;font-size:18px}.slot{min-height:120px;align-content:flex-start;border-radius:20px;background:var(--gray);padding:14px}
+.msg{max-width:84%;padding:13px 17px;border-radius:22px;animation:in .25s;font-size:17px;font-weight:600}.msg small{display:block;font-size:15px;font-weight:500;opacity:.72;margin-top:3px}.a{align-self:flex-start;background:var(--gray);border-bottom-left-radius:7px}.b{align-self:flex-end;background:var(--blue);color:#fff;border-bottom-right-radius:7px}.msg.lit{box-shadow:0 0 0 3px #9db4ff}
+.need{align-self:flex-end;max-width:88%;border-radius:22px 22px 7px 22px;padding:13px 17px;box-shadow:inset 0 0 0 2px var(--blue);color:var(--deep);font-weight:700}
+.fix{align-self:flex-end;max-width:88%;background:var(--okb);border-radius:16px;padding:11px 15px;font-size:15px}.fix b{color:var(--ok);display:block}
+.ft{width:100%;border-radius:20px;background:var(--gray);padding:6px 18px}.ft div{padding:12px 0;border-bottom:1px solid var(--line)}.ft div:last-child{border:0}.ft b{font-size:19px;display:block}
+.big2{font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1.35}
+.card{width:100%;border-radius:22px;background:var(--gray);padding:18px;display:flex;align-items:center;gap:14px}.card.blue{background:var(--blue);color:#fff}.card.blue .sub{color:#d9e3ff}.ic{width:50px;height:50px;border-radius:18px 18px 18px 6px;background:#fff;color:var(--blue);display:grid;place-items:center;flex:none}
+.chip{min-height:44px;padding:8px 16px;border-radius:22px;background:var(--gray);font-weight:600}.chip.on{background:var(--blue);color:#fff}
+input{font:500 16px var(--f);width:100%;min-height:54px;border:0;border-radius:18px;background:var(--gray);padding:12px 18px;color:var(--ink)}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:130px}.week div{display:grid;justify-items:center;gap:6px;font-size:14px;color:var(--sub);align-content:end;height:100%}.week i{width:100%;max-width:30px;border-radius:9px;background:var(--tint);min-height:8px}.week .t i{background:var(--blue)}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat div{background:var(--gray);border-radius:20px;padding:16px 12px}.stat b{font-size:25px;font-weight:800;display:block;letter-spacing:-.03em}
+.warn{background:#fff5da;border-radius:18px;padding:14px 16px;font-size:15px}
+.conf{position:absolute;inset:0;pointer-events:none;overflow:hidden}.conf i{position:absolute;top:-20px;width:10px;height:14px;border-radius:3px;animation:fall 2.4s ease-in forwards}@keyframes fall{to{transform:translateY(110vh) rotate(700deg)}}
+/* character */
+.bot{display:block}.bot .eye{animation:blink 4s infinite;transform-origin:center;transform-box:fill-box}@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.talk .mo{animation:mo .28s infinite alternate;transform-origin:center;transform-box:fill-box}@keyframes mo{from{transform:scaleY(.35)}to{transform:scaleY(1.25)}}
+#toast{position:absolute;left:20px;right:20px;bottom:110px;z-index:12;background:var(--ink);color:#fff;border-radius:16px;padding:14px 18px;font-size:15px;animation:in .2s}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.conf{display:none}}
+</style>
+</head>
+<body>
+<div id="app"><div class="scroll"><h1>매일 한 시간 영어</h1><p class="sub">준비하는 중이야</p></div></div>
+<script>
+/* 레슨 데이터. w 단어, p 표현[영어, 뜻, 한마디 팁], d 대화[화자, 영어, 뜻] (B가 학습자), q 이해 문제[질문, 정답, 오답, 오답],
+   g 문법 {t 제목, s 설명, f 문장 틀, x [틀린 말, 맞는 말, 이유], q [문장, 정답, 오답, 오답, 이유], m [한국어, 영어]} */
+const UNITS=[
+{lv:1,t:'처음 만났을 때',s:'이름을 말하고 반갑게 인사해요',
+w:[['name','이름'],['friend','친구'],['from','~에서 온'],['nice','좋은, 반가운'],['Korea','한국'],['here','여기']],
+p:[["Hi, I'm Mina.",'안녕, 나는 미나야.','이름 자리에 네 이름을 넣어 말해도 좋아'],['Nice to meet you.','만나서 반가워.','처음 만난 사람에게만 써'],["I'm from Korea.",'나는 한국에서 왔어.','from 뒤에 나라나 도시를 넣어'],['Where are you from?','너는 어디에서 왔어?','끝을 살짝 내려서 말해봐'],["What's your name?",'이름이 뭐야?',"What is를 줄여서 What's"]],
+d:[['A',"Hi! I'm Leo.",'안녕! 나는 레오야.'],['B',"Hi, Leo. I'm Mina.",'안녕, 레오. 나는 미나야.'],['A','Nice to meet you, Mina.','만나서 반가워, 미나.'],['B','Nice to meet you, too.','나도 만나서 반가워.'],['A','Where are you from?','어디에서 왔어?'],['B',"I'm from Korea.",'한국에서 왔어.'],['A','Oh, I love Korea!','와, 나 한국 정말 좋아해!']],
+q:[['미나는 어디에서 왔어?','한국','캐나다','호주'],['두 사람은 어떤 사이야?','오늘 처음 만났어','오래된 친구야','가족이야']],
+g:{t:'am, is, are',s:['"나는 미나야", "나는 피곤해"처럼 누구인지, 어떤 상태인지 말할 때 쓰는 말이야.','한국어는 "나 피곤해"라고 하면 끝이지만, 영어는 사이에 am, is, are가 꼭 들어가.','누구 이야기인지에 따라 모양이 바뀌어. 나는 am, 너와 여럿은 are, 나머지 한 사람은 is야.'],
+f:[["I am → I'm",'나는'],["You are → You're",'너는'],["He is, She is → He's, She's",'그는, 그녀는'],["We are, They are → We're, They're",'우리는, 그들은']],
+x:['I tired.',"I'm tired.",'상태를 말할 때도 am이 필요해'],
+q:[['I ___ from Korea.','am','is','are','I 다음에는 언제나 am'],['She ___ my friend.','is','am','are','한 사람(she)은 is'],['We ___ happy.','are','is','am','여럿(we)은 are'],['You ___ very kind.','are','am','is','you는 한 명이어도 are'],['Leo ___ from Canada.','is','are','am','Leo는 한 사람이니까 is']],
+m:[['나는 피곤해.',"I'm tired."],['그녀는 내 친구야.',"She's my friend."],['우리는 한국에서 왔어.',"We're from Korea."]]}},
+
+{lv:1,t:'카페에서 주문하기',s:'원하는 음료를 정중하게 주문해요',
+w:[['coffee','커피'],['iced','얼음을 넣은'],['small','작은'],['large','큰'],['here','매장에서, 여기'],['to go','포장']],
+p:[['Can I have a latte, please?','라떼 한 잔 주세요.','Can I have 뒤에 메뉴만 바꾸면 돼'],['Iced, please.','아이스로 주세요.','please만 붙여도 정중해져'],['To go, please.','포장해 주세요.','take out보다 더 자주 써'],['How much is it?','얼마예요?','가격을 물을 때 어디서나 쓸 수 있어'],["That's all, thank you.",'그게 다예요, 감사합니다.','주문을 마칠 때 써']],
+d:[['A','Hi! What can I get you?','안녕하세요! 뭐 드릴까요?'],['B','Can I have a latte, please?','라떼 한 잔 주세요.'],['A','Hot or iced?','따뜻한 거요, 아이스요?'],['B','Iced, please.','아이스로 주세요.'],['A','For here or to go?','드시고 가세요, 포장이세요?'],['B','To go, please.','포장해 주세요.'],['A',"That's five dollars.",'5달러입니다.']],
+q:[['무엇을 주문했어?','아이스 라떼','따뜻한 라떼','아이스티'],['어디에서 마실까?','포장해서 가져가','매장에서 마셔','배달시켜']],
+g:{t:'a와 an',s:['셀 수 있는 것이 하나일 때, 영어는 앞에 a를 붙여.','한국어로는 "커피 마실래"라고만 해도 되지만, 주문할 때는 a coffee처럼 한 잔을 표시해.','뒤에 오는 소리가 아, 에, 이, 오, 우처럼 시작하면 an으로 바꿔. 말하기 편하라고 바뀌는 거야.'],
+f:[['a latte','라떼 한 잔'],['a small coffee','작은 커피 한 잔'],['an apple','사과 하나'],['an iced tea','아이스티 한 잔']],
+x:['Can I have coffee small?','Can I have a small coffee?','크기는 커피 앞에, a는 맨 앞에 와'],
+q:[['Can I have ___ latte?','a','an','are','latte는 l 소리로 시작해서 a'],["I'd like ___ iced tea.",'an','a','is','iced는 아이 소리로 시작해서 an'],['She has ___ egg.','an','a','am','egg는 에 소리로 시작해서 an'],['It is ___ small cafe.','a','an','are','바로 뒤 단어 small의 소리를 봐'],["He's ___ good friend.",'a','an','is','good은 g 소리로 시작해서 a']],
+m:[['작은 커피 한 잔 주세요.','Can I have a small coffee, please?'],['사과 하나 주세요.','Can I have an apple, please?'],['여기 좋은 카페야.',"It's a nice cafe."]]}},
+
+{lv:1,t:'좋아하는 것 말하기',s:'취미와 관심사를 이야기해요',
+w:[['musical','뮤지컬'],['play','연극'],['art','미술, 예술'],['travel','여행하다'],['really','정말'],['favorite','가장 좋아하는']],
+p:[['I like musicals.','나는 뮤지컬을 좋아해.','좋아하는 것은 보통 -s를 붙여 여러 개로 말해'],['I really like art.','나는 미술을 정말 좋아해.','really를 힘줘서 말해봐'],['Do you like musicals?','너는 뮤지컬 좋아해?','Do you like 뒤에 뭐든 넣을 수 있어'],["What's your favorite musical?",'가장 좋아하는 뮤지컬이 뭐야?','musical 자리에 food, movie도 돼'],['Me, too!','나도!','맞장구칠 때 최고로 쉬운 말']],
+d:[['A','What do you like to do?','뭐 하는 거 좋아해?'],['B','I like musicals.','나는 뮤지컬을 좋아해.'],['A','Me, too! I love musicals.','나도! 나 뮤지컬 정말 좋아해.'],['B',"What's your favorite musical?",'가장 좋아하는 뮤지컬이 뭐야?'],['A','I like Wicked. How about you?','나는 위키드가 좋아. 너는?'],['B','I like Wicked, too.','나도 위키드 좋아해.'],['A',"Let's go together sometime!",'언제 같이 보러 가자!']],
+q:[['두 사람이 함께 좋아하는 것은?','뮤지컬','요리','운동'],['마지막에 뭐라고 했어?','같이 보러 가자고 했어','표를 사 달라고 했어','집에 가자고 했어']],
+g:{t:'I like, Do you like?',s:['평소에 하는 일이나 좋아하는 것을 말할 때는 동사를 그대로 써. I like, I go, I want처럼.','질문할 때는 앞에 Do를 붙여. Do you like...?','"아니"라고 할 때는 don\'t를 넣어. am이나 are와 같이 쓰지 않는 게 핵심이야.'],
+f:[['I like art.','나는 미술을 좋아해'],["I don't like coffee.",'나는 커피를 안 좋아해'],['Do you like art?','너는 미술 좋아해?'],["Yes, I do. / No, I don't.",'응. / 아니.']],
+x:["I'm like musicals.",'I like musicals.','like는 혼자 써. am과 같이 쓰면 안 돼'],
+q:[['___ you like art?','Do','Are','Is','like로 물을 때는 Do로 시작해'],['I ___ like horror movies.',"don't",'am not',"isn't","일반 동사의 부정은 don't"],['I ___ musicals.','like','am like','liking','like는 am 없이 혼자 써'],['Do you like plays? Yes, I ___.','do','am','like','Do로 물으면 do로 대답해'],['We ___ coffee every day.','drink','are drink','drinks','we 다음에는 동사를 그대로']],
+m:[['나는 커피를 안 좋아해.',"I don't like coffee."],['너는 연극 좋아해?','Do you like plays?'],['나는 여행을 정말 좋아해.','I really like traveling.']]}},
+
+{lv:1,t:'하루 이야기',s:'매일 하는 일을 말해요',
+w:[['wake up','잠에서 깨다'],['breakfast','아침밥'],['work','일, 일하다'],['subway','지하철'],['home','집, 집으로'],['usually','보통']],
+p:[['I wake up at seven.','나는 일곱 시에 일어나.','시간 앞에는 at'],['I take the subway to work.','나는 지하철을 타고 출근해.','교통수단은 take를 써'],['I usually have breakfast at home.','나는 보통 집에서 아침을 먹어.','usually는 동사 바로 앞에 와'],['What time do you get up?','너는 몇 시에 일어나?','What time do you 뒤에 동작을 넣어'],['I go to bed late.','나는 늦게 자.','go to bed는 잠자리에 들다']],
+d:[['A','What time do you wake up?','너는 몇 시에 일어나?'],['B','I wake up at six thirty.','나는 여섯 시 반에 일어나.'],['A','Wow, that is early!','와, 일찍 일어나네!'],['B','I study English before work.','출근 전에 영어를 공부해.'],['A','That is great. How do you go to work?','멋지다. 출근은 어떻게 해?'],['B','I take the subway.','지하철을 타.'],['A','Me, too. It is always crowded!','나도. 항상 붐벼!']],
+q:[['출근 전에 뭘 해?','영어 공부','운동','요리'],['지하철은 어때?','항상 붐벼','늘 비어 있어','너무 비싸']],
+g:{t:'he, she에는 -s',s:['나, 너, 우리, 그들은 동사를 그대로 써. I work, they work.','그런데 그 사람 한 명 이야기를 할 때는 동사 끝에 -s가 붙어. He works.','질문과 부정에서는 -s가 does로 옮겨 가. 그래서 뒤의 동사는 다시 원래 모양이 돼.'],
+f:[['He works here.','그는 여기에서 일해'],['She goes home at six.','그녀는 여섯 시에 집에 가'],["He doesn't work here.",'그는 여기에서 일하지 않아'],['Does she like art?','그녀는 미술을 좋아해?']],
+x:['My husband like travel.','My husband likes travel.','남편은 한 사람(he)이니까 likes'],
+q:[['She ___ up at seven.','wakes','wake','waking','she니까 wakes'],['He ___ the subway.','takes','take','is take','he니까 takes'],['They ___ dinner at home.','have','has','having','they는 그대로 have'],["My friend doesn't ___ coffee.",'drink','drinks','drinking',"doesn't 뒤에는 원래 모양"],['___ he work here?','Does','Do','Is','he로 물을 때는 Does']],
+m:[['그녀는 일곱 시에 일어나.','She wakes up at seven.'],['내 남편은 여행을 좋아해.','My husband likes travel.'],['그는 커피를 안 마셔.',"He doesn't drink coffee."]]}},
+
+{lv:1,t:'지금 뭐 해?',s:'지금 하고 있는 일을 말해요',
+w:[['now','지금'],['cook','요리하다'],['watch','보다'],['listen to','~을 듣다'],['wait','기다리다'],['busy','바쁜']],
+p:[['What are you doing?','뭐 하고 있어?','빠르게 이어서 말하면 왓츄 두잉처럼 들려'],["I'm cooking dinner.",'저녁 요리하고 있어.','I am 뒤에 -ing'],["I'm watching a show.",'방송 보고 있어.','show는 TV 방송이나 공연'],['Are you busy now?','지금 바빠?','busy는 상태라서 -ing가 필요 없어'],["I'm on my way.",'가는 중이야.','약속에 가면서 보내기 딱 좋은 말']],
+d:[['A','Hey, what are you doing?','야, 뭐 하고 있어?'],['B',"I'm cooking dinner.",'저녁 요리하고 있어.'],['A','Oh, nice! What are you making?','오, 좋다! 뭐 만들어?'],['B',"I'm making pasta.",'파스타 만들고 있어.'],['A','Can I come over?','나 놀러 가도 돼?'],['B','Sure! Come at seven.','그럼! 일곱 시에 와.'],['A',"Great. I'm on my way!",'좋아. 지금 갈게!']],
+q:[['무엇을 만들고 있어?','파스타','김밥','케이크'],['친구는 몇 시에 올까?','일곱 시','여섯 시','여덟 시']],
+g:{t:'be + -ing',s:['바로 지금 하고 있는 일은 am, is, are 뒤에 동사-ing를 붙여서 말해.','매일 하는 습관은 I cook, 지금 하는 중이면 I\'m cooking이야. 이 둘을 구별하는 게 중요해.','질문할 때는 are를 앞으로 보내면 돼. Are you cooking?'],
+f:[["I'm cooking.",'나는 요리하는 중이야'],["She's working now.",'그녀는 지금 일하고 있어'],["I'm not sleeping.",'나 자는 거 아니야'],['Are you listening?','듣고 있어?']],
+x:['I cooking now.',"I'm cooking now.",'-ing 앞에 am, is, are를 빼먹지 마'],
+q:[['I ___ dinner now.','am making','make','making','지금 하는 중이니까 am making'],['She ___ a book right now.','is reading','reads','reading','right now면 is reading'],['I ___ coffee every morning.','drink','am drinking','drinking','매일 하는 습관은 그냥 drink'],['What ___ you doing?','are','do','is','you와 -ing 사이에는 are'],['They ___ TV now.','are watching','watch','watching','they니까 are watching']],
+m:[['나 지금 일하고 있어.',"I'm working now."],['그는 음악을 듣고 있어.',"He's listening to music."],['너 뭐 마시고 있어?','What are you drinking?']]}},
+
+{lv:1,t:'길 묻고 찾아가기',s:'장소가 어디 있는지 묻고 알아들어요',
+w:[['station','역'],['bathroom','화장실'],['next to','~ 옆에'],['near','가까이'],['left','왼쪽'],['right','오른쪽']],
+p:[['Excuse me.','실례합니다.','모르는 사람에게 말 걸 때 항상 먼저'],['Where is the station?','역이 어디예요?','the station처럼 the를 붙여'],['Is there a cafe near here?','이 근처에 카페가 있나요?','있는지 없는지 모를 때는 Is there'],['Go straight and turn left.','쭉 가다가 왼쪽으로 도세요.','straight는 똑바로'],["It's next to the bank.",'은행 옆에 있어요.','next to는 바로 옆']],
+d:[['A','Excuse me. Can I help you?','실례합니다. 도와드릴까요?'],['B','Yes, please. Where is the station?','네. 역이 어디예요?'],['A','Go straight and turn left.','쭉 가다가 왼쪽으로 도세요.'],['B','Is it far from here?','여기에서 멀어요?'],['A',"No, it's five minutes on foot.",'아니요, 걸어서 5분이에요.'],['B','Thank you so much.','정말 감사합니다.'],['A','No problem. Have a good day!','별말씀을요. 좋은 하루 보내세요!']],
+q:[['역까지 얼마나 걸려?','걸어서 5분','버스로 5분','걸어서 15분'],['어느 쪽으로 돌아야 해?','왼쪽','오른쪽','안 돌아도 돼']],
+g:{t:'There is, There are',s:['"~가 있어"라고 말할 때 There is로 시작해. 뒤에 하나가 오면 is, 여러 개가 오면 are야.','처음 말하는 것은 There is a cafe, 이미 아는 것의 위치는 It\'s next to the bank라고 해.','질문은 순서만 바꿔서 Is there...?, Are there...?'],
+f:[['There is a cafe.','카페가 하나 있어'],['There are two cafes.','카페가 두 개 있어'],["There isn't a bank here.",'여기에는 은행이 없어'],['Is there a bathroom?','화장실이 있나요?']],
+x:['Near here is cafe.','There is a cafe near here.','있다고 말할 때는 There is부터'],
+q:[['___ a station near here.','There is','There are','It are','하나(a station)니까 There is'],['There ___ three rooms.','are','is','be','세 개니까 are'],['___ there a bathroom?','Is','Are','Do','하나를 물으니까 Is'],["There ___ any cafes here.","aren't","isn't","don't","cafes가 여럿이라 aren't"],['The bank is next ___ the hotel.','to','of','at','next to가 한 덩어리']],
+m:[['이 근처에 역이 있어요.','There is a station near here.'],['화장실이 있나요?','Is there a bathroom?'],['카페가 두 개 있어.','There are two cafes.']]}},
+
+{lv:1,t:'할 수 있어, 해도 돼?',s:'부탁하고 허락을 구해요',
+w:[['help','돕다'],['speak','말하다'],['slowly','천천히'],['again','다시'],['sit','앉다'],['a little','조금']],
+p:[['Can you help me?','나 좀 도와줄래?','부탁할 때 Can you'],['Can you say that again?','다시 말해줄래?','못 알아들었을 때 꼭 필요한 말'],['Please speak slowly.','천천히 말해주세요.','외국인 친구와 말할 때 유용해'],['I can speak a little English.','나는 영어를 조금 할 수 있어.','can은 짧고 약하게, 큰처럼 들려'],['Can I sit here?','여기 앉아도 돼요?','허락은 Can I']],
+d:[['A','Do you speak English?','영어 할 줄 아세요?'],['B','Yes, I can speak a little.','네, 조금 할 수 있어요.'],['A','Great! Can you take our photo?','잘됐네요! 저희 사진 좀 찍어주실래요?'],['B','Sorry, can you say that again?','미안해요, 다시 말해줄래요?'],['A','Can you take a photo of us?','저희 사진 한 장 찍어주실래요?'],['B','Oh, sure! No problem.','아, 그럼요! 괜찮아요.'],['A','Thank you! You are so kind.','고마워요! 정말 친절하시네요.']],
+q:[['무엇을 부탁했어?','사진을 찍어달라고','길을 알려달라고','짐을 들어달라고'],['처음에 왜 다시 물었어?','잘 못 알아들어서','바빠서','싫어서']],
+g:{t:'can',s:['"~할 수 있어"는 동사 앞에 can만 놓으면 돼.','he나 she여도 can은 변하지 않고, 뒤의 동사에도 -s를 붙이지 않아.','Can I는 "내가 해도 돼?", Can you는 "네가 해줄래?"라는 뜻이야.'],
+f:[['I can swim.','나는 수영할 수 있어'],["I can't drive.",'나는 운전을 못 해'],['Can you help me?','도와줄래?'],['Can I sit here?','여기 앉아도 돼?']],
+x:['She can speaks English.','She can speak English.','can 뒤에는 언제나 동사 원래 모양'],
+q:[['He can ___ well.','cook','cooks','cooking','can 뒤에는 cook 그대로'],['___ I use your phone?','Can','Am','Do','허락을 구할 때는 Can I'],['I ___ swim. I need lessons.',"can't",'can',"don't can",'못 하니까 can\'t'],['Can you ___ slowly?','speak','speaking','to speak','can you 뒤에도 원래 모양'],['She ___ speak three languages.','can','cans','is can','can은 절대 변하지 않아']],
+m:[['나 좀 도와줄래?','Can you help me?'],['나는 운전을 못 해.',"I can't drive."],['그녀는 영어를 할 수 있어.','She can speak English.']]}},
+
+{lv:2,t:'어제 뭐 했어?',s:'지나간 일을 이야기해요',
+w:[['yesterday','어제'],['weekend','주말'],['watched','봤다'],['went','갔다'],['ate','먹었다'],['fun','재미, 재미있는']],
+p:[['What did you do yesterday?','어제 뭐 했어?','did you를 이어서 디쥬처럼'],['I went to a musical.','뮤지컬 보러 갔어.','go의 과거는 went'],['It was so much fun.','정말 재미있었어.','지난 일의 느낌은 It was'],['I stayed home and rested.','집에서 쉬었어.','-ed는 짧게 붙여'],['How was your weekend?','주말 어땠어?','월요일에 친구에게 건네기 좋아']],
+d:[['A','How was your weekend?','주말 어땠어?'],['B','It was great. I went to a musical.','좋았어. 뮤지컬 보러 갔어.'],['A','Nice! What did you see?','좋다! 뭐 봤어?'],['B','I saw Chicago with my husband.','남편이랑 시카고 봤어.'],['A','Did you like it?','재미있었어?'],['B','Yes! The songs were amazing.','응! 노래가 정말 멋졌어.'],['A','I want to see it, too.','나도 보고 싶다.']],
+q:[['누구와 갔어?','남편','친구','혼자'],['무엇이 멋졌대?','노래','의상','무대 크기']],
+g:{t:'과거형',s:['이미 끝난 일은 동사를 과거형으로 바꿔. 보통은 -ed를 붙여. watch → watched.','자주 쓰는 동사는 모양이 완전히 달라져. go → went, see → saw, eat → ate.','질문과 부정에는 did를 써. did가 과거를 맡으니 뒤의 동사는 원래 모양이야.'],
+f:[['I watched it.','나는 그것을 봤어'],['I went home.','나는 집에 갔어'],["I didn't go.",'나는 안 갔어'],['Did you go?','너는 갔어?']],
+x:['Did you went there?','Did you go there?','did가 이미 과거라서 go로 돌아와'],
+q:[['I ___ to Busan last week.','went','go','goed','go의 과거는 went'],['She ___ a movie yesterday.','watched','watches','watch','yesterday니까 watched'],["We didn't ___ dinner.",'eat','ate','eaten',"didn't 뒤에는 eat"],['___ you see the play?','Did','Do','Were','지난 일을 물으니까 Did'],['It ___ really fun.','was','is','did','지난 일의 느낌은 was']],
+m:[['나는 어제 집에 있었어.','I stayed home yesterday.'],['우리는 연극을 봤어.','We saw a play.'],['너는 저녁 먹었어?','Did you eat dinner?']]}},
+
+{lv:2,t:'약속 잡기',s:'만날 날과 시간을 정해요',
+w:[['free','시간이 있는'],['plan','계획'],['meet','만나다'],['tonight','오늘 밤'],['maybe','아마'],['sounds good','좋아']],
+p:[['Are you free this Saturday?','이번 토요일에 시간 있어?','free는 한가하다는 뜻'],["Let's grab a coffee.",'커피 한잔하자.','grab을 쓰면 편한 느낌이야'],["I'm going to see a play tonight.",'오늘 밤에 연극 볼 거야.','빠르게는 gonna라고 해'],['What time works for you?','몇 시가 괜찮아?','상대에게 맞추는 다정한 표현'],['Sounds good. See you then!','좋아. 그때 봐!','약속을 마무리할 때']],
+d:[['A','Are you free this Saturday?','이번 토요일에 시간 있어?'],['B','Yes, I am. Why?','응, 있어. 왜?'],['A','There is a new art show downtown.','시내에 새 미술 전시가 있어.'],['B',"Oh, I love art. Let's go!",'와, 나 미술 정말 좋아해. 가자!'],['A','What time works for you?','몇 시가 괜찮아?'],['B','How about two?','두 시 어때?'],['A','Perfect. See you then!','딱 좋아. 그때 봐!']],
+q:[['무엇을 보러 가?','미술 전시','영화','축구 경기'],['언제 만나?','토요일 두 시','일요일 두 시','토요일 열두 시']],
+g:{t:'be going to와 will',s:['이미 마음먹은 계획은 be going to로 말해. I\'m going to see a play.','말하는 순간 결정했거나 "내가 할게"라고 나설 때는 will을 써. I\'ll help you.','둘 다 뒤에는 동사 원래 모양이 와.'],
+f:[["I'm going to travel.",'여행 갈 거야 (이미 정한 계획)'],["I'll call you.",'내가 전화할게 (지금 결정)'],['Are you going to come?','올 거야?'],["I won't be late.",'늦지 않을게']],
+x:['I going to meet a friend.',"I'm going to meet a friend.",'going 앞에 am이 필요해'],
+q:[["I'm ___ to visit Japan.",'going','go','will','be going to가 한 덩어리'],["The phone is ringing. I ___ get it.","'ll",'am going','was','지금 결정했으니까 will'],['She is going to ___ a play.','see','sees','saw','to 뒤에는 원래 모양'],["Don't worry. I ___ be late.","won't","don't","didn't",'앞으로 안 하겠다는 약속은 won\'t'],['___ you going to come?','Are','Do','Will','going to 앞에는 be동사']],
+m:[['나는 내일 친구를 만날 거야.',"I'm going to meet a friend tomorrow."],['내가 도와줄게.',"I'll help you."],['우리는 일본에 갈 거야.',"We're going to go to Japan."]]}},
+
+{lv:2,t:'여행지에서',s:'호텔과 식당에서 필요한 말을 해요',
+w:[['reservation','예약'],['check in','체크인하다'],['luggage','짐'],['menu','메뉴'],['recommend','추천하다'],['bill','계산서']],
+p:[['I have a reservation under Kim.','김으로 예약했어요.','under 뒤에 예약한 이름'],["I'd like to check in.",'체크인하고 싶어요.',"I'd like to는 I want to보다 정중해"],['Could I leave my luggage here?','짐을 여기 맡겨도 될까요?','Could는 Can보다 부드러워'],['What do you recommend?','뭘 추천하세요?','식당에서도 가게에서도 통해'],['Could we have the bill, please?','계산서 주시겠어요?','미국에서는 check이라고도 해']],
+d:[['A','Good evening. How can I help you?','안녕하세요. 무엇을 도와드릴까요?'],['B',"I'd like to check in, please.",'체크인하고 싶어요.'],['A','Of course. What name is it under?','네. 어느 분 성함으로 하셨나요?'],['B',"It's under Kim.",'김으로 했어요.'],['A','Here is your key. Breakfast is at seven.','열쇠 여기 있습니다. 조식은 일곱 시예요.'],['B','Could you recommend a good restaurant?','좋은 식당 추천해주실 수 있나요?'],['A','Sure. There is a great one across the street.','그럼요. 길 건너에 아주 좋은 곳이 있어요.']],
+q:[['조식은 언제야?','일곱 시','여덟 시','여섯 시'],['추천한 식당은 어디 있어?','길 건너편','호텔 안','역 옆']],
+g:{t:"I'd like to, Could you",s:["I'd like to는 I want to를 정중하게 만든 말이야. 가게나 호텔에서는 이쪽이 훨씬 자연스러워.",'물건을 원할 때는 I\'d like a..., 행동을 원할 때는 I\'d like to + 동사를 써.','Could you는 "해주실 수 있나요?", Could I는 "제가 해도 될까요?"라는 뜻이야.'],
+f:[["I'd like a window seat.",'창가 자리로 주세요'],["I'd like to order.",'주문하고 싶어요'],['Could you help me?','도와주시겠어요?'],['Could I see the menu?','메뉴 좀 볼 수 있을까요?']],
+x:["I'd like check in.","I'd like to check in.",'행동을 말할 때는 to가 필요해'],
+q:[["I'd like ___ check in.",'to','for','a','행동(check in) 앞에는 to'],["I'd like ___ coffee, please.",'a','to','at','물건(coffee)은 바로 a coffee'],['Could you ___ me?','help','to help','helping','Could you 뒤에는 원래 모양'],['Could I ___ the menu?','see','to see','saw','Could I 뒤에도 원래 모양'],["Would you like ___ sit here?",'to','for','at','행동을 권할 때도 to']],
+m:[['주문하고 싶어요.',"I'd like to order."],['창가 자리로 주세요.',"I'd like a window seat, please."],['다시 말씀해주시겠어요?','Could you say that again, please?']]}},
+
+{lv:2,t:'해본 적 있어?',s:'경험을 나누며 친해져요',
+w:[['ever','한 번이라도'],['never','한 번도 ~않은'],['once','한 번'],['twice','두 번'],['abroad','해외에'],['tried','해봤다']],
+p:[['Have you ever been to Japan?','일본에 가본 적 있어?','been to는 다녀온 적이 있다는 뜻'],["I've been there twice.",'거기 두 번 가봤어.',"I have를 줄여서 I've"],["I've never tried it.",'한 번도 안 해봤어.','never가 이미 부정이라 not은 안 써'],["I've seen it three times.",'그거 세 번 봤어.','공연이나 영화에 딱'],['I want to try it someday.','언젠가 해보고 싶어.','someday는 언젠가']],
+d:[['A','Have you ever been to London?','런던에 가본 적 있어?'],['B',"No, I've never been there.",'아니, 한 번도 안 가봤어.'],['A','You should go! The theaters are great.','꼭 가봐! 극장이 정말 좋아.'],['B','I want to see a musical there.','거기서 뮤지컬을 보고 싶어.'],['A',"I've seen Les Mis there twice.",'나는 거기서 레미제라블을 두 번 봤어.'],['B',"Wow, I'm so jealous!",'와, 정말 부럽다!'],['A',"Let's go together next year!",'내년에 같이 가자!']],
+q:[['런던에서 뭘 하고 싶대?','뮤지컬 보기','축구 보기','쇼핑'],['친구는 레미제라블을 몇 번 봤어?','두 번','한 번','세 번']],
+g:{t:'have + 해본 일',s:['언제인지는 상관없이 "해본 적 있어"라고 말할 때는 have 뒤에 동사의 세 번째 모양을 써. see, saw, seen에서 seen이 그거야.','어제, 작년처럼 때를 콕 집어 말하면 과거형으로 바뀌어. I saw it yesterday.','질문은 Have you ever...?, 없다고 할 때는 I\'ve never...'],
+f:[["I've seen it.",'나 그거 본 적 있어'],["I've never seen it.",'한 번도 본 적 없어'],['Have you ever seen it?','본 적 있어?'],['I saw it last year.','작년에 봤어 (때를 말하면 과거형)']],
+x:["I've seen it yesterday.",'I saw it yesterday.','yesterday처럼 때를 말하면 과거형'],
+q:[['Have you ever ___ to Paris?','been','be','went','가본 경험은 been to'],["I've ___ tried it.",'never','ever','not never','한 번도 없으면 never'],['I ___ him last week.','met',"have met",'meet','last week이 있으니 과거형'],['She has ___ that movie twice.','seen','saw','see','has 뒤에는 세 번째 모양 seen'],['___ you ever eaten this?','Have','Did','Are','eaten과 짝은 Have']],
+m:[['나는 그 뮤지컬을 두 번 봤어.',"I've seen the musical twice."],['런던에 가본 적 있어?','Have you ever been to London?'],['나는 한 번도 안 먹어봤어.',"I've never eaten it."]]}},
+
+{lv:2,t:'부부의 저녁 시간',s:'집에서 매일 쓰는 말을 영어로 해요',
+w:[['tired','피곤한'],['hungry','배고픈'],['dishes','설거지, 그릇'],['laundry','빨래'],['order in','배달시키다'],['together','함께']],
+p:[['How was your day?','오늘 하루 어땠어?','매일 저녁 서로 물어보기 좋아'],['What should we have for dinner?','저녁 뭐 먹을까?','should we는 함께 정할 때'],["Why don't we order in?",'배달시킬까?',"Why don't we는 제안이야. 이유를 묻는 게 아니야"],["I'll do the dishes.",'설거지는 내가 할게.','do the dishes가 한 덩어리'],['I missed you today.','오늘 보고 싶었어.','다정하게 한마디']],
+d:[['A',"Hi, honey. How was your day?",'여보, 오늘 하루 어땠어?'],['B','It was long. I am really tired.','길었어. 정말 피곤해.'],['A','What should we have for dinner?','저녁 뭐 먹을까?'],['B',"Why don't we order in?",'배달시킬까?'],['A','Good idea. How about chicken?','좋은 생각이야. 치킨 어때?'],['B',"Perfect. I'll do the dishes.",'완벽해. 설거지는 내가 할게.'],['A','You are the best!','역시 당신이 최고야!']],
+q:[['저녁은 어떻게 하기로 했어?','치킨을 배달시켜','집에서 요리해','외식해'],['설거지는 누가 해?','피곤하다고 한 사람','치킨을 고른 사람','아무도 안 해']],
+g:{t:'should와 have to',s:['should는 "~하는 게 좋겠어"라는 조언이나 제안이야. 부드러운 느낌이지.','have to는 "~해야만 해"라는 뜻이야. 선택할 수 없는 일에 써.','don\'t have to는 "안 해도 돼"야. "하면 안 돼"가 아니니까 조심해.'],
+f:[['You should rest.','쉬는 게 좋겠어'],["You shouldn't worry.",'걱정 안 하는 게 좋아'],['I have to work.','나 일해야 해'],["You don't have to cook.",'요리 안 해도 돼']],
+x:['You should to rest.','You should rest.','should 뒤에는 to 없이 바로 동사'],
+q:[['You look tired. You ___ rest.','should','should to','are should','조언은 should + 동사'],['I ___ work late today.','have to','should to','has to','I는 have to'],['It is Sunday. You ___ get up early.',"don't have to","have to","doesn't have to",'안 해도 되는 일은 don\'t have to'],['What ___ we eat?','should','are','have','함께 정할 때 should we'],['She ___ go now.','has to','have to','should to','she니까 has to']],
+m:[['너는 쉬는 게 좋겠어.','You should rest.'],['나는 내일 일해야 해.','I have to work tomorrow.'],['요리 안 해도 돼.',"You don't have to cook."]]}},
+
+{lv:3,t:'공연이 끝나고',s:'감상을 자세하게 나눠요',
+w:[['performance','공연, 연기'],['stage','무대'],['touching','감동적인'],['scene','장면'],['ending','결말'],['boring','지루한']],
+p:[['What did you think of the show?','공연 어땠어?','의견은 How가 아니라 What으로 물어봐'],['The acting was incredible.','연기가 정말 대단했어.','good 대신 쓰면 풍부해져'],['I almost cried at the end.','끝에 거의 울 뻔했어.','almost는 거의 ~할 뻔'],['It was better than I expected.','기대했던 것보다 좋았어.','실제로 정말 자주 쓰는 말'],["I'd definitely see it again.",'꼭 다시 볼 거야.','definitely는 꼭, 확실히']],
+d:[['A','So, what did you think of the show?','그래서, 공연 어땠어?'],['B','It was better than I expected.','기대했던 것보다 좋았어.'],['A','Right? The lead singer was amazing.','그치? 주연 가수가 정말 멋졌어.'],['B','I almost cried in the last scene.','마지막 장면에서 거의 울 뻔했어.'],['A','Really? I thought the ending was a bit sad.','정말? 나는 결말이 좀 슬펐어.'],['B','That is why it was so touching.','그래서 그렇게 감동적이었던 거야.'],['A','True. Should we get the soundtrack?','맞아. 우리 사운드트랙 살까?']],
+q:[['공연은 기대에 비해 어땠어?','더 좋았어','더 별로였어','똑같았어'],['언제 울 뻔했어?','마지막 장면','첫 장면','쉬는 시간']],
+g:{t:'비교하기',s:['둘을 비교할 때 짧은 말은 -er, 긴 말은 앞에 more를 붙이고 뒤에 than을 써.','셋 이상에서 최고는 the -est, the most야.','good과 bad는 모양이 달라져. good, better, the best / bad, worse, the worst.'],
+f:[['This one is shorter.','이게 더 짧아'],['It was more touching than the movie.','영화보다 더 감동적이었어'],['the best scene','가장 좋은 장면'],['It is not as long as the movie.','영화만큼 길지는 않아']],
+x:['It was more better.','It was better.','better에 이미 "더"가 들어 있어'],
+q:[['The musical was ___ than the book.','better','gooder','more good','good의 비교는 better'],['This is the ___ seat in the theater.','best','better','most good','하나뿐인 최고는 the best'],['The play was ___ than the film.','more interesting','interestinger','most interesting','긴 말은 more를 붙여'],['It is not as sad ___ I thought.','as','than','so','as ~ as가 짝이야'],['Today is ___ than yesterday.','colder','more cold','coldest','짧은 말은 -er']],
+m:[['책이 영화보다 더 좋았어.','The book was better than the movie.'],['이게 가장 좋은 장면이야.','This is the best scene.'],['생각보다 더 비쌌어.','It was more expensive than I thought.']]}},
+
+{lv:3,t:'미술관 데이트',s:'그림을 보고 느낌을 말해요',
+w:[['painting','그림'],['exhibition','전시'],['bright','밝은'],['remind','떠올리게 하다'],['artist','화가, 예술가'],['calm','차분한']],
+p:[['This painting makes me feel calm.','이 그림은 나를 차분하게 해.','make me feel 뒤에 느낌'],['It reminds me of my childhood.','어린 시절이 떠올라.','remind A of B로 기억해'],['I like how the artist uses light.','화가가 빛을 쓰는 방식이 마음에 들어.','I like how로 구체적으로 칭찬해봐'],["I'm not sure what it means.",'무슨 뜻인지 잘 모르겠어.','모를 때도 대화를 이어갈 수 있어'],['What do you see in this one?','이 그림에서는 뭐가 보여?','정답 없는 질문이라 대화가 길어져']],
+d:[['A','Which painting do you like the most?','어떤 그림이 가장 마음에 들어?'],['B','The blue one that is next to the door.','문 옆에 있는 파란 그림.'],['A','Oh, why do you like it?','오, 왜 마음에 들어?'],['B','It reminds me of the sea at night.','밤바다가 떠올라.'],['A','I see what you mean. It feels lonely, though.','무슨 말인지 알겠어. 그런데 외로운 느낌도 들어.'],['B','Really? It makes me feel calm.','정말? 나는 차분해지는데.'],['A','That is what I love about art.','그게 내가 예술을 좋아하는 이유야.']],
+q:[['그림을 보고 무엇이 떠올랐어?','밤바다','어린 시절','겨울 산'],['두 사람의 느낌은 어땠어?','서로 달랐어','똑같았어','둘 다 싫어했어']],
+g:{t:'who, that으로 덧붙이기',s:['"문 옆에 있는 그림"처럼 설명을 붙일 때, 영어는 명사를 먼저 말하고 설명을 뒤에 붙여.','사람이면 who, 물건이면 that이나 which로 이어줘.','뒤에 새로운 주어가 오면 that을 빼도 돼. the painting (that) I like.'],
+f:[['the man who painted this','이걸 그린 남자'],['the painting that I like','내가 좋아하는 그림'],['a friend who lives in Paris','파리에 사는 친구'],['the cafe we went to','우리가 갔던 카페']],
+x:['I have a friend she lives in Paris.','I have a friend who lives in Paris.','두 문장을 이을 때 she 대신 who'],
+q:[['I know the woman ___ painted this.','who','which','she','사람이니까 who'],['The book ___ I bought is great.','that','who','it','물건이니까 that'],['He is a man who ___ art.','loves','love','loving','a man 한 사람이니까 loves'],['This is the cafe ___ I told you about.','that','who','what','장소, 물건은 that'],['The people ___ work here are kind.','who','which','they','people은 사람이라 who']],
+m:[['나는 파리에 사는 친구가 있어.','I have a friend who lives in Paris.'],['이게 내가 좋아하는 그림이야.','This is the painting that I like.'],['우리가 갔던 카페 기억나?','Do you remember the cafe we went to?']]}},
+
+{lv:3,t:'여행 이야기 들려주기',s:'있었던 일을 흐름 있게 말해요',
+w:[['trip','여행'],['flight','항공편'],['delayed','늦어진'],['luckily','다행히'],['get lost','길을 잃다'],['unforgettable','잊을 수 없는']],
+p:[['Our flight was delayed for three hours.','비행기가 세 시간 늦어졌어.','for 뒤에 걸린 시간'],['We got lost while we were walking around.','돌아다니다가 길을 잃었어.','while은 ~하는 동안'],['Luckily, a local helped us.','다행히 현지인이 도와줬어.','문장 앞에 놓으면 이야기가 살아나'],['It turned out to be the best part.','알고 보니 그게 최고였어.','turn out은 결국 ~로 밝혀지다'],["I'll never forget it.",'절대 잊지 못할 거야.','이야기의 마무리로 딱']],
+d:[['A','How was your trip to Italy?','이탈리아 여행 어땠어?'],['B','Amazing, but our flight was delayed.','정말 좋았는데 비행기가 늦어졌어.'],['A','Oh no. What happened after that?','저런. 그다음에 어떻게 됐어?'],['B','We got lost while we were looking for the hotel.','호텔을 찾다가 길을 잃었어.'],['A','That sounds stressful!','힘들었겠다!'],['B','Luckily, an old man walked us there.','다행히 어떤 할아버지가 데려다주셨어.'],['A','That is so sweet. What a story!','정말 다정하시다. 대단한 이야기네!']],
+q:[['언제 길을 잃었어?','호텔을 찾을 때','공항으로 갈 때','저녁 먹으러 갈 때'],['누가 도와줬어?','어떤 할아버지','경찰','호텔 직원']],
+g:{t:'was -ing와 과거형',s:['이야기를 할 때 배경은 was, were + -ing로, 그 사이에 벌어진 일은 과거형으로 말해.','"걷고 있었는데(배경) 비가 왔어(사건)" → We were walking when it started to rain.','while 뒤에는 이어지던 일, when 뒤에는 딱 일어난 일이 주로 와.'],
+f:[['I was sleeping when you called.','네가 전화했을 때 자고 있었어'],['While we were walking, it rained.','걷는 동안 비가 왔어'],["I wasn't listening.",'나 안 듣고 있었어'],['What were you doing?','뭐 하고 있었어?']],
+x:['When I was walk, I saw him.','When I was walking, I saw him.','was 뒤에는 -ing'],
+q:[['I ___ when you called.','was sleeping','slept was','am sleeping','전화가 온 순간의 배경'],['While we were eating, the lights ___ out.','went','were going','go','갑자기 일어난 일은 과거형'],['What ___ you doing at eight?','were','did','was','you의 과거는 were'],['She fell while she was ___.','running','ran','run','was 뒤에는 -ing'],['It started to rain ___ we were walking.','while','during','for','문장 앞에는 while, 명사 앞에는 during']],
+m:[['네가 전화했을 때 나는 자고 있었어.','I was sleeping when you called.'],['걷다가 길을 잃었어.','We got lost while we were walking.'],['그때 뭐 하고 있었어?','What were you doing then?']]}},
+
+{lv:3,t:'외국인 친구와 깊은 대화',s:'의견을 부드럽게 주고받아요',
+w:[['opinion','의견'],['actually','사실은'],['agree','동의하다'],['depends','~에 달려 있다'],['culture','문화'],['used to','예전에는 ~했다']],
+p:[['To be honest, I used to be shy.','솔직히 예전에는 수줍음이 많았어.','To be honest로 솔직한 이야기를 열어'],['It depends on the person.','사람마다 달라.','단정하지 않을 때 유용해'],['I see your point, but I think differently.','무슨 말인지 알겠는데, 나는 다르게 생각해.','먼저 인정하고 의견을 말해'],['What was it like growing up there?','거기서 자란 건 어땠어?','What was it like로 경험을 물어'],['I had never thought of it that way.','그렇게 생각해본 적은 없었어.','상대의 말을 존중하는 멋진 반응']],
+d:[['A','Is it hard to make friends in Korea?','한국에서 친구 사귀기 어려워?'],['B','It depends on the person, I think.','사람마다 다른 것 같아.'],['A','Were you always this outgoing?','너는 원래 이렇게 활발했어?'],['B','Actually, I used to be really shy.','사실 예전에는 정말 수줍음이 많았어.'],['A','No way! What changed?','말도 안 돼! 뭐가 바뀐 거야?'],['B','I started talking to people when I traveled.','여행하면서 사람들에게 말을 걸기 시작했어.'],['A','That is really inspiring.','정말 자극이 된다.']],
+q:[['예전에는 어떤 성격이었어?','수줍음이 많았어','아주 활발했어','화를 잘 냈어'],['무엇 때문에 바뀌었어?','여행하며 말을 걸어서','이사를 가서','새 직장 때문에']],
+g:{t:'used to',s:['"예전에는 그랬는데 지금은 아니야"를 한 번에 말해주는 표현이야.','used to 뒤에는 동사 원래 모양이 와. I used to live there.','be used to -ing는 전혀 다른 말이야. "~에 익숙해"라는 뜻이니 구별해두자.'],
+f:[['I used to be shy.','예전에는 수줍었어'],["I didn't use to like art.",'예전에는 미술을 안 좋아했어'],['Did you use to live here?','예전에 여기 살았어?'],["I'm used to living alone.",'혼자 사는 데 익숙해']],
+x:['I use to live in Seoul.','I used to live in Seoul.','지난 이야기라서 d를 빼먹지 마'],
+q:[['I ___ to be shy.','used','use','am used','예전 상태는 used to'],['We used to ___ here.','live','living','lived','used to 뒤에는 원래 모양'],["I'm used to ___ early.",'getting up','get up','got up','익숙하다는 뜻일 때는 -ing'],['Did you ___ to play the piano?','use','used','using','did가 과거라서 use로 돌아와'],['He used to smoke, but now he ___.',"doesn't","didn't","isn't",'지금은 안 하니까 doesn\'t']],
+m:[['나는 예전에 부산에 살았어.','I used to live in Busan.'],['예전에는 커피를 안 좋아했어.',"I didn't use to like coffee."],['나는 일찍 일어나는 데 익숙해.',"I'm used to getting up early."]]}}
+];
+
+</script>
+<script>
+{
+const WEB_V=6;
+const app=document.getElementById('app');
+const el=(t,p,...k)=>{const e=document.createElement(t);for(const a in p||{}){const v=p[a];if(a==='on')e.onclick=v;else if(a==='cls')e.className=v;else if(a==='html')e.innerHTML=v;else if(v===true)e.setAttribute(a,'');else if(v!==false&&v!=null)e.setAttribute(a,v)}e.append(...k.flat(9).filter(x=>x!=null&&x!==false&&x!==''));return e};
+const D=(c,...k)=>el('div',{cls:c},...k),T=(c,t)=>el('p',{cls:c},t);
+const btn=(t,on,c='',p)=>el('button',{type:'button',cls:'btn '+c,on,...p},t),link=(t,on)=>el('button',{type:'button',cls:'link',on},t);
+const PATHS={home:'M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z',talk:'M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM8 11h.01M12 11h.01M16 11h.01',rep:'M4 12a8 8 0 0 1 14-5.300L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.300L4 15M4 20v-5h5',me:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20c1-4 4.500-5.500 8-5.500s7 1.500 8 5.500',ear:'M4 10v4h3l5 4V6L7 10zM16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11',mic:'M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zM6 11.500a6 6 0 0 0 12 0M12 17.500V21',x:'M6 6l12 12M18 6 6 18',ok:'M5 12.500 10 17.500 19.500 7',abc:'M4 18 8.500 6 13 18M5.500 14h6M20 12v6M20 15a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0z',head:'M4 15v-3a8 8 0 0 1 16 0v3M4 15a2 2 0 0 1 2-2h1v6H6a2 2 0 0 1-2-2zM20 15a2 2 0 0 0-2-2h-1v6h1a2 2 0 0 0 2-2z',stop:'M8 8h8v8H8z',go:'M9 6l6 6-6 6',two:'M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM2.500 19c.6-3.500 3.200-5 6.500-5s5.900 1.500 6.500 5M16 4.500a3.500 3.500 0 0 1 0 6.500M18 14.500c2 .7 3.200 2.200 3.500 4.500',fire:'M12 3c1 4 5 5.500 5 10.500a5 5 0 0 1-10 0c0-2 1-3 2-4 .3 1.500 1 2 1.500 2C10.500 8.500 10.500 5.500 12 3z'};
+const ic=n=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('class','i');s.setAttribute('aria-hidden','true');s.innerHTML=`<path d="${PATHS[n]}"/>`;return s};
+const bot=(w=104,blue)=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 120 116');s.setAttribute('width',w);s.setAttribute('class','bot');s.setAttribute('aria-hidden','true');const f=blue?'#2457ff':'#fff',k=blue?'#fff':'#0f1630',c=blue?'#6f92ff':'#ffd0c8';
+ s.innerHTML=`<path d="M60 6c31 0 52 19 52 46s-21 46-52 46c-6 0-12-.7-17-2-6 6-15 11-26 12 5-6 7-12 7-19C14 81 8 68 8 52 8 25 29 6 60 6z" fill="${f}"/><ellipse class="eye" cx="43" cy="47" rx="6" ry="8.500" fill="${k}"/><ellipse class="eye" cx="77" cy="47" rx="6" ry="8.500" fill="${k}"/><ellipse cx="30" cy="62" rx="7" ry="4.500" fill="${c}"/><ellipse cx="90" cy="62" rx="7" ry="4.500" fill="${c}"/><path class="mo" d="M49 62c2 11 20 11 22 0z" fill="${k}"/>`;return s};
+const ymd=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')},today=()=>ymd();
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const arr=x=>Array.isArray(x)?x:[],str=x=>x==null?'':String(x);
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}},del(k){try{localStorage.removeItem(k)}catch{}}};
+let toastT;const toast=t=>{document.getElementById('toast')?.remove();const e=el('div',{id:'toast',role:'status'},t);app.append(e);clearTimeout(toastT);toastT=setTimeout(()=>e.remove(),4200)};
+
+/* ===== host: artifact page, installed app, or plain browser ===== */
+const CAP=window.Capacitor?.isNativePlatform?.()?window.Capacitor.Plugins:null;
+let sample=null,tts=null,dict=null,db=null,uid=null,local=!!CAP,META=null,pid=null,P=null,words=new Map();
+const use=n=>!CAP&&window.claude?.use?Promise.resolve(window.claude.use(n)).catch(()=>null):Promise.resolve(null);
+const ready={sample:use('sample').then(x=>sample=x),tts:use('tts').then(x=>tts=x),dict:use('dictation').then(x=>{dict=x;if(x)wireDict()}),store:Promise.all([use('db'),use('user')]).then(async([d,u])=>{const id=u&&await u.id?.();if(d&&id){db=d;uid=id}else local=true})};
+
+/* ===== storage: one doc per learner, one per word ===== */
+let queue=Promise.resolve(),pDirty=false;const path=x=>'data/users/'+uid+'/'+x,copy=x=>JSON.parse(JSON.stringify(x));
+const fail=e=>{console.error('save',e);toast('기록이 저장되지 않았어. 인터넷을 확인해줘.')};
+const put=(p,v)=>{const c=copy(v);queue=queue.then(()=>db.doc(p).set(c)).catch(fail)};
+const saveMeta=()=>local?ls.set('et-meta',META)||fail():put(path('meta'),META);
+/* home screen widget: word of the day, from what the learner is studying now */
+let wT;function widget(){if(!CAP?.StudyWidget)return;clearTimeout(wT);wT=setTimeout(()=>{if(!P?.level)return;const nx=nextLesson(),i=nx?nx[0]:0,near=[...UNITS.slice(i,i+3),...UNITS.slice(Math.max(0,i-2),i)].flatMap(u=>u.w);CAP.StudyWidget.update({data:JSON.stringify({words:near.map(w=>[w[0],w[1]])})}).catch(()=>{})},400)}
+function saveP(){widget();if(local){ls.set('et-'+pid,P)||fail();return}if(pDirty)return;pDirty=true;const p=path(pid),me=P;queue=queue.then(()=>{pDirty=false;return db.doc(p).set(copy(me))}).catch(e=>{pDirty=false;fail(e)})}
+const wid=en=>en.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60);
+function saveW(...ws){ws.forEach(w=>words.set(w.id,w));if(local)ls.set('et-'+pid+'-w',[...words.values()])||fail();else ws.forEach(w=>put(path('lists/'+pid+'words/'+w.id),w))}
+async function read(p){const s=await db.doc(p).get();if(!s.exists&&s.metadata?.fromCache)throw{code:'offline'};return s.exists?copy(s.data()):null}
+async function load(id){let d,w;if(local){d=ls.get('et-'+id);w=arr(ls.get('et-'+id+'-w'))}else{d=await read(path(id));w=(await db.collection(path('lists/'+id+'words')).get()).docs.map(x=>({...x.data()}))}
+ pid=id;words=new Map(w.map(x=>[x.id,x]));P={level:0,mode:'talk',topics:[],goal:60,days:{},miss:[],dn:[],slow:true,...d}}
+const name=()=>META.people.find(x=>x.id===pid)?.name||'';
+const day=()=>P.days[today()]??={m:0,s:{}};
+let last=Date.now();const alive=()=>last=Date.now();for(const x of['pointerdown','keydown','scroll'])addEventListener(x,alive,{capture:true,passive:true});
+setInterval(()=>{if(P?.level&&!document.hidden&&Date.now()-last<90000){const d=day();d.m+=.25;if(d.m%1===0)saveP()}},15000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){hush();P?.level&&saveP()}});
+
+/* ===== voice out ===== */
+let sayNo=0;const talking=b=>app.classList.toggle('talk',b);
+function hush(){sayNo++;talking(false);try{tts?.stop()}catch{}try{CAP?.TextToSpeech?.stop()?.catch?.(()=>{})}catch{}try{window.speechSynthesis?.cancel()}catch{}}
+async function say(x,o={}){hush();const me=sayNo,L=(Array.isArray(x)?x:[{text:x}]).filter(l=>l.text),rate=o.rate||(P?.slow!==false?.85:1),tick=setInterval(alive,5000);talking(true);
+ try{for(let i=0;i<L.length;i++){if(me!==sayNo)return false;o.onLine?.(i);const l=L[i],man=l.v==='b';
+   if(CAP?.TextToSpeech){let iv;await Promise.race([CAP.TextToSpeech.speak({text:l.text,lang:'en-US',rate,pitch:man?.8:1.05}),new Promise(r=>{const t0=Date.now();iv=setInterval(()=>{if(me!==sayNo||Date.now()-t0>6000+l.text.length*180)r()},100)})]).finally(()=>clearInterval(iv));continue}
+   if(tts)try{await tts.speak(l.text,{voice:man?'rounded':'airy',language:'en',rate});continue}catch(e){if(me!==sayNo||e?.code==='viewer_stopped')return false;console.warn('tts',e?.code)}
+   if(!window.speechSynthesis){toast('이 화면에서는 소리를 낼 수 없어.');return false}
+   const ok=await new Promise(r=>{const u=new SpeechSynthesisUtterance(l.text);u.lang='en-US';u.rate=rate;u.pitch=man?.8:1.05;const t=setTimeout(()=>r(false),5000+l.text.length*150);u.onend=()=>{clearTimeout(t);r(true)};u.onerror=()=>{clearTimeout(t);r(false)};speechSynthesis.speak(u)});
+   if(!ok&&me===sayNo){toast('소리가 안 나왔어. 음량을 확인하고 다시 눌러줘.');return false}}
+  return me===sayNo}catch(e){if(me===sayNo){console.warn(e);toast('소리가 안 나왔어. 다시 눌러줘.')}return false}
+ finally{clearInterval(tick);if(me===sayNo){talking(false);o.onLine?.(-1)}}}
+const ear=(t,c='')=>el('button',{type:'button',cls:'ear tap '+c,'aria-label':'듣기',on:()=>say(t)},ic('ear'));
+let ac;const ding=ok=>{try{ac??=new AudioContext();const t=ac.currentTime;(ok?[660,990]:[260]).forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t+i*.09);g.gain.exponentialRampToValueAtTime(.12,t+i*.09+.02);g.gain.exponentialRampToValueAtTime(.0001,t+i*.09+.28);o.connect(g).connect(ac.destination);o.start(t+i*.09);o.stop(t+i*.09+.3)})}catch{}try{navigator.vibrate?.(ok?15:[20,40,20])}catch{}};
+
+/* ===== voice in: one listener at a time ===== */
+let cur=null;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const canMic=()=>!!CAP?.SpeechRecognition||!!dict||!!SR;
+function wireDict(){dict.onPartial(({text})=>cur?.part(text));dict.onFinal(({text})=>{if(cur){cur.text+=text;cur.part('');alive()}});dict.onState(({state,reason})=>{if(!cur)return;state==='idle'?cur.end(reason):cur.state(state)})}
+const WHY={not_granted:'마이크가 꺼져 있어. 설정에서 마이크를 허용해줘.',dismissed:'마이크를 허용해야 말할 수 있어. 다시 눌러줘.',rate_limited:'다른 곳에서 마이크를 쓰고 있어. 잠깐 뒤에 다시 눌러줘.',unavailable:'이 화면에서는 음성 인식이 안 돼.',upstream_error:'음성 인식이 끊겼어. 다시 눌러줘.'};
+function micBtn(onText,o={}){const live=el('div',{cls:'say','aria-live':'polite'},o.idle||'눌러서 말하기'),b=el('button',{type:'button',cls:'mic','aria-label':'말하기'},ic('mic'));
+ const icon=n=>b.replaceChildren(ic(n));
+ b.onclick=()=>{alive();if(cur){if(cur.b===b)cur.stop();return}hush();const lang=o.lang||'en';
+  const s=cur={b,text:'',over:false,part(t){const x=(s.text+' '+t).trim();if(x)live.textContent=x},state(x){if(x==='listening'){b.className='mic on';icon('stop');live.textContent='듣고 있어. 다 말하면 눌러줘'}else{b.className='mic wait';live.textContent=x==='finishing'?'확인하는 중':'마이크 켜는 중'}},
+   end(r){if(s.over)return;s.over=true;if(cur===s)cur=null;b.className='mic';icon('mic');const t=s.text.trim();if(t){live.textContent=o.idle||'눌러서 말하기';onText(t)}else live.textContent=WHY[r]||'소리를 못 들었어. 다시 말해줘.'}};
+  s.state('starting');
+  if(CAP?.SpeechRecognition){native(s,lang);return}
+  if(dict){s.stop=()=>dict.stop();dict.start({language:lang}).catch(e=>{if(e?.code==='unavailable'&&lang==='en'&&SR){dict=null;s.end();live.textContent='한 번 더 눌러줘.'}else s.end(e?.code)});return}
+  if(!SR)return s.end('unavailable');
+  const r=new SR();r.lang=lang==='ko'?'ko-KR':'en-US';r.interimResults=true;let err='';
+  r.onresult=e=>{const f=[],p=[];for(const x of e.results)(x.isFinal?f:p).push(x[0].transcript);s.text=f.join(' ');s.part(p.join(' '))};
+  r.onerror=e=>err=/not-allowed/.test(e.error)?'not_granted':e.error==='no-speech'?'':'upstream_error';r.onend=()=>s.end(err);s.stop=()=>{s.state('finishing');r.stop()};s.state('listening');try{r.start()}catch{s.end('upstream_error')}};
+ return{b,live}}
+async function native(s,lang){const R=CAP.SpeechRecognition,hs=[];let best='';let iv,quietFor=0;const fin=r=>{clearInterval(iv);hs.forEach(h=>h.remove());if(s.over)return;s.text=best;s.end(r)};s.stop=()=>{s.state('finishing');R.stop().catch(()=>{});setTimeout(()=>fin(),900)};
+ try{let p=await R.checkPermissions();if(p.speechRecognition!=='granted')p=await R.requestPermissions();if(p.speechRecognition!=='granted')return fin('not_granted');
+  hs.push(await R.addListener('partialResults',d=>{if(d.matches?.[0]){best=d.matches[0];s.part(best);alive()}}),await R.addListener('listeningState',d=>{if(d.status==='stopped')setTimeout(()=>fin(),1200)}));
+  if(s.over){hs.forEach(h=>h.remove());return}s.state('listening');await R.start({language:lang==='ko'?'ko-KR':'en-US',maxResults:3,partialResults:true,popup:false});iv=setInterval(async()=>{if(s.over)return fin();const on=await R.isListening().then(x=>x.listening,()=>false);quietFor=on?0:quietFor+1;if(quietFor>4)fin()},500)}catch(e){console.warn(e);fin('upstream_error')}}
+const stopMic=()=>{if(cur){const c=cur;c.over=true;cur=null;try{c.stop()}catch{}}};
+
+const NUM={0:'zero',1:'one',2:'two',3:'three',4:'four',5:'five',6:'six',7:'seven',8:'eight',9:'nine',10:'ten'},LONG={"i'm":'i am',"you're":'you are',"we're":'we are',"they're":'they are',"he's":'he is',"she's":'she is',"it's":'it is',"that's":'that is',"what's":'what is',"let's":'let us',"don't":'do not',"doesn't":'does not',"didn't":'did not',"can't":'can not',cannot:'can not',"won't":'will not',"isn't":'is not',"aren't":'are not',"i'll":'i will',"i've":'i have',"i'd":'i would',gonna:'going to'};
+const norm=t=>t.toLowerCase().replace(/[’`]/g,"'").replace(/[^a-z0-9' ]+/g,' ').split(/\s+/).filter(Boolean);
+const flat=ws=>ws.flatMap((w,i)=>(LONG[w]||NUM[w]||w).split(' ').map(x=>[x,i]));
+/* which target words were recognised, in order */
+function match(target,heard){const words=target.split(/\s+/),A=flat(words.map(w=>norm(w).join(''))).filter(x=>x[0]),B=flat(norm(heard)),n=A.length,m=B.length,G=Array.from({length:n+1},()=>Array(m+1).fill(0));
+ for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)G[i][j]=A[i][0]===B[j][0]?1+G[i+1][j+1]:Math.max(G[i+1][j],G[i][j+1]);
+ const miss=new Set();let i=0,j=0,h=0;while(i<n){if(j<m&&A[i][0]===B[j][0]){h++;i++;j++}else if(j<m&&G[i][j+1]>G[i+1][j])j++;else{miss.add(A[i][1]);i++}}
+ return{words,miss,rate:n?h/n:0}}
+
+/* ===== Claude ===== */
+const ERR={not_granted:'클로드 사용을 허용해야 대화할 수 있어. 새로고침하고 허용을 눌러줘.',rate_limited:'지금은 사용량이 다 찼어. 조금 뒤에 다시 해줘.',session_expired:'클로드에 다시 로그인해줘.'};
+async function ask(input,o={}){await ready.sample;if(!sample)throw{code:'off'};return sample.json(input,{cache:false,effort:'low',...o})}
+const LVEN=['','absolute beginner: 3-6 word sentences, only the most common words','elementary: short simple sentences, everyday words','pre-intermediate: simple connected sentences','intermediate: natural everyday English','upper intermediate: fully natural English'];
+const LV=['','왕초보','기초','초중급','중급','중상급'];
+
+/* ===== frame ===== */
+let scr=0,tab='home';
+function mount(...k){scr++;hush();stopMic();app.replaceChildren(...k.flat().filter(Boolean));return scr}
+function tabs(){const due=dueList().length;return el('nav',{'aria-label':'메뉴'},[['home','홈','home'],['talk','대화','talk'],['rep','복습','rep'],['me','나','me']].map(([k,t,i])=>el('button',{type:'button',cls:tab===k?'on':'','aria-current':tab===k?'page':null,on:()=>open(k)},el('span',{style:'position:relative;display:block;height:24px'},ic(i),k==='rep'&&due>0&&el('span',{cls:'badge'},due>99?'99+':due)),t)))}
+const open=k=>{tab=k;widget();({home,talk,rep:review,me})[k]()};
+function sheet(...k){const d=el('div',{cls:'dim',on:e=>e.target===d&&d.remove()},el('div',{cls:'sheet',role:'dialog','aria-modal':'true'},k));app.append(d);d.querySelector('button')?.focus({preventScroll:true});return()=>d.remove()}
+
+/* ===== first run ===== */
+function who(){P=null;const list=arr(META?.people);if(!list.length)return hello();
+ mount(D('scroll',D('',bot(92,true)),el('h1',{style:'margin:18px 0 22px'},'누가 공부할까?'),D('col',list.map(x=>el('button',{type:'button',cls:'card tap',on:()=>enter(x.id)},el('span',{cls:'ic'},ic('me')),el('h3',{cls:'grow'},x.name),ic('go'))),list.length<4&&link('사람 추가하기',hello))))}
+async function enter(id){const n=mount(D('scroll',T('sub','기록을 불러오는 중이야')));try{await load(id);if(n!==scr)return;ls.set('et-last',id);P.level?open('home'):P.t?test():setup()}catch(e){console.error(e);if(n===scr)mount(D('scroll col',el('h2',{},'기록을 못 불러왔어'),T('sub','인터넷을 확인하고 다시 해줘.'),btn('다시 하기',()=>enter(id)),link('처음으로',who)))}}
+function flow(title,sub,body,next,label='다음',back){mount(D('bar',back?el('button',{type:'button',cls:'x','aria-label':'뒤로',on:back},ic('x')):D('x')),el('main',{cls:'body'},el('h1',{},title),sub&&T('sub',sub),body),D('dock',btn(label,next)))}
+function hello(){const inp=el('input',{id:'who-name',maxlength:'12',placeholder:'이름이나 별명','aria-label':'이름',autocomplete:'off'});
+ flow('안녕! 뭐라고 부르면 될까?','사람마다 레벨과 진도를 따로 기록해.',D('col',D('',bot(120,true)),inp),()=>{const v=inp.value.trim();if(!v)return inp.focus();META=META||{people:[]};const id=['p1','p2','p3','p4'].find(x=>!META.people.some(y=>y.id===x));META.people=[...META.people,{id,name:v}];saveMeta();enter(id)},'다음',arr(META?.people).length?who:null)}
+const TOPICS=['외국인 친구 사귀기','부부 대화','일상 대화','뮤지컬과 연극','미술과 예술','여행','직장','영화와 드라마','음식과 카페'];
+const chips=(all,get,set)=>{const r=D('row wrap');all.forEach(([v,t])=>{const b=el('button',{type:'button',cls:'chip tap',on:()=>{set(v);saveP();[...r.children].forEach((c,i)=>{const o=get(all[i][0]);c.classList.toggle('on',o);c.setAttribute('aria-pressed',o)})}},t);b.classList.toggle('on',get(v));b.setAttribute('aria-pressed',get(v));r.append(b)});return r};
+const topicChips=()=>chips(TOPICS.map(x=>[x,x]),v=>P.topics.includes(v),v=>P.topics=P.topics.includes(v)?P.topics.filter(x=>x!==v):[...P.topics,v]);
+const modeChips=()=>chips([['talk','소리 내서 말하기'],['quiet','조용히 누르기']],v=>P.mode===v,v=>P.mode=v);
+function setup(){flow('영어로 뭘 하고 싶어?','여러 개 골라도 돼. 대화 주제에 반영할게.',topicChips(),setup2,'다음',who)}
+function setup2(){flow('주로 어떻게 공부할래?','지하철처럼 말하기 어려운 곳에서는 조용히 누르기로 하면 돼. 레슨 중에도 바꿀 수 있어.',modeChips(),setup3,'다음',setup)}
+async function setup3(){const n=scr;await Promise.race([ready.dict,new Promise(r=>setTimeout(r,9000))]);if(n!==scr)return;const res=T('sub',''),line='Nice to meet you.';
+ flow('소리부터 확인하자','듣고 따라 말해봐.',D('col',el('div',{cls:'row',style:'margin:14px 0'},ear(line),T('big2',line)),P.mode==='talk'&&canMic()&&(()=>{const m=micBtn(t=>{res.textContent='잘 들려! 들린 말: '+t});return el('div',{cls:'col',style:'justify-items:center;padding-top:24px;position:relative;z-index:0'},m.live,m.b)})(),P.mode==='talk'&&!canMic()&&el('div',{cls:'warn'},'이 화면에서는 마이크를 쓸 수 없어. 휴대폰 크롬에서 열어줘.'),res),test,'레벨 찾기',setup2)}
+
+/* ===== placement: [question, choices with the right one first] ===== */
+const TEST=[[['water',['물','불','손','길']],['I ___ a student.',['am','is','are','be']],['Where is the bathroom?',['화장실이 어디인지 물어봐','지금 몇 시인지 물어봐','이름을 물어봐','가격을 물어봐']]],
+[['borrow',['빌리다','팔다','버리다','고치다']],['She ___ to work by bus every day.',['goes','go','going','gone']],["I'd like a small coffee to go, please.",['작은 커피를 포장해 달래','큰 커피를 매장에서 마신대','커피를 환불해 달래','커피숍이 어디냐고 해']]],
+[['postpone',['미루다','발표하다','설득하다','포함하다']],['I have lived here ___ 2020.',['since','for','during','until']],['The meeting was moved to Thursday because the manager is sick.',['매니저가 아파서 회의가 목요일로 바뀌었어','목요일 회의가 취소됐어','매니저가 목요일에 병원에 가','회의실이 바뀌었어']]],
+[['reluctant',['내키지 않는','자랑스러운','활기찬','정확한']],['If I had known, I ___ you.',['would have called','would call','will call','have called']],['You might want to leave early, since the traffic gets pretty bad after five.',['다섯 시 이후에 막히니 일찍 나가라고 권해','다섯 시까지 기다리라고 해','길이 안 막힌다고 안심시켜','다섯 시에 만나자고 해']]],
+[['meticulous',['꼼꼼한','무모한','우울한','흔한']],['Not only ___ late, but he also forgot the file.',['was he','he was','he did','did he']],["I wouldn't say it was a bad movie, but I can't say I'd sit through it again.",['나쁘진 않지만 또 보고 싶진 않대','최악의 영화였대','한 번 더 보고 싶대','영화를 끝까지 못 봤대']]]];
+function test(){let{st=0,i=0,ok=0,n=0}=P.t||{};const leave=()=>P.level?open('me'):setup2();
+ const step=()=>{P.t={st,i,ok,n};saveP();const[q,c]=TEST[st][i];let used=false;const go=r=>{if(used)return;used=true;n++;if(r)ok++;if(++i===3){if(ok<2||st===4)return result(ok>=2?5:st+1);st++;i=0;ok=0}step()};
+  mount(D('bar',el('button',{type:'button',cls:'x','aria-label':'나가기',on:leave},ic('x')),D('prog',el('i',{style:`width:${(n+1)/15*100}%`})),D('x')),el('main',{cls:'body'},T('ask',['무슨 뜻일까?','빈칸에 뭐가 들어갈까?','듣고 뜻을 골라줘'][i]),i===2?ear(q,'big'):T('en',q),D('col',shuffle(c.map((t,k)=>[t,!k])).map(([t,r])=>el('button',{type:'button',cls:'opt tap',on:()=>go(r)},t)))),D('dock',link('잘 모르겠어',()=>go(false))));if(i===2)say(q)};step()}
+const startOf=lv=>Math.max(0,UNITS.findIndex(u=>u.lv>=Math.min(3,lv)));
+function result(lv){delete P.t;P.level=lv;P.from=startOf(lv);saveP();mount(el('main',{cls:'body mid'},el('div',{style:'margin:auto auto 0'},bot(150,true)),el('div',{style:'text-align:center'},T('sub','지금 레벨은'),el('h1',{style:'font-size:42px;margin:4px 0 12px'},LV[lv]),T('ko',`"${UNITS[P.from].t}"부터 시작하자.`)),el('p',{cls:'sub',style:'text-align:center;margin-bottom:auto'},'수업 시작점을 찾는 간단한 테스트라 공인 점수는 아니야. 언제든 바꿀 수 있어.')),D('dock',btn('첫 레슨 시작하기',()=>{const x=nextLesson();x?lesson(...x):open('home')}),link('홈으로',()=>open('home'))))}
+
+/* ===== home ===== */
+const KIND=[['표현','talk','5개 표현을 듣고 말해요'],['듣기','head','실제 대화를 듣고 이해해요'],['문법','abc','왜 그렇게 말하는지 알아봐요'],['실전','mic','배운 말로 직접 대화해요']];
+const key=(u,k)=>u.t+'|'+k,isDone=(u,k)=>P.dn.includes(key(u,k));
+function nextLesson(){const o=UNITS.map((_,i)=>i),f=P.from||0;for(const i of[...o.slice(f),...o.slice(0,f)])for(let k=0;k<4;k++)if(!isDone(UNITS[i],k))return[i,k];return null}
+function streak(){let n=0;for(let i=0;i<3000;i++){const d=P.days[ymd(-i)];if(d&&(d.m>=1||Object.keys(d.s||{}).length))n++;else if(i)break}return n}
+function home(){const nx=nextLesson(),m=Math.floor(day().m),h=new Date().getHours(),hi=h<11?'좋은 아침':h<18?'안녕':'좋은 저녁';let stage=0;const s=D('scroll');
+ mount(s,tabs());s.append(D('row',el('div',{cls:'grow'},el('h2',{},`${hi}, ${name()}`)),el('span',{cls:'pill','aria-label':`연속 ${streak()}일`},(()=>{const f=ic('fire');f.style.color='#f08a00';f.style.width='19px';return f})(),streak()+'일')));
+ if(nx){const u=UNITS[nx[0]];s.append(D('hero',bot(104),T('','이어서 배우기'),el('h2',{},u.t),T('',`${KIND[nx[1]][0]} · 약 ${[7,6,8,5][nx[1]]}분`),D('goal',el('i',{style:`width:${Math.min(100,m/P.goal*100)}%`})),el('p',{style:'margin-top:8px'},`오늘 ${m}분 / ${P.goal}분`),btn(P.at?.i&&P.at.k===key(u,nx[1])?'이어서 하기':'시작하기',()=>lesson(...nx),'white')))}
+ else s.append(D('hero',bot(104),el('h2',{},'모든 레슨 완료!'),T('','복습과 자유 대화로 계속 이어가자.'),btn('대화하러 가기',()=>open('talk'),'white')));
+ UNITS.forEach((u,i)=>{if(u.lv!==stage){stage=u.lv;s.append(el('h2',{cls:'stage'},['','첫걸음','일상 넓히기','깊은 대화'][stage]))}
+  s.append(el('section',{cls:'unit',id:'u'+i},D('uh',el('div',{},el('b',{},u.t),T('sub',u.s))),D('path',KIND.map(([t,icn],k)=>{const d=isDone(u,k),now=nx&&nx[0]===i&&nx[1]===k;return el('button',{type:'button',cls:'node'+(now?' now':d?' done':''),'aria-label':`${u.t} ${t}${d?' 완료':''}`,on:()=>peek(i,k)},el('span',{cls:'dot'},ic(d&&!now?'ok':icn)),t)}))))})}
+function peek(i,k){const u=UNITS[i],c=sheet(T('sub',u.t),el('h2',{},KIND[k][0]),T('ko',KIND[k][2]),btn(isDone(u,k)?'다시 하기':'시작하기',()=>{c();lesson(i,k)}))}
+
+/* ===== lesson player ===== */
+let quietNow=false;const quiet=()=>P.mode==='quiet'||quietNow||!canMic();
+function play(title,steps,finish,leave=()=>open('home'),keep){const len=steps.length;let i=Math.min(keep?.from||0,len-1),right=0,total=0;const fill=el('i',{style:'width:0'}),stage=el('div',{style:'flex:1;display:flex;flex-direction:column;overflow:hidden'});
+ const quit=()=>{const c=sheet(el('h2',{},'그만할까?'),T('ko',keep?'다음에 여기부터 이어서 할 수 있어.':'여기까지 한 건 저장되지 않아.'),btn('계속하기',()=>c()),btn('나가기',()=>{c();leave()},'line'))};
+ mount(D('bar',el('button',{type:'button',cls:'x','aria-label':'나가기',on:quit},ic('x')),D('prog',fill),D('x')),stage);const n=scr;
+ const api={title,score(ok){total++;if(ok)right++},again(s){steps.splice(Math.min(steps.length,i+3),0,s)},
+  show(body,dock,mid){if(n!==scr)return;stage.replaceChildren(el('main',{cls:'body'+(mid?' mid':'')},body),D('dock',dock))},
+  dock(...d){if(n===scr)stage.lastChild.replaceChildren(...d.flat(9).filter(Boolean))},alive:()=>n===scr,
+  next(){if(n!==scr)return;hush();stopMic();fill.style.width=i/steps.length*100+'%';if(i>=steps.length)return finish(right,total);keep?.save(Math.min(i,len-1));const s=steps[i++];s(api)}};api.next()}
+const fb=(ok,h,t)=>D('fb'+(ok?'':' w'),el('b',{},h),t&&T('',t));
+
+const sWords=ws=>a=>{a.show([T('ask','오늘 만날 단어'),D('',ws.map(([e,k])=>el('button',{type:'button',cls:'word tap',on:()=>say(e)},el('span',{style:'color:var(--blue);display:flex'},ic('ear')),el('b',{cls:'grow'},e),el('span',{cls:'sub'},k))))],btn('다 들어봤어',a.next))};
+const sPick=(q,right,wrong,o={})=>a=>{const opts=shuffle([right,...wrong].map((t,i)=>[t,!i])),bs=opts.map(([t,r])=>{const b=el('button',{type:'button',cls:'opt tap',on:()=>{bs.forEach((x,j)=>{x.disabled=true;if(opts[j][1])x.classList.add('r')});if(!r)b.classList.add('w');ding(r);a.score(r);o.rate?.(r);if(!r&&!o.once)a.again(sPick(q,right,wrong,{...o,once:true,rate:null}));if(o.audio||o.full)say(o.full||q);a.dock(fb(r,r?'정답!':'아쉬워',o.why||(!r?'정답: '+right:'')),btn('계속',a.next))}},t);return b});
+ a.show([T('ask',o.ask||'알맞은 걸 골라줘'),o.audio?ear(q,'big'):T(o.ko?'big2':'en',q),D('col',bs)],o.audio?link('다시 듣기',()=>say(q)):null);if(o.audio)say(q)};
+function heard(target,t){const r=match(target,t);return{ok:r.rate>=.7,all:!r.miss.size,view:el('p',{cls:'en',style:'font-size:27px'},r.words.map((w,i)=>[el('span',{cls:r.miss.has(i)?'mis':'hit'},w),' ']))}}
+const speakDock=(a,target,done,skip)=>{const m=micBtn(t=>done(t));return[m.live,m.b,link(skip||'지금은 말하기 어려워',()=>{quietNow=true;toast('이번 레슨은 조용히 누르기로 바꿨어.');done(null)})]};
+const sLearn=([en,ko,tip])=>a=>{const body=[T('ask','듣고 따라 말해봐'),D('row',ear(en),D('grow',T('en',en))),T('ko',ko),tip&&T('tip',tip)];
+ const after=t=>{if(t==null)return a.show(body,btn('계속',a.next));const h=heard(en,t);ding(h.ok);a.show([T('ask','들린 대로 표시했어'),h.view,T('ko',ko)],[fb(h.ok,h.all?'완벽해!':h.ok?'좋아!':'한 번만 더 해보자',h.all?'':'빨간 단어를 조금 더 또렷하게 말해봐.'),h.ok?btn('계속',a.next):btn('다시 말하기',()=>{a.show(body,speakDock(a,en,after));say(en)}),!h.ok&&link('넘어가기',a.next)])};
+ a.show(body,quiet()?btn('계속',a.next):speakDock(a,en,after));say(en)};
+function tiles(a,target,ko,o){const ws=target.replace(/[.!?]$/,'').split(' '),pool=shuffle(ws.map((w,i)=>({w,i}))),got=[];const slot=D('tiles slot'),bank=D('tiles'),b=btn('확인',()=>{const ok=got.map(x=>x.w).join(' ')===ws.join(' ');ding(ok);o.done(ok);say(target);a.dock(fb(ok,ok?'정답!':'이렇게 말해',ok?'':target),btn('계속',a.next));slot.inert=bank.inert=true});
+ const draw=()=>{const mk=(x,f)=>el('button',{type:'button',cls:'tile tap',on:f},x.w);slot.replaceChildren(...got.map((x,i)=>mk(x,()=>{got.splice(i,1);draw()})));bank.replaceChildren(...pool.filter(x=>!got.includes(x)).map(x=>mk(x,()=>{got.push(x);draw()})));b.disabled=got.length!==ws.length};
+ a.show([T('ask',o.ask||'영어로 만들어봐'),T('big2',ko),slot,bank],b);draw()}
+const sRecall=(en,ko,o={})=>a=>{const mark=ok=>{a.score(ok);o.rate?.(ok);if(!ok&&!o.once)a.again(sRecall(en,ko,{...o,once:true,rate:null}))};
+ if(quiet())return tiles(a,en,ko,{done:mark});
+ const hint=el('p',{cls:'tip',hidden:true},en),after=t=>{if(t==null)return tiles(a,en,ko,{done:mark});const h=heard(en,t);ding(h.ok);mark(h.ok);say(en);a.show([T('ask',h.ok?'잘했어':'정답을 보고 다시 들어봐'),D('row',ear(en),D('grow',h.view)),T('ko',ko)],[fb(h.ok,h.all?'완벽해!':h.ok?'좋아!':'괜찮아, 조금 뒤에 또 나와','들린 말: '+t),btn('계속',a.next)])};
+ a.show([T('ask','영어로 말해봐'),el('p',{cls:'en',style:'font-size:28px'},ko),hint,link('힌트 보기',()=>{hint.hidden=false;hint.textContent=en.split(' ').map((w,i)=>i%2?w[0]+'…':w).join(' ')})],speakDock(a,en,after))};
+const sDialog=(d,t)=>a=>{const ms=d.map(([w,e,k])=>el('button',{type:'button',cls:'msg tap '+(w==='A'?'a':'b'),on:()=>say([{text:e,v:w==='B'?'b':'a'}])},'· · ·'));let shown=false;const reveal=()=>{shown=true;ms.forEach((m,i)=>m.replaceChildren(d[i][1],el('small',{},d[i][2])));tog.hidden=true};
+ const run=()=>say(d.map(([w,e])=>({text:e,v:w==='B'?'b':'a'})),{onLine:i=>ms.forEach((m,j)=>{m.classList.toggle('lit',i===j);if(i===j)m.scrollIntoView({block:'nearest',behavior:'smooth'})})});const tog=link('글자 보기',reveal);
+ a.show([T('ask',t||'먼저 글자 없이 들어봐'),el('div',{style:'display:flex;flex-direction:column;gap:10px'},ms)],[tog,el('div',{cls:'row',style:'width:100%'},btn('다시 듣기',run,'soft'),btn('계속',a.next))]);if(t?.includes('뜻을'))reveal();run()};
+const sText=(t,ls,u)=>a=>a.show([T('ask','문법'),el('h1',{},t),el('div',{cls:'col',style:'gap:14px'},ls.map(x=>el('p',{style:'font-size:18px;line-height:1.6'},x)))],btn('알겠어',a.next));
+const sForms=g=>a=>a.show([T('ask','이렇게 써'),D('ft',g.f.map(([e,k])=>el('div',{},el('b',{},e),el('span',{cls:'sub'},k)))),T('ask','자주 하는 실수'),el('div',{cls:'fb w'},el('s',{},g.x[0])),el('div',{cls:'fb'},el('b',{},g.x[1]),T('sub',g.x[2]))],[btn('문제 풀기',a.next)]);
+/* scripted role-play: the learner is B */
+const sRole=u=>a=>{const box=el('div',{style:'display:flex;flex-direction:column;gap:10px;flex:1;justify-content:flex-end'});let i=0;const add=(c,e,k)=>{const m=D('msg '+c,e,k&&el('small',{},k));box.append(m);m.scrollIntoView({block:'end'})};a.show([T('ask','네 차례가 되면 말해줘'),box],null);
+ const go=async()=>{if(!a.alive())return;const l=u.d[i];if(!l)return a.dock(btn('대화 끝내기',a.next));const[w,e,k]=l;i++;
+  if(w==='A'){a.dock(T('say','튜터가 말하는 중'));add('a',e,k);await say(e);return go()}
+  const need=D('need',k);box.append(need);need.scrollIntoView({block:'end'});const fin=(ok,txt)=>{need.remove();add('b',e,txt);a.score(ok);ding(ok);go()};
+  const pick=()=>{const wr=shuffle(UNITS.flatMap(x=>x.d).filter(x=>x[0]==='B'&&x[1]!==e&&Math.abs(x[1].length-e.length)<14)).slice(0,2).map(x=>x[1]);const os=shuffle([e,...wr]);a.dock(T('say','뭐라고 말할까?'),...os.map(x=>{const b=el('button',{type:'button',cls:'opt tap',on:()=>{if(x===e)fin(!b.parentNode.dataset.bad);else{b.classList.add('w');b.disabled=true;b.parentNode.dataset.bad=1;ding(false)}}},x);return b}))};
+  if(quiet())return pick();let tries=0;const ask=()=>a.dock(...speakDock(a,e,t=>{if(t==null)return pick();const h=heard(e,t);if(h.ok)return fin(true,'들린 말: '+t);tries++;ding(false);const H=D('fb w',el('b',{},tries>1?'이렇게 말해':'다시 해보자'),el('span',{},tries>1?e:'들린 말: '+t));a.dock(H,btn('다시 말하기',ask),tries>1&&link('넘어가기',()=>fin(false)));if(tries>1)say(e)}));ask()};go()};
+
+function lesson(ui,k){const u=UNITS[ui];quietNow=false;const others=(x,list,n=3)=>shuffle([...new Set(list.map(y=>y[1]).filter(y=>y!==x))]).slice(0,n);let st;
+ if(k===0){const[p1,p2,p3,p4,p5]=u.p;const lp=p=>sPick(p[0],p[1],others(p[1],u.p,2),{audio:true,ask:'듣고 뜻을 골라줘'}),lw=w=>sPick(w[0],w[1],others(w[1],u.w,2),{audio:true,ask:'무슨 단어일까?'});const w=shuffle(u.w);
+  st=[sWords(u.w),lw(w[0]),lw(w[1]),lw(w[2]),sLearn(p1),sLearn(p2),lp(p1),sRecall(p2[0],p2[1]),sLearn(p3),sRecall(p1[0],p1[1]),sLearn(p4),lp(p3),sLearn(p5),sRecall(p4[0],p4[1]),lp(p5),sRecall(p3[0],p3[1]),sRecall(p5[0],p5[1])]}
+ if(k===1){const L=u.d.map(x=>[x[1],x[2]]).filter(x=>x[0].split(' ').length>2);st=[sDialog(u.d),...u.q.map(q=>sPick(q[0],q[1],q.slice(2),{ko:true,ask:'들은 내용을 떠올려봐'})),sDialog(u.d,'이번에는 뜻을 보면서 들어봐'),...shuffle(L).slice(0,3).map(x=>sLearn([...x])),...shuffle(L).slice(0,2).map(x=>sPick(x[0],x[1],others(x[1],L,2),{audio:true,ask:'듣고 뜻을 골라줘'}))]}
+ if(k===2)st=[sText(u.g.t,u.g.s),sForms(u.g),...u.g.q.map(q=>sPick(q[0],q[1],q.slice(2,4),{why:q[4],full:q[0].replace('___',q[1]),ask:'빈칸에 뭐가 들어갈까?'})),...u.g.m.map(([a,b])=>sRecall(b,a))];
+ if(k===3)st=[sDialog(u.d,'한 번 듣고 시작하자'),sRole(u),...shuffle(u.p).slice(0,2).map(p=>sRecall(p[0],p[1]))];
+ play(u.t,st,(r,t)=>{delete P.at;if(!isDone(u,k))P.dn=[...P.dn,key(u,k)];const d=day();d.s['l'+k]=(d.s['l'+k]||0)+1;P.from=ui;saveP();
+  if(k===0){const add=[...u.w,...u.p].map(([en,ko])=>({id:wid(en),en,ko,box:0,due:ymd(1)})).filter(w=>!words.has(w.id));if(add.length)saveW(...add)}finish(r,t,u,k)},undefined,{from:P.at?.k===key(u,k)?P.at.i:0,save:i=>{P.at={k:key(u,k),i};saveP()}})}
+function finish(r,t,u,k){const nx=nextLesson(),c=D('conf',Array.from({length:36},(_,i)=>el('i',{style:`left:${Math.random()*100}%;background:${['#2457ff','#ffb800','#ff7a6b','#8aa6ff'][i%4]};animation-delay:${Math.random()*.6}s`})));
+ mount(c,el('main',{cls:'body mid',style:'align-items:center;text-align:center'},bot(150,true),el('h1',{},r===t?'완벽하게 해냈어!':r/t>.7?'정말 잘했어!':'끝까지 해냈어!'),T('ko',u?`${u.t} · ${KIND[k][0]} 완료`:'오늘 복습 완료'),el('div',{cls:'stat',style:'width:100%;margin-top:10px'},[[t?`${r}/${t}`:'-','맞은 문제'],[Math.floor(day().m)+'분','오늘 공부'],[streak()+'일','연속']].map(([a,b])=>el('div',{},el('b',{},a),el('span',{cls:'sub'},b))))),
+ D('dock',k===3&&sample&&btn('이 상황으로 자유롭게 대화하기',()=>chat({t:u.t,en:'a natural free version of this situation: '+u.d.map(x=>x[1]).join(' / ')}),'soft'),nx?btn('다음 레슨',()=>lesson(...nx)):'',link('홈으로',()=>open('home'))));ding(true)}
+
+/* ===== review: spaced repetition ===== */
+const GAP=[1,2,4,8,16,35],dueList=()=>[...words.values()].filter(w=>w.due<=today());
+function review(){const due=dueList(),all=words.size,ms=P.miss.length;const s=D('scroll');mount(s,tabs());
+ s.append(el('h1',{style:'margin:6px 0 20px'},'복습'),due.length?D('hero',bot(104),T('','잊기 전에 다시 보기'),el('h2',{},`${due.length}개가 기다려`),T('','한 번에 최대 12개씩'),btn('복습 시작',()=>drill(due),'white')):el('div',{cls:'card',style:'margin-bottom:22px'},el('span',{cls:'ic'},ic('ok')),el('div',{},el('h3',{},'오늘 복습할 게 없어'),T('sub',all?'배운 말은 잊어버릴 때쯤 다시 나와.':'표현 레슨을 끝내면 여기에 쌓여.'))));
+ if(ms)s.append(el('h3',{style:'margin:8px 0 10px'},'대화에서 고친 문장'),btn(`${Math.min(8,ms)}문장 다시 말하기`,()=>{const l=P.miss.slice(0,8);play('고친 문장',l.map(m=>sRecall(m.better,m.ko||m.orig,{rate:ok=>{if(ok){P.miss=P.miss.filter(x=>x!==m);saveP()}}})),finish,()=>open('rep'))},'soft'));
+ if(all)s.append(el('h3',{style:'margin:26px 0 4px'},`배운 단어와 표현 ${all}개`),D('',[...words.values()].slice(-120).reverse().map(w=>el('button',{type:'button',cls:'word tap',on:()=>say(w.en)},el('span',{style:'color:var(--blue);display:flex'},ic('ear')),el('span',{cls:'grow'},el('b',{},w.en),T('sub',w.ko))))))}
+function drill(due){quietNow=false;const l=shuffle(due).slice(0,12),pool=[...words.values()];const rate=w=>ok=>{const c={...w};c.box=ok?Math.min(5,(w.box||0)+1):0;c.due=ymd(GAP[c.box]);saveW(c)};
+ play('복습',l.map(w=>w.en.split(' ').length>2?sRecall(w.en,w.ko,{rate:rate(w)}):sPick(w.en,w.ko,shuffle([...new Set([...pool,...UNITS[0].w.map(x=>({ko:x[1]}))].map(x=>x.ko).filter(k=>k!==w.ko))]).slice(0,3),{audio:true,ask:'무슨 뜻일까?',rate:rate(w)})),(r,t)=>{day().s.rep=1;saveP();finish(r,t)},()=>open('rep'))}
+
+/* ===== free conversation ===== */
+const SC=[['둘이서 부부 대화','폰 하나로 번갈아 말해요','two',null,true],['오늘 하루 수다','편하게 아무 이야기나','talk','free friendly conversation about the learner\'s day and interests'],['외국인 친구와 약속 잡기','만날 날을 정해봐요','two','a new foreign friend and the learner get to know each other and plan to hang out'],['공연 보고 나서','뮤지컬과 연극 감상 나누기','talk','two friends chat right after seeing a musical or play; ask which shows the learner likes'],['미술관에서','그림을 보며 이야기해요','talk','two friends walk through an art museum and talk about what they see and feel'],['여행 계획 세우기','가고 싶은 곳을 말해봐요','talk','a friend asks where the learner wants to travel and plans it together'],['카페에서 주문','직원과 대화해요','talk','the learner orders at a cafe; you are the barista'],['호텔 체크인','프런트 직원과 대화해요','talk','the learner checks in at a hotel; you are the receptionist']];
+async function talk(){const s=D('scroll');const n=mount(s,tabs());s.append(el('h1',{style:'margin:6px 0 6px'},'대화'),el('p',{cls:'sub',style:'margin-bottom:20px'},'틀려도 괜찮아. 튜터가 자연스러운 문장으로 고쳐줄게.'));await ready.sample;if(n!==scr)return;
+ if(!sample)s.append(el('div',{cls:'warn'},'여기서는 아직 AI 튜터가 연결되지 않았어. 레슨의 실전 대화는 그대로 할 수 있어.'));
+ const old=ls.get('et-chat-'+pid);if(sample&&old?.log?.length>1&&old.sc)s.append(el('button',{type:'button',cls:'card blue tap',style:'margin-bottom:12px',on:()=>chat(old.sc,old.log)},el('span',{cls:'ic'},ic('rep')),el('span',{cls:'grow'},el('h3',{},'하던 대화 이어서'),T('sub',old.sc.t)),ic('go')));
+ const ppl=META.people;s.append(D('col',SC.filter(x=>!x[4]||ppl.length>1).map(([t,d,i,en,pair])=>el('button',{type:'button',cls:'card tap',disabled:!sample,style:sample?'':'opacity:.5',on:()=>chat({t,en:en||'a relaxed chat between a couple sharing one phone',pair:pair?ppl.slice(0,2).map(x=>x.name):null})},el('span',{cls:'ic'},ic(i)),el('span',{cls:'grow'},el('h3',{},t),T('sub',d)),ic('go')))))}
+async function chat(sc,old){const log=old||[],mine=name(),pair=sc.pair;let busy=false,spk=mine,typing=P.mode==='quiet'||!canMic();const keep=()=>ls.set('et-chat-'+pid,{sc,log});
+ const list=el('div',{style:'display:flex;flex-direction:column;gap:10px','aria-live':'polite'}),dock=D('dock'),body=el('main',{cls:'body'},el('div',{style:'margin:0 auto'},bot(96,true)),list);
+ const n=mount(D('bar',el('button',{type:'button',cls:'x','aria-label':'나가기',on:()=>{keep();open('talk')}},ic('x')),el('h3',{cls:'grow',style:'text-align:center'},sc.t),el('button',{type:'button',cls:'link',on:end},'끝')),body,dock);const down=()=>body.scrollTo(0,body.scrollHeight);
+ const rules=`You are a warm, patient English conversation tutor on a voice call. Learner: Korean native speaker named ${JSON.stringify(mine)}. English level: ${LVEN[P.level]}. Interests: ${P.topics.join(', ')||'everyday life'}.
+Scene: ${sc.en}. Stay in the scene, keep the talk moving, and end every turn with ONE easy question.
+Speak at the learner's level, at most ${P.level<3?'2 short sentences':'3 sentences'}. Your words are read aloud: no lists, emoji or symbols.
+Messages come from speech recognition: ignore punctuation, capitals and likely mis-hearings. If they speak Korean or ask how to say something, give the English phrase and invite them to say it.
+${pair?`TWO learners share this call: ${JSON.stringify(pair)}. Each message starts with the speaker's name. React briefly, then invite the OTHER one by name, so they talk to each other more than to you.\n`:''}"fix": only for a real mistake or clearly unnatural English in the last message, otherwise null. Never invent mistakes.
+Every reply is only JSON with keys in this order: {"say":"your English reply","ko":"Korean translation of say","fix":null or {"better":"corrected full sentence","ko":"its Korean meaning","why":"one short Korean reason"},"hints":[{"en":"a possible answer","ko":"..."},{"en":"...","ko":"..."}]}. All Korean is natural, friendly 반말.`;
+ const user=t=>{list.append(D('msg b',t));down()},tutor=a=>{if(a.fix)list.append(D('fix',el('b',{},a.fix.better),a.fix.why));const k=el('small',{hidden:true},a.ko),m=el('button',{type:'button',cls:'msg a tap','aria-label':'다시 듣고 뜻 보기',on:()=>{k.hidden=false;say(a.say)}},a.say,k);list.append(m);down()};
+ const input=()=>{const hs=arr(log.at(-1)?.a?.hints).filter(h=>h?.en),names=pair&&chipsRow();let main;
+  if(typing){const i=el('input',{id:'chat-text',placeholder:'영어나 한국어로 써줘','aria-label':'메시지',autocomplete:'off'}),f=el('form',{cls:'row',style:'width:100%'},i,el('button',{type:'submit',cls:'ear','aria-label':'보내기'},ic('go')));f.onsubmit=e=>{e.preventDefault();if(i.value.trim())send(i.value.trim())};main=[f]}
+  else{const m=micBtn(send);main=[m.live,m.b]}
+  dock.replaceChildren(...[names,main,el('div',{cls:'row wrap',style:'justify-content:center'},hs.length&&link('뭐라고 하지?',()=>{const c=sheet(el('h2',{},'이렇게 말해봐'),hs.slice(0,2).map(h=>el('button',{type:'button',cls:'opt tap',on:()=>{if(typing){c();send(str(h.en))}else say(str(h.en))}},str(h.en),el('span',{cls:'sub',style:'display:block'},str(h.ko)))),btn('닫기',()=>c(),'line'))}),!typing&&link('한국어로 물어보기',()=>{const c=sheet(el('h2',{},'한국어로 말해봐'),T('sub','영어로 어떻게 말하는지 알려줄게.'),el('div',{cls:'col',style:'justify-items:center;padding:20px 0;position:relative;z-index:0'},(()=>{const m=micBtn(t=>{c();send(t)},{lang:'ko'});return[m.live,m.b]})()))}),canMic()&&link(typing?'말로 하기':'글로 쓰기',()=>{typing=!typing;stopMic();input()}))].flat(9).filter(Boolean))};
+ const chipsRow=()=>{const r=D('row');pair.forEach(w=>{const b=el('button',{type:'button',cls:'chip'+(w===spk?' on':''),'aria-pressed':w===spk,on:()=>{spk=w;[...r.children].forEach(c=>{c.classList.toggle('on',c===b);c.setAttribute('aria-pressed',c===b)})}},w);r.append(b)});return r};
+ async function send(t){if(busy)return;if(pair)t=spk+': '+t;log.push({u:t});user(t);await turn()}
+ async function turn(){busy=true;let spoke='';dock.replaceChildren(T('say','튜터가 생각하고 있어'));const msgs=[{role:'user',content:rules},...log.slice(-24).map(x=>x.u!=null?{role:'user',content:x.u}:{role:'assistant',content:JSON.stringify(x.a)})];if(!log.length)msgs.push({role:'user',content:'(The call just connected. Greet me and start the scene.)'});
+  try{const r=await ask(msgs,{onText({text}){if(spoke||n!==scr)return;const m=text.match(/"say"\s*:\s*("(?:[^"\\]|\\.)*")/);if(m)try{spoke=JSON.parse(m[1]);say(spoke)}catch{}}});if(!r?.say)throw{};
+   const a={say:str(r.say),ko:str(r.ko),fix:r.fix?.better?{better:str(r.fix.better),ko:str(r.fix.ko),why:str(r.fix.why)}:null,hints:arr(r.hints).slice(0,2)},u=[...log].reverse().find(x=>x.u!=null);
+   if(a.fix&&(!pair||u?.u.startsWith(mine+':'))){P.miss=[{orig:u?.u||'',...a.fix},...P.miss].slice(0,40);saveP()}log.push({a});keep();if(n!==scr)return;tutor(a);input();if(!spoke)say(a.say)}
+  catch(e){console.error(e);if(n===scr)dock.replaceChildren(T('say',ERR[e?.code]||'연결이 끊겼어.'),btn('다시 하기',()=>!busy&&turn()))}finally{busy=false}}
+ function end(){const u=log.filter(x=>x.u!=null).length,f=log.filter((x,i)=>x.a?.fix&&(!pair||log[i-1]?.u?.startsWith(mine+':'))).map(x=>x.a.fix);ls.del('et-chat-'+pid);if(!u)return open('talk');day().s.talk=1;saveP();
+  mount(el('main',{cls:'body'},el('div',{style:'margin:12px auto 0'},bot(120,true)),el('h1',{style:'text-align:center'},`${u}번 말했어!`),f.length?[T('ask','더 자연스럽게 고친 문장'),f.map(x=>el('div',{cls:'fb'},el('b',{},x.better),T('sub',x.why))),T('sub','복습 탭에서 다시 말해볼 수 있어.')]:el('p',{cls:'ko',style:'text-align:center'},'고칠 문장 없이 잘 말했어.')),D('dock',btn('끝내기',()=>open('talk'))))}
+ log.forEach(x=>x.u!=null?user(x.u):tutor(x.a));if(!log.length||log.at(-1).u!=null)turn();else input()}
+
+/* ===== me ===== */
+function me(){const s=D('scroll');mount(s,tabs());const w=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return[Math.floor(P.days[ymd(i-6)]?.m||0),'일월화수목금토'[d.getDay()]]}),mx=Math.max(P.goal,...w.map(x=>x[0]));const h=t=>el('h3',{style:'margin:28px 0 12px'},t);
+ s.append(el('div',{cls:'row',style:'margin-bottom:20px'},el('div',{cls:'grow'},el('h1',{},name()),T('sub',LV[P.level]+' 레벨')),link('사람 바꾸기',who)),
+ D('stat',[[streak()+'일','연속'],[P.dn.length+'개','끝낸 레슨'],[words.size+'개','배운 말']].map(([a,b])=>el('div',{},el('b',{},a),el('span',{cls:'sub'},b)))),h('이번 주'),D('week',w.map(([m,d],i)=>el('div',{cls:i===6?'t':''},m?m+'분':'',el('i',{style:`height:${Math.max(6,m/mx*70)}px`}),d))),
+ h('공부 방식'),modeChips(),h('하루 목표'),chips([20,30,60,90].map(x=>[x,x+'분']),v=>P.goal===v,v=>P.goal=v),h('듣기 속도'),chips([[true,'천천히'],[false,'보통']],v=>P.slow===v,v=>P.slow=v),h('레벨'),chips(LV.slice(1).map((t,i)=>[i+1,t]),v=>P.level===v,v=>{P.level=v;P.from=startOf(v)}),h('관심사'),topicChips(),
+ el('div',{cls:'col',style:'margin-top:30px'},CAP&&(upd?btn('새 버전으로 바꾸기',useUpdate):btn('업데이트 확인',()=>checkUpdate(true),'line')),CAP?.StudyWidget&&T('sub','홈 화면을 길게 누르고 위젯에서 이 앱을 고르면 오늘의 단어가 보여.'),T('sub',(local?'기록은 이 기기에만 저장돼. ':'')+'화면 버전 '+WEB_V)))}
+
+/* ===== updates for the installed app ===== */
+const OTA=window.OTA_URL||'https://raw.githubusercontent.com/minglogue/daily-english/main/';let upd=null;
+async function checkUpdate(tell){if(!CAP?.Filesystem||!CAP.WebView)return;const got=ls.get('et-ota');
+ try{const get=async f=>{const r=await fetch(OTA+f+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error(f+' '+r.status);return r.text()};const j=JSON.parse(await get('version.json')),app=+(await CAP.App.getInfo()).build||1;
+  if(j.minApp>app)return tell&&toast('앱 파일을 새로 설치해야 하는 업데이트가 있어.');
+  if(j.v<=WEB_V)return tell&&toast('지금이 최신이야.');
+  if(got?.v===j.v&&got.path&&got.tries<3){upd=got;return tell&&open('me')}
+  const html=await get('index.html'),h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(html)))].map(x=>x.toString(16).padStart(2,'0')).join('');if(h!==j.sha256)throw Error('incomplete');
+  const f=await CAP.Filesystem.writeFile({path:`ota/${j.v}/index.html`,data:html,directory:'DATA',encoding:'utf8',recursive:true});
+  upd={v:j.v,path:decodeURI(f.uri).replace(/^file:\/\//,'').replace(/\/index\.html$/,''),tries:0};if(!ls.set('et-ota',upd))throw Error('store');
+  if(got?.v&&got.v!==j.v&&got.v!==WEB_V)CAP.Filesystem.rmdir({path:'ota/'+got.v,directory:'DATA',recursive:true}).catch(()=>{});
+  toast('새 버전을 받았어. 앱을 나갔다 오면 바뀌어.');if(tab==='me'&&tell)open('me')}
+ catch(e){console.warn('update',e);if(tell)toast('업데이트를 확인하지 못했어. 잠깐 뒤에 다시 해줘.')}}
+const useUpdate=()=>{ls.set('et-ota',{...upd,tries:upd.tries+1});CAP.WebView.setServerBasePath({path:upd.path})};
+
+/* ===== start ===== */
+let away=0;CAP?.App?.addListener?.('appStateChange',({isActive})=>{if(!isActive)away=Date.now();else if(upd&&app.querySelector('nav'))useUpdate();else if(away&&Date.now()-away>6e5)checkUpdate()});
+CAP?.App?.addListener?.('backButton',()=>{const d=app.querySelector('.dim');if(d)return d.remove();const x=app.querySelector('.x[aria-label]');if(x)return x.click();if(P&&tab!=='home')return open('home');CAP.App.exitApp?.()});
+(async()=>{let up=false;const boot=async()=>{try{META=local?ls.get('et-meta'):await read(path('meta'))}catch(e){return mount(D('scroll col',el('h2',{},'연결이 안 돼'),T('sub','인터넷을 확인해줘.'),btn('다시 하기',boot)))}const l=ls.get('et-last');arr(META?.people).some(x=>x.id===l)?enter(l):who();if(CAP){const o=ls.get('et-ota');if(o?.v===WEB_V&&o.tries)ls.set('et-ota',{...o,tries:0});setTimeout(()=>checkUpdate(),3000)}};
+ const slow=setTimeout(()=>{if(!up)mount(D('scroll col',el('h2',{},'연결이 늦어지고 있어'),btn('이 기기에만 저장하고 시작',()=>{up=true;local=true;boot()},'line')))},10000);await ready.store.catch(()=>{local=true});clearTimeout(slow);if(up){local=true;return}up=true;boot()})();
+}
+</script>
+</body>
+</html>
