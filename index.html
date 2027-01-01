@@ -1027,7 +1027,7 @@ There → is, are → 무엇이 → 어디에 순서야. 물을 때는 is, are�
 </script>
 <script>
 {
-const WEB_V=14;
+const WEB_V=15;
 const app=document.getElementById('app');
 const el=(t,p,...k)=>{const e=document.createElement(t);for(const a in p||{}){const v=p[a];if(a==='on')e.onclick=v;else if(a==='cls')e.className=v;else if(a==='html')e.innerHTML=v;else if(v===true)e.setAttribute(a,'');else if(v!==false&&v!=null)e.setAttribute(a,v)}e.append(...k.flat(9).filter(x=>x!=null&&x!==false&&x!==''));return e};
 const D=(c,...k)=>el('div',{cls:c},...k),T=(c,t)=>el('p',{cls:c},t);
@@ -1167,7 +1167,7 @@ const LV=['','왕초보','기초','초중급','중급','중상급'];
 let scr=0,tab='home';
 function mount(...k){scr++;hush();stopMic();app.replaceChildren(...k.flat().filter(Boolean));return scr}
 function tabs(){const due=dueList().length+wDue().length;return el('nav',{'aria-label':'메뉴'},[['home','홈','home'],['talk','대화','talk'],['rep','단어','abc'],['me','나','me']].map(([k,t,i])=>el('button',{type:'button',cls:tab===k?'on':'','aria-current':tab===k?'page':null,on:()=>open(k)},el('span',{style:'position:relative;display:block;height:24px'},ic(i),k==='rep'&&due>0&&el('span',{cls:'badge'},due>99?'99+':due)),t)))}
-const open=k=>{tab=k;widget();({home,talk,rep:review,me})[k]()};
+const open=k=>{tab=k;widget();({home,talk,rep:review,me})[k]();if(k==='home')setTimeout(autoApply,400)};
 function sheet(...k){const d=el('div',{cls:'dim',on:e=>e.target===d&&d.remove()},el('div',{cls:'sheet',role:'dialog','aria-modal':'true'},k));app.append(d);d.querySelector('button')?.focus({preventScroll:true});return()=>d.remove()}
 
 /* ===== first run ===== */
@@ -1208,7 +1208,6 @@ function home(){const nx=nextLesson(),m=Math.floor(day().m),h=new Date().getHour
  mount(s,tabs());s.append(D('row',el('div',{cls:'grow'},T('sub',hi),el('h1',{style:'font-size:27px'},name())),el('span',{cls:'pill','aria-label':`연속 ${streak()}일`},(()=>{const f=ic('fire');f.style.color='var(--key)';f.style.width='19px';return f})(),streak()+'일')),
   D('paper today',el('div',{cls:'ring',role:'img','aria-label':`오늘 ${m}분, 목표 ${goal}분`},el('div',{html:`<svg viewBox="0 0 88 88" width="88" height="88" fill="none" stroke-width="7" stroke-linecap="round"><circle cx="44" cy="44" r="38" stroke="#efebe1"/>${m?`<circle cx="44" cy="44" r="38" stroke="#d97757" stroke-dasharray="${Math.min(1,m/goal)*C} ${C}"/>`:''}</svg>`}),el('div',{},el('b',{},m+'분'),el('br'),el('span',{},`/ ${goal}분`))),
    el('div',{},el('h3',{},m>=goal?'오늘 목표를 채웠어!':m?`${goal-m}분만 더 하면 돼`:'오늘 공부를 시작해볼까?'),D('days',Array.from({length:7},(_,i)=>{const t=new Date();t.setDate(t.getDate()-6+i);const x=P.days[ymd(i-6)],ok=x&&(x.m>=1||Object.keys(x.s||{}).length);return el('div',{cls:(ok?'d ':'')+(i===6?'n':'')},el('i',{},ok&&ic('ok')),'일월화수목금토'[t.getDay()])})))));
- if(upd||newApp)s.append(el('button',{type:'button',cls:'card tap',style:'margin:0 0 12px',on:runUpdate},el('span',{cls:'ic'},ic('rep')),el('span',{cls:'grow'},el('h3',{},upd?'새 버전이 나왔어':'앱 아이콘과 위젯도 새로 나왔어'),T('sub','눌러서 바로 업데이트')),ic('go')));
  if(nx){const u=UNITS[nx[0]];s.append(D('hero',bot(84),T('','이어서 배우기'),el('h2',{},u.t),T('',`${KIND[nx[1]][0]} · 약 ${[7,6,8,5][nx[1]]}분`),btn(P.at?.i&&P.at.k===key(u,nx[1])?'이어서 하기':'시작하기',()=>lesson(...nx),'white')))}
  else s.append(D('hero',bot(84),el('h2',{},'모든 레슨 완료!'),T('','복습과 자유 대화로 계속 이어가자.'),btn('대화하러 가기',()=>open('talk'),'white')));
  s.append(D('duo',el('button',{type:'button',cls:'tilec tap',on:()=>left&&newWords(1).length||wd?daily():open('rep')},el('span',{cls:'ic'},ic('abc')),el('h3',{},'오늘의 단어'),T('sub',left?`새 단어 ${left}`+(wd?` · 복습 ${wd}`:''):wd?`복습 ${wd}개 남음`:'오늘 단어 끝!'),el('span',{cls:'bar2'},el('i',{style:`width:${Math.min(100,w/wGoal()*100)}%`}))),
@@ -1372,45 +1371,49 @@ function me(){const s=D('scroll');mount(s,tabs());const w=Array.from({length:7},
  s.append(el('div',{cls:'row',style:'margin-bottom:20px'},el('div',{cls:'grow'},el('h1',{},name()),T('sub',LV[P.level]+' 레벨')),link('사람 바꾸기',who)),
  D('stat',[[streak()+'일','연속'],[P.dn.length+'개','끝낸 레슨'],[words.size+'개','배운 말']].map(([a,b])=>el('div',{},el('b',{},a),el('span',{cls:'sub'},b)))),h('이번 주'),D('paper week',w.map(([m,d],i)=>el('div',{cls:i===6?'t':''},m?m+'분':'',el('i',{style:`height:${Math.max(6,m/mx*70)}px`}),d))),
  h('공부 방식'),modeChips(),h('하루 목표'),chips([20,30,60,90].map(x=>[x,x+'분']),v=>P.goal===v,v=>P.goal=v),h('듣기 속도'),chips([[true,'천천히'],[false,'보통']],v=>P.slow===v,v=>P.slow=v),h('레벨'),chips(LV.slice(1).map((t,i)=>[i+1,t]),v=>P.level===v,v=>{P.level=v;P.from=startOf(v)}),h('관심사'),topicChips(),
- el('div',{cls:'col',style:'margin-top:30px'},CAP&&btn(gkey()?'AI 대화 키 바꾸기':'AI 대화 연결하기',()=>connect(me),gkey()?'line':'soft'),CAP&&btn(upd||newApp?'새 버전으로 업데이트':'업데이트 확인',runUpdate,upd||newApp?'':'line'),CAP?.StudyWidget&&T('sub','홈 화면을 길게 누르고 위젯에서 이 앱을 고르면 오늘의 단어가 보여.'),T('sub',(local?'기록은 이 기기에만 저장돼. ':'')+'화면 버전 '+WEB_V)))}
+ el('div',{cls:'col',style:'margin-top:30px'},CAP&&btn(gkey()?'AI 대화 키 바꾸기':'AI 대화 연결하기',()=>connect(me),gkey()?'line':'soft'),CAP&&btn('업데이트 확인',()=>runUpdate(),'line'),CAP?.StudyWidget&&T('sub','홈 화면을 길게 누르고 위젯에서 이 앱을 고르면 오늘의 단어가 보여.'),T('sub',(local?'기록은 이 기기에만 저장돼. ':'')+'화면 버전 '+WEB_V),CAP&&newApp&&link('아이콘과 위젯을 주황색으로 (앱 설치 필요)',()=>runUpdate(true))))}
 
 /* ===== updates for the installed app ===== */
 const OTA=window.OTA_URL||'https://raw.githubusercontent.com/minglogue/daily-english/main/';let upd=null;
 let newApp=null,checking=null;
-const checkUpdate=()=>checking||=lookUpdate().finally(()=>checking=null);
+const checkUpdate=again=>checking||=lookUpdate(again).finally(()=>checking=null);
 /* 'new' when something is ready to apply, 'same' when up to date, 'fail' otherwise */
-async function lookUpdate(){if(!CAP?.Filesystem||!CAP.WebView)return'same';const got=ls.get('et-ota');
+async function lookUpdate(again){if(!CAP?.Filesystem||!CAP.WebView)return'same';const got=ls.get('et-ota');
  try{const get=async f=>{const r=await fetch(OTA+f+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error(f+' '+r.status);return r.text()};const j=JSON.parse(await get('version.json')),app=+(await CAP.App.getInfo()).build||1;
   newApp=j.apk?.code>app?j.apk:null;
-  if(j.minApp>app||j.v<=WEB_V)return newApp?'new':'same';
+  if(j.minApp>app||j.v<=WEB_V)return'same';
+  /* a version that failed to start three times is not applied on its own again */
+  if(got?.v===j.v&&got.tries>=3&&!again)return'same';
   if(got?.v===j.v&&got.path&&got.tries<3){upd=got;return'new'}
   const html=await get('index.html'),h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(html)))].map(x=>x.toString(16).padStart(2,'0')).join('');if(h!==j.sha256)throw Error('incomplete');
   const f=await CAP.Filesystem.writeFile({path:`ota/${j.v}/index.html`,data:html,directory:'DATA',encoding:'utf8',recursive:true});
   upd={v:j.v,path:decodeURI(f.uri).replace(/^file:\/\//,'').replace(/\/index\.html$/,''),tries:0};if(!ls.set('et-ota',upd))throw Error('store');
   if(got?.v&&got.v!==j.v&&got.v!==WEB_V)CAP.Filesystem.rmdir({path:'ota/'+got.v,directory:'DATA',recursive:true}).catch(()=>{});return'new'}
- catch(e){console.warn('update',e);return upd||newApp?'new':'fail'}}
-const useUpdate=()=>{ls.set('et-ota',{...upd,tries:upd.tries+1});CAP.WebView.setServerBasePath({path:upd.path})};
+ catch(e){console.warn('update',e);return upd?'new':'fail'}}
+let applying=false;const useUpdate=()=>{if(applying)return;applying=true;ls.set('et-ota',{...upd,tries:upd.tries+1});CAP.WebView.setServerBasePath({path:upd.path})};
 const onHome=()=>tab==='home'&&app.querySelector('nav')&&!app.querySelector('.dim');
-async function quietCheck(){if(await checkUpdate()==='new'&&onHome())open('home')}
-/* the one button: finds, downloads and applies whatever is newer */
+/* new screens apply on their own, but only while the home tab is at rest */
+function autoApply(){if(upd&&onHome())useUpdate()}
+async function quietCheck(){await checkUpdate();autoApply()}
+/* the check button applies a newer screen; an app file is only installed from its own link */
 let updating=null;
-async function runUpdate(){if(updating?.isConnected)return;const c=updating=D('col'),close=sheet(el('h2',{},'업데이트'),c),say2=(t,...k)=>c.replaceChildren(T('ko',t),...k);say2('새 버전을 확인하는 중이야');
- try{const r=upd||newApp?'new':await checkUpdate();if(!c.isConnected)return;
+async function runUpdate(file){if(updating?.isConnected)return;const c=updating=D('col'),close=sheet(el('h2',{},'업데이트'),c),say2=(t,...k)=>c.replaceChildren(T('ko',t),...k);say2('새 버전을 확인하는 중이야');
+ try{const r=file?'file':upd?'new':await checkUpdate(true);if(!c.isConnected)return;
   if(r==='same')return say2('지금이 최신이야.',btn('좋아',close));
   if(r==='fail')return say2('확인하지 못했어. 인터넷을 확인해줘.',btn('닫기',close,'line'));
-  if(upd){say2('새 화면으로 바꾸는 중이야');return useUpdate()}
+  if(!file){say2('새 화면으로 바꾸는 중이야');return useUpdate()}
   const url=OTA+newApp.file+'?v='+newApp.code;
   if(!CAP.AppUpdate)return say2('앱 파일을 받아서 열면 지금 앱 위에 설치돼. 기록은 그대로야.',btn('파일 받기',()=>{close();location.href=url}));
   say2('새 버전을 받는 중이야');const h=await CAP.AppUpdate.addListener('progress',d=>say2(d.percent<100?`새 버전을 받는 중이야 ${d.percent}%`:'설치하는 중이야. 확인 창이 뜨면 업데이트를 눌러줘. 설정 창이 뜨면 이 앱을 허용하고 뒤로 오면 돼. 앱이 닫히면 다시 열어줘.'));
   try{await CAP.AppUpdate.install({url,sha256:newApp.sha256})}finally{h.remove()}}
  catch(e){console.warn(e);if(!/cancelled|blocked|install \d/.test(e?.message))return say2('업데이트하지 못했어. 조금 뒤에 다시 해줘.',btn('닫기',close,'line'));
   say2('폰에서 설치가 끝나지 않았어. 폰 설정에서 이 앱의 설치를 허용했는지 확인해줘.',el('ol',{cls:'sub',style:'margin:0;padding-left:20px;line-height:1.7'},...['폰 설정에서 애플리케이션을 열고 매일 한 시간 영어 누르기','출처를 알 수 없는 앱 설치를 누르고 허용 켜기','여기로 돌아와서 다시 하기 누르기'].map(t=>el('li',{},t))),
-   btn('다시 하기',()=>{close();runUpdate()}),newApp&&btn('인터넷 앱으로 받아서 설치',()=>{close();location.href=OTA+newApp.file+'?v='+newApp.code},'line'),link('닫기',close))}}
+   btn('다시 하기',()=>{close();runUpdate(true)}),newApp&&btn('인터넷 앱으로 받아서 설치',()=>{close();location.href=OTA+newApp.file+'?v='+newApp.code},'line'),link('닫기',close))}}
 
 /* ===== start ===== */
-let away=0;CAP?.App?.addListener?.('appStateChange',({isActive})=>{if(isActive&&away&&Date.now()-away>18e5)muted=false;if(!isActive)away=Date.now();else if(upd&&onHome())useUpdate();else if(away&&Date.now()-away>6e4)quietCheck()});
+let away=0;CAP?.App?.addListener?.('appStateChange',({isActive})=>{if(isActive&&away&&Date.now()-away>18e5)muted=false;if(!isActive)away=Date.now();else if(upd&&onHome())autoApply();else if(away&&Date.now()-away>6e4)quietCheck()});
 CAP?.App?.addListener?.('backButton',()=>{const d=app.querySelector('.dim');if(d)return d.remove();const pv=app.querySelector('.prev');if(pv&&pv.style.visibility!=='hidden')return pv.click();const x=app.querySelector('.x[aria-label]');if(x)return x.click();if(P&&tab!=='home')return open('home');CAP.App.exitApp?.()});
-(async()=>{let up=false;const boot=async()=>{try{META=local?ls.get('et-meta'):await read(path('meta'))}catch(e){return mount(D('scroll col',el('h2',{},'연결이 안 돼'),T('sub','인터넷을 확인해줘.'),btn('다시 하기',boot)))}const l=ls.get('et-last');arr(META?.people).some(x=>x.id===l)?enter(l):who();if(CAP){const o=ls.get('et-ota');if(o?.v===WEB_V&&o.tries)ls.set('et-ota',{...o,tries:0});setTimeout(quietCheck,1500)}};
+(async()=>{let up=false;const boot=async()=>{try{META=local?ls.get('et-meta'):await read(path('meta'))}catch(e){return mount(D('scroll col',el('h2',{},'연결이 안 돼'),T('sub','인터넷을 확인해줘.'),btn('다시 하기',boot)))}const l=ls.get('et-last');arr(META?.people).some(x=>x.id===l)?enter(l):who();if(CAP){const o=ls.get('et-ota');if(o?.v===WEB_V&&o.tries)ls.set('et-ota',{...o,tries:0});setTimeout(quietCheck,300)}};
  const slow=setTimeout(()=>{if(!up)mount(D('scroll col',el('h2',{},'연결이 늦어지고 있어'),btn('이 기기에만 저장하고 시작',()=>{up=true;local=true;boot()},'line')))},10000);await ready.store.catch(()=>{local=true});clearTimeout(slow);if(up){local=true;return}up=true;boot()})();
 }
 </script>
