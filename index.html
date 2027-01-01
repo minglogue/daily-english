@@ -81,7 +81,7 @@ input{font:500 16px var(--f);width:100%;min-height:54px;border:0;border-radius:1
 .otime{font-size:20px;font-weight:800;color:var(--deep);font-variant-numeric:tabular-nums}.otime.small{font-size:16px}
 .plan ol{margin:0;padding-left:20px;display:grid;gap:4px;font-size:16px}.said{font-size:17px;line-height:1.6;margin-top:6px}.olines{padding:8px 18px}.olines .word{padding:12px 0}.olines .word b{font-size:17px;line-height:1.45;font-weight:700}
 .ofix{display:grid;gap:2px}.ofix s{color:var(--no)}.ofix b{color:var(--ok)}.olv .en{color:var(--deep)}
-.body>*{flex-shrink:0}.row.mid{justify-content:center;gap:0 10px}.one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dform{display:grid;gap:18px}.dform>div{display:grid;gap:8px}.dform b{font-size:20px;letter-spacing:-.02em}
+.body>*{flex-shrink:0}.pre{white-space:pre-wrap;user-select:text;-webkit-user-select:text;font-size:15px}.row.mid{justify-content:center;gap:0 10px}.one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dform{display:grid;gap:18px}.dform>div{display:grid;gap:8px}.dform b{font-size:20px;letter-spacing:-.02em}
 textarea{font:500 17px/1.5 var(--f);width:100%;border:0;border-radius:18px;background:#fff;padding:14px 18px;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line);resize:none}
 /* character */
 .bot{display:block}.bot .eye{animation:blink 4s infinite;transform-origin:center;transform-box:fill-box}@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
@@ -1121,7 +1121,7 @@ OLINK=[['First of all, I checked the price.','무엇보다 먼저 가격을 확�
 </script>
 <script>
 {
-const WEB_V=17;
+const WEB_V=18;
 const app=document.getElementById('app');
 const el=(t,p,...k)=>{const e=document.createElement(t);for(const a in p||{}){const v=p[a];if(a==='on')e.onclick=v;else if(a==='cls')e.className=v;else if(a==='html')e.innerHTML=v;else if(v===true)e.setAttribute(a,'');else if(v!==false&&v!=null)e.setAttribute(a,v)}e.append(...k.flat(9).filter(x=>x!=null&&x!==false&&x!==''));return e};
 const D=(c,...k)=>el('div',{cls:c},...k),T=(c,t)=>el('p',{cls:c},t);
@@ -1510,9 +1510,15 @@ const di=()=>P.di??={};
 /* slips this app can spot without AI */
 const DCHK=[[/\bwent (?!to\b|home|there|out|back|up|down|for\b|on\b|in\b|into|with|by|and|abroad|shopping|hiking|swimming|camping|skiing|away|together|alone|early|somewhere|outside|inside|through|around|straight)[a-z]/i,'went 뒤에 가는 곳이 오면 to를 넣어. I went to the park.'],[/\b(saw|see) (?:an? |some |the |my )?(?:\w+ )?(rice|noodles?|pizza|chicken|soup|bread|coffee|lunch|dinner|breakfast|cake|ramen|kimchi|food|salad|pasta|sandwich|meat|tea|beer)\b/i,'먹거나 마신 건 saw가 아니라 had나 ate를 써. I had noodles.'],[/\bfelt (i|it|he|she|they|we|you|that|my|the)\b/i,'felt 뒤에는 happy, tired처럼 기분을 나타내는 말 하나만 와. I felt happy.'],[/\b(yesterday|last night|last week)\b[^.!?]*\b(go|eat|meet|see|buy|is|are|have)\b/i,'지난 일이니까 동사를 과거형으로 바꿔. go는 went, eat는 ate야.']];
 const sentences=t=>t.split(/(?<=[.!?])\s+|\n+/).map(x=>x.trim()).filter(Boolean);
+/* hand diaries to Claude: everything not sent yet as one text, through the share sheet or the clipboard */
+async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch{}const e=el('textarea',{readonly:true,style:'position:fixed;opacity:0'});e.value=t;document.body.append(e);e.select();let ok=false;try{ok=document.execCommand('copy')}catch{}e.remove();return ok}
+const ditext=l=>'영어 일기 '+l.length+'개야. 읽어줘.\n\n'+l.map(([d,x])=>[`[${d}]`,'내가 쓴 글: '+(x.t||''),'고친 글: '+x.m.map(y=>y[0]).join(' '),...arr(x.f).map(f=>'고친 점: '+[f.from&&f.to?`${f.from} → ${f.to}`:f.to,f.why].filter(Boolean).join(' / '))].join('\n')).join('\n\n');
+function disend(){const all=Object.entries(di()).filter(([,x])=>x.m?.length).sort(([a],[b])=>a<b?-1:1),fresh=all.filter(([,x])=>!x.s),l=fresh.length?fresh:all.slice(-7),t=ditext(l),mark=()=>{l.forEach(([d])=>{if(di()[d])di()[d].s=1});saveP()},out=el('p',{cls:'sub','aria-live':'polite'},'복사한 글은 네가 붙여넣은 곳에만 보여.');
+ const c=sheet(el('h2',{},'클로드에게 보내기'),T('ko',fresh.length?`아직 안 보낸 일기 ${l.length}개를 한 번에 복사해줄게. 클로드 대화창에 붙여넣으면 돼.`:`새로 쓴 일기는 다 보냈어. 최근 일기 ${l.length}개를 다시 복사할 수 있어.`),D('talkbox',T('said pre',t)),out,btn('복사하기',async e=>{if(await copyText(t)){mark();out.textContent='복사했어. 이제 클로드 대화창을 길게 눌러 붙여넣어줘.'}else out.textContent='복사가 안 됐어. 위 글을 길게 눌러서 직접 복사해줘.'}),navigator.share&&btn('다른 앱으로 보내기',async()=>{try{await navigator.share({text:t});mark();c();diary()}catch{}},'soft'),link('닫기',()=>{c();diary()}))}
 function diary(){const s=D('scroll'),t=di()[today()],old=Object.keys(di()).filter(d=>d!==today()).sort().reverse();mount(D('bar',el('button',{type:'button',cls:'x','aria-label':'뒤로',on:()=>open('home')},ic('x')),el('h3',{cls:'grow',style:'text-align:center'},'영어 일기'),D('x')),s);
  const view=(d,x)=>{const c=sheet(el('h2',{},dday2(d)+' 일기'),el('div',{cls:'talkbox'},omodel(x.m),x.f?.length?dfix(x.f):''),btn('소리 내서 읽기',()=>{c();dread(x.m)}),link('닫기',()=>{hush();c()}))};
  s.append(D('hero',bot(84),T('',dday2(today())),el('h2',{},t?.m?'오늘 일기 썼어!':'오늘 어땠어?'),T('',t?.m?`${t.m.length}문장`:'네 문장이면 돼'),btn(t?.m?'다시 읽어보기':t?.t?'이어서 쓰기':'쓰기',()=>t?.m?view(today(),t):dwrite(),'white')),t?.m?D('row mid',link('오늘 일기 고쳐 쓰기',dwrite)):'');
+ const ready=Object.values(di()).filter(x=>x.m?.length),fresh=ready.filter(x=>!x.s).length;if(ready.length)s.append(el('button',{type:'button',cls:'card tap',on:disend},el('span',{cls:'ic'},ic('talk')),el('span',{cls:'grow'},el('h3',{},'클로드에게 보내기'),T('sub',fresh?`아직 안 보낸 일기 ${fresh}개`:'다 보냈어')),ic('go')));
  if(old.length)s.append(el('h3',{style:'margin:26px 0 10px'},'지난 일기'),D('col',old.slice(0,60).map(d=>{const x=di()[d];return x.m?.length&&el('button',{type:'button',cls:'card tap',on:()=>view(d,x)},el('span',{cls:'grow'},el('h3',{},dday2(d)),el('p',{cls:'sub one'},x.m.map(l=>l[0]).join(' '))),ic('go'))})))}
 const dfix=f=>D('cmp',el('b',{},'이것만 기억해'),f.map(f=>el('div',{},f.to&&el('div',{cls:'ofix'},f.from&&el('s',{},f.from),el('b',{},f.to)),T('',f.why))));
 const dlines=m=>m.slice(0,8).map(x=>a=>quiet()&&x[1]&&x[0].split(' ').length<15?build(a,{target:x[0],ko:x[1],done:ok=>a.score(ok)}):sLearn([x[0],x[1]||''])(a));
@@ -1528,14 +1534,14 @@ function dwrite(){quietNow=false;const st=[a=>{const x=di()[today()]||{};let fre
    a.show([el('h1',{style:'font-size:26px'},dday2(today())+', 오늘 어땠어?'),el('p',{cls:'sub',style:'margin-top:-8px'},ai()&&CAP?'이름, 연락처, 회사 일 같은 민감한 건 쓰지 마. 고칠 때 구글로 보내지고, 구글이 AI를 개선하는 데 쓰거나 사람이 볼 수 있어.':'이름, 연락처, 회사 일 같은 민감한 건 쓰지 마.'),seg,body,T('sub','모르는 말은 한국어로 써도 돼. 빈칸은 비워둬도 괜찮아.')].filter(Boolean),[btn(ai()?'고쳐줘':'다 썼어',go)])};
   const more=(m,f,note)=>{st.splice(1,st.length,...dlines(m),dlast(m));a.show([T('ask',note||'이렇게 고쳤어'),omodel(m),f?.length?dfix(f):note?'':D('cmp',T('','고칠 데 없이 잘 썼어!'))],note&&f?.length?[btn('고쳐서 다시 쓰기',write),link('이대로 읽기',a.next)]:[el('div',{cls:'row',style:'width:100%'},btn('전체 듣기',()=>osay(m),'soft'),btn('소리 내서 읽기',a.next)),link('일기 고쳐 쓰기',write)])};
   const plain=(t,err)=>{const f=DCHK.filter(([r])=>r.test(t)).slice(0,2).map(([,why])=>({why})),m=sentences(t).filter(l=>!/[가-힣]/.test(l)).map(l=>[l,'']);if(!m.length)return a.show([T('ko','한국어가 섞인 문장은 AI가 있어야 고쳐줄 수 있어.'),err&&T('sub',err)].filter(Boolean),[CAP&&!ai()&&btn('AI 연결하기',()=>connect(go),'soft'),btn('다시 쓰기',write)]);
-   di()[today()]={...di()[today()],m,f};saveP();more(m,f,f.length?'여기만 다시 봐':'네가 쓴 일기야');if(err)toast(err);else if(CAP&&!ai())stageLink()};
+   di()[today()]={...di()[today()],m,f,s:0};saveP();more(m,f,f.length?'여기만 다시 봐':'네가 쓴 일기야');if(err)toast(err);else if(CAP&&!ai())stageLink()};
   const stageLink=()=>{const d=app.querySelector('.dock');d?.append(link('AI를 연결하면 문장을 직접 고쳐줘',()=>connect(go)))};
   const go=async()=>{const t=full();if(!t)return toast('한 문장만이라도 써봐.');text=free?text:t;keep();await ready.sample;if(!a.alive())return;if(!ai())return plain(t);
    a.show([D('paper q',bot(84,true),T('ko','일기를 읽고 있어'))],null);
    try{const r=await ask([{role:'user',content:`You lightly correct a short English diary by a Korean beginner. Keep their meaning, facts and simple style; do not make it longer or fancier. Put any Korean words into simple English. Common slips to watch for: missing "to" after went, "saw" for food they ate (use had or ate), a sentence after "felt" instead of an adjective, present tense for past events.
 Reply only with JSON: {"lines":[{"en":"one corrected sentence","ko":"its Korean meaning"}],"fix":[{"from":"the learner's words","to":"corrected sentence","ko":"Korean meaning of to","why":"one short Korean reason"}]}. "lines" is the whole diary in order, one sentence each, at most 8. "fix": at most 2, only real mistakes, the most useful first, [] if none. All Korean is natural, friendly 반말.`},{role:'user',content:'Diary: '+t}]);
     const m=arr(r?.lines).filter(l=>l?.en).slice(0,8).map(l=>[str(l.en),str(l.ko)]),f=arr(r?.fix).filter(l=>l?.to).slice(0,2).map(l=>({from:str(l.from),to:str(l.to),ko:str(l.ko),why:str(l.why)}));if(!m.length)throw{};
-    P.miss=[...f.filter(l=>l.ko&&!P.miss.some(x=>x.better===l.to)).map(l=>({orig:l.from,better:l.to,ko:l.ko,why:l.why})),...P.miss].slice(0,40);di()[today()]={...di()[today()],m,f};saveP();more(m,f)}
+    P.miss=[...f.filter(l=>l.ko&&!P.miss.some(x=>x.better===l.to)).map(l=>({orig:l.from,better:l.to,ko:l.ko,why:l.why})),...P.miss].slice(0,40);di()[today()]={...di()[today()],m,f,s:0};saveP();more(m,f)}
    catch(e){console.warn(e);plain(t,ERR[e?.code]||'AI가 일기를 못 읽었어. 조금 뒤에 다시 해줘.')}};
   write()}];
  play('영어 일기',st,(r,t)=>{const d=day();d.s.di=(d.s.di||0)+1;saveP();finish(r,t,null,null,'영어 일기 완료')},()=>diary(),{from:0,save(){}})}
