@@ -59,6 +59,9 @@ nav button{flex:1;display:grid;justify-items:center;gap:2px;padding:6px 0;min-he
 .hit{color:var(--ok)}.mis{color:var(--no)}
 .fb{width:100%;border-radius:20px;padding:16px 18px;background:var(--okb);display:grid;gap:4px;animation:in .22s}.fb b{color:var(--ok);font-size:18px}.fb.w{background:var(--nob)}.fb.w b{color:var(--no)}
 .tiles{display:flex;flex-wrap:wrap;gap:8px}.tile{min-height:48px;padding:8px 16px;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 1.5px #d5dbec,0 2px 0 #d5dbec;font-weight:700;font-size:18px}.slot{min-height:120px;align-content:flex-start;border-radius:20px;background:var(--gray);padding:14px}
+.w-in{display:inline-block;width:auto;min-height:44px;padding:0 6px;border-radius:12px;background:var(--tint);box-shadow:inset 0 -3px 0 var(--blue);font:800 24px var(--f);letter-spacing:-.02em;color:var(--blue);text-align:center;vertical-align:middle;outline:0;max-width:100%}.w-in::placeholder{color:#8ba4f7;font-weight:700}
+.sen{font-size:25px;line-height:1.65;font-weight:800;letter-spacing:-.03em}.fb .sen{font-size:20px;line-height:1.4}.fb .lab{font-size:14px;font-weight:700;color:var(--sub)}.fb mark{background:none;color:var(--no);text-decoration:underline 3px;text-underline-offset:5px}.fb mark.y{color:var(--ok)}
+.cmp{width:100%;border-radius:20px;background:var(--gray);padding:16px 18px;display:grid;gap:10px;font-size:16px;line-height:1.55}.cmp .pair{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:baseline}.cmp .pair b{font-size:18px}.tile.bad{background:var(--nob);color:var(--no);box-shadow:inset 0 0 0 2px var(--no)}.tile.in{animation:in .16s}
 .msg{max-width:84%;padding:13px 17px;border-radius:22px;animation:in .25s;font-size:17px;font-weight:600}.msg small{display:block;font-size:15px;font-weight:500;opacity:.72;margin-top:3px}.a{align-self:flex-start;background:var(--gray);border-bottom-left-radius:7px}.b{align-self:flex-end;background:var(--blue);color:#fff;border-bottom-right-radius:7px}.msg.lit{box-shadow:0 0 0 3px #9db4ff}
 .need{align-self:flex-end;max-width:88%;border-radius:22px 22px 7px 22px;padding:13px 17px;box-shadow:inset 0 0 0 2px var(--blue);color:var(--deep);font-weight:700}
 .fix{align-self:flex-end;max-width:88%;background:var(--okb);border-radius:16px;padding:11px 15px;font-size:15px}.fix b{color:var(--ok);display:block}
@@ -263,7 +266,7 @@ m:[['나는 예전에 부산에 살았어.','I used to live in Busan.'],['예전
 ];
 /* daily words: word|뜻|sentence containing the word as written|번역 (three levels, taught in this order) */
 const BANK=[`
-wake up|일어나다|I wake up at six every day.|나는 매일 여섯 시에 일어나.
+wake up|잠에서 깨다|I wake up at six every day.|나는 매일 여섯 시에 잠에서 깨.
 tired|피곤한|I'm tired after work.|나는 퇴근하면 피곤해.
 hungry|배고픈|Are you hungry now?|지금 배고파?
 breakfast|아침 식사|I eat breakfast at home.|나는 집에서 아침을 먹어.
@@ -566,11 +569,462 @@ boundary|경계|It's okay to set a boundary.|선을 그어도 괜찮아.
 meticulous|꼼꼼한|She is meticulous about details.|걔는 세부 사항에 꼼꼼해.
 resilient|회복력이 강한|Children are more resilient than we think.|아이들은 우리 생각보다 회복력이 강해.
 `].map((t,i)=>t.trim().split('\n').map(l=>{const[en,ko,s,k]=l.split('|');return{id:'v-'+en.replace(/ /g,'-'),en,ko,s,k,lv:i}})).flat();
+/* what a likely wrong word does to the sentence: word|wrong>뜻이 어떻게 되는지>차이  ("=" 앞에 붙으면 뜻이 통하는 말) */
+const TWIST={};`
+wake up|get up>나는 매일 여섯 시에 몸을 일으켜.>wake up은 잠에서 깨는 것, get up은 침대에서 나오는 거야. 깼는데 누워 있으면 아직 get up은 안 한 거야.|sleep>나는 매일 여섯 시에 자.>sleep은 자는 거라 정반대가 돼.
+tired|tire>>tire는 '지치게 하다'라는 동사야. 내 상태를 말할 때는 -d를 붙인 tired.|sleepy>나는 퇴근하면 졸려.>sleepy는 자고 싶은 것, tired는 힘이 빠진 거야.|tiring>나는 퇴근하면 남을 피곤하게 하는 사람이야.>-ing는 피곤하게 만드는 쪽, -ed는 피곤함을 느끼는 쪽이야.
+hungry|angry>지금 화났어?>소리가 비슷해서 자주 헷갈려. angry는 화난, hungry는 배고픈.|hunger>>hunger는 '배고픔'이라는 이름이야. 상태를 물을 때는 hungry.
+breakfast|lunch>나는 집에서 점심을 먹어.>lunch는 점심, breakfast는 밤새 굶은 것(fast)을 깬다(break)는 말에서 왔어.|dinner>나는 집에서 저녁을 먹어.>dinner는 저녁이야.
+late|lately>>lately는 '요즘'이라는 전혀 다른 말이야. '늦은'은 그냥 late.|slow>미안, 내가 느려.>slow는 속도가 느린 것, late는 정해진 시간을 넘긴 거야.
+early|fast>>fast는 속도가 빠른 것, early는 시각이 이른 거야.|late>걔는 늦게 일어나.>late는 반대말이야.|soon>>soon은 '곧'이라서 습관을 말하는 이 문장에는 안 어울려.
+busy|hard>나 이번 주에 어려워.>바쁘다고 hard라고 하면 '단단하다, 어렵다'로 들려.|bus>>bus는 타는 버스야. 뒤에 y가 붙어야 '바쁜'이 돼.
+free|busy>일요일에 바빠?>반대로 묻는 말이 돼.|freedom>>freedom은 '자유'라는 이름이야. 시간이 비었냐고 물을 때는 free.|=available>available도 시간이 되냐는 뜻이야. free가 더 편한 말투고.
+station|stop>정류장이 어디야?>stop은 버스가 서는 작은 정류장, station은 건물이 있는 역이야.|stage>무대가 어디야?>stage는 공연하는 무대야.
+bus stop|bus station>버스 터미널은 저기야.>bus station은 버스가 모이는 큰 터미널, bus stop은 길가 정류장이야.
+ticket|pass>정기권 한 장이 필요해.>pass는 여러 번 쓰는 이용권이나 출입증, ticket은 한 번 쓰는 표야.|card>카드 한 장이 필요해.>card는 결제 카드나 엽서처럼 들려.
+bathroom|bedroom>침실이 어디예요?>bed는 침대, bath는 목욕이야. 남의 집에서 바꿔 말하면 꽤 당황해해.|=restroom>restroom도 화장실이야. 식당 같은 공공장소에서 많이 써.|=toilet>toilet은 영국에서는 괜찮지만, 미국에서는 변기를 떠올려서 bathroom이 무난해.
+water|a water>>물은 셀 수 없어서 some water가 자연스러워.|drink>>drink는 마실 것 전체라서 물인지 알 수 없어.
+menu|recipe>요리법 좀 볼 수 있을까요?>recipe는 만드는 법이야. 음식 목록은 menu.|food>음식 좀 볼 수 있을까요?>food는 음식 자체야.
+order|offer>지금 제안하고 싶어요.>offer는 내가 주겠다고 제안하는 것, order는 달라고 주문하는 거야.|buy>>buy는 뒤에 무엇을 사는지 꼭 와야 해. 식당에서는 order.
+spicy|hot>이 국은 뜨거워.>hot은 '매운'도 되지만 국에 쓰면 '뜨거운'으로 먼저 들려. 확실히 매운 건 spicy.|salty>이 국은 짜.>salty는 소금(salt) 맛이야.
+sweet|sweat>>sweat은 '땀'이야. 철자 하나로 케이크가 땀이 돼버려.|sour>이 케이크는 너무 셔.>sour는 신맛이야.
+delicious|=good>good도 자주 써. delicious는 '정말 맛있다'로 더 세.|tasteful>저녁이 품위 있었어.>tasteful은 취향이 고상하다는 뜻이야. 맛있다는 tasty나 delicious.
+cheap|low>>가방이 low면 낮은 곳에 있는 느낌이야. low는 가격(price)에 쓰고, 물건에는 cheap.|expensive>이 가방은 비싸.>expensive는 반대말이야.|ship>>ship은 배야. cheap은 ch 소리에 입을 길게 늘여.
+expensive|high>그 호텔은 높아.>high는 높이나 가격(price)에 써. 호텔이 high면 높은 건물로 들려.|cheap>그 호텔은 싸.>cheap은 반대말이야.
+buy|sell>나는 신발을 팔고 싶어.>sell은 파는 쪽, buy는 사는 쪽이야.|by>>by는 '~로, ~옆에'야. 소리는 같지만 사는 건 u가 들어간 buy.|pay>>pay는 돈을 내는 것, buy는 물건을 사는 거야. 신발 값을 낸다면 pay for shoes.
+pay|buy>카드로 사도 돼요?>buy는 사는 행동, pay는 돈을 내는 행동이야. 결제 방법을 물을 때는 pay.|play>카드로 놀아도 돼요?>l이 들어가면 play, 노는 게 돼버려.
+open|opened>>opened는 '열었다'는 지난 행동이야. 열려 있는 상태는 open 그대로.|close>>close는 '닫다, 가까운'이야. 닫혔는지 물으려면 closed.
+closed|close>미술관은 월요일에 가까워.>close를 이 자리에 쓰면 '가까운'이 돼. 닫힌 상태는 d를 붙여 closed.|open>미술관은 월요일에 열어.>open은 반대말이라 헛걸음하게 돼.
+weather|whether>>whether는 '~인지 아닌지'야. 소리가 같아서 철자를 꼭 봐.|climate>오늘 기후가 좋아.>climate은 오랜 기간의 기후, weather는 오늘의 날씨야.
+rain|snow>나는 눈을 안 좋아해.>snow는 눈이야.|rainy>>rainy는 '비 오는'이라 뒤에 days 같은 말이 와야 해.|train>나는 기차를 안 좋아해.>t가 붙으면 기차가 돼.
+cold|cool>밖이 시원해.>cool은 기분 좋게 시원한 것, cold는 추운 거야.|hot>밖이 더워.>hot은 반대말이야.
+hot|warm>여기 안은 따뜻해.>warm은 기분 좋게 따뜻한 것, hot은 더운 거야.|hat>>hat은 모자야. 가운데 글자가 o.
+umbrella|raincoat>우비 가져가.>raincoat는 입는 우비야.
+phone|photo>내 사진이 꺼졌어.>photo는 사진, phone은 전화기.|call>>call은 전화 거는 행동이나 통화야. 기계는 phone.
+call|phone>>뜻은 통하지만 옛날 말투 같아. 일상에서는 call.|tell>나중에 너한테 말해줄게.>tell은 말해주는 것, call은 전화하는 거야.|speak>>speak 뒤에는 to가 있어야 해. 전화한다는 call you 한 덩어리로.
+wait|stay>여기 계속 있어 주세요.>stay는 떠나지 않고 머무는 것, wait는 무언가를 기다리는 거야.|weight>>weight는 몸무게야. 소리는 똑같아.
+help|helping>>Can you 뒤에는 원래 모양 help가 와.|hope>>hope는 바라다야. help는 돕다.
+look for|find>나는 아침마다 열쇠를 찾아내.>look for는 찾으려고 두리번거리는 과정, find는 찾아낸 결과야.|look at>나는 아침마다 열쇠를 쳐다봐.>뒤에 오는 말 하나로 달라져. at은 쳐다보기, for는 찾기.
+find|look for>>can't look for는 '찾아볼 수가 없다'라 어색해. 찾아도 안 나오면 can't find.|lose>내 전화기를 잃어버릴 수가 없어.>lose는 잃어버리다야.|found>>can't 뒤에는 원래 모양 find. found는 지난 일이야.
+lose|loose>>loose는 '헐렁한'이야. o가 하나면 lose, 잃어버리다.|miss>>miss는 기차를 놓치거나 사람이 그리울 때. 물건을 잃어버리는 건 lose.|lost>>Don't 뒤에는 원래 모양 lose가 와.
+forget|lose>가방 잃어버리지 마.>lose는 어디 있는지 모르게 되는 것, forget은 챙기는 걸 깜빡하는 거야.|forgot>>Don't 뒤에는 원래 모양 forget.
+remember|remind>>remind는 남에게 떠올리게 해주는 것. 내가 기억하는 건 remember.|memory>>memory는 '기억'이라는 이름이야. 행동은 remember.|memorize>나는 그 사람 이름을 외워.>memorize는 일부러 외우는 것, remember는 머리에 남아 있는 거야.
+know|now>>now는 '지금'이야. 앞의 k는 소리가 안 나지만 꼭 써.|no>>no는 '아니'야. 소리만 같아.|learn>나는 이 노래를 배워.>learn은 배우는 과정, know는 이미 아는 상태야.
+think|thing>>thing은 '것'이야. 끝이 k면 생각하다.|feel>나는 그게 좋다고 느껴.>feel은 느낌, think는 머리로 하는 판단이야.|sink>>sink는 '가라앉다'야. 혀를 살짝 물고 think.
+understand|understood>>don't 뒤에는 원래 모양 understand.|know>나는 이 단어를 몰라.>know는 처음 본다는 말, understand는 봐도 뜻이 이해가 안 된다는 말이야.
+speak|talk>>영어 같은 언어 이름 앞에는 speak를 써. talk는 누군가와 수다 떠는 것.|say>>say 뒤에는 입 밖에 낸 말이 와. 언어를 할 줄 안다는 speak.|tell>>tell은 누구에게 전해줄 때 써.
+listen|hear>>hear는 저절로 들리는 것이고 to가 안 붙어. 일부러 귀 기울이는 건 listen to.|listening>>습관은 I listen. listening 앞에는 am이 있어야 해.
+read|lead>나는 자기 전에 이끌어.>lead는 이끌다야. r은 혀를 말고, l은 혀를 붙여.|see>나는 자기 전에 봐.>글을 읽는 건 read, 눈에 보이는 건 see야.|book>>book은 책이라는 물건이나 '예약하다'야.
+write|right>>right는 '맞는, 오른쪽'이야. 소리는 똑같아.|draw>여기에 이름을 그려 주세요.>draw는 그림을 그리는 것, 글씨는 write.|use>여기서 이름을 사용해 주세요.>한국어로는 둘 다 '쓰다'지만 use는 사용하다, write는 글씨를 쓰다야.
+learn|study>나는 영어를 공부하고 싶어.>study는 책상에 앉아 공부하는 과정, learn은 그래서 익히게 되는 것까지야.|teach>나는 영어를 가르치고 싶어.>teach는 가르치는 쪽이야.
+practice|=exercise>exercise는 보통 몸을 움직이는 운동으로 들려. 말이나 악기 연습은 practice.|play>우리는 매일 놀아.>play는 놀거나 경기하는 거야.
+start|stop>지금 멈추자.>stop은 반대말이야.|=begin>begin도 시작하다야. 조금 더 격식 있는 느낌이고, 평소엔 start.|star>>star는 별이야. 끝에 t까지 써야 시작하다.
+finish|end>>end는 영화처럼 무언가가 끝나는 것. 내가 일을 마치는 건 finish.|start>나는 여섯 시에 일을 시작해.>start는 시작하다라서 반대야.
+sleep|sleepy>>sleepy는 졸린 상태야. 자는 행동은 sleep.|asleep>>asleep은 잠든 상태라 am asleep으로 써.|slip>나는 일곱 시간 미끄러져.>짧게 발음하면 slip, 미끄러지다가 돼. 길게 sleep.
+cook|cooker>>cooker는 요리하는 사람이 아니라 밥솥 같은 기구야. 요리하다는 cook.|bake>우리 남편은 빵을 잘 구워.>bake는 오븐에 굽는 것만, cook은 요리 전체야.
+clean|wash>우리는 토요일에 집을 물로 씻어.>wash는 물로 씻는 것, clean은 쓸고 닦고 치우는 것 전체야.|clear>>clear는 물건을 치워 비우는 거야. n으로 끝나는 clean이 청소하다.
+wash|clean>나는 저녁 먹기 전에 손을 깨끗하게 해.>틀린 말은 아닌데, 물과 비누로 씻는 건 wash my hands라고 해.|watch>나는 저녁 먹기 전에 내 손을 지켜봐.>t가 들어간 watch는 지켜보다야.
+kitchen|chicken>걔는 닭고기 안에 있어.>글자가 비슷해서 진짜 자주 나오는 실수야. kitchen은 부엌, chicken은 닭.|living room>걔는 거실에 있어.>living room은 거실이야.
+bedroom|bathroom>화장실이 작아.>bath는 목욕, bed는 침대야.|bed>침대가 작아.>bed는 가구인 침대만이야.
+window|door>문 좀 닫아 줘.>door는 드나드는 문이야.|wind>>wind는 바람이야. ow까지 붙어야 창문.
+door|window>창문 앞에 누가 있어.>window는 창문이야.|gate>대문 앞에 누가 있어.>gate는 마당이나 공항 탑승구처럼 바깥쪽 큰 문이야.
+family|families>>한 가족은 family 하나야.|parents>>parents는 부모님만이야. 그리고 여럿이라 lives가 아니라 live가 돼.
+husband|wife>우리 아내는 여행을 좋아해.>wife는 아내야.|boyfriend>내 남자 친구는 여행을 좋아해.>결혼한 사이면 husband.
+wife|husband>>his husband면 그 사람의 남편이 돼. 아내는 wife.|life>걔 인생은 선생님이야.>life는 인생이야. w와 l 한 글자 차이.
+child|children>>children은 여러 명이라 is가 아니라 are가 와야 해. 한 명은 child.|baby>아기가 자고 있어.>baby는 아직 어린 아기, child는 아이야.
+neighbor|friend>우리 친구는 친절해.>friend는 친구, neighbor는 옆집 사람이야.|neighborhood>우리 동네는 친절해.>neighborhood는 동네 전체야.
+kind|kindly>>kindly는 '친절하게'라 행동을 꾸며. 사람이 어떤지는 kind.|=nice>nice도 좋아. kind는 마음이 따뜻하다는 느낌이 더 진해.
+funny|fun>이 공연은 정말 재미있어.>fun은 즐거운 것, funny는 웃음이 터지는 거야. 슬픈 공연도 fun일 수는 있지만 funny는 아니야.
+happy|glad>>사실 glad도 말이 돼. happy는 더 크고 오래가는 행복이야.|happily>>happily는 '행복하게'라 행동을 꾸며. 내 기분은 happy.
+sad|bad>결말이 별로였어.>bad는 질이 나쁜 것, sad는 마음이 슬픈 거야.|sadly>>sadly는 '슬프게도'야. 어땠는지는 sad.
+angry|hungry>>hungry는 배고픈이야. 뒤의 with me와도 안 맞아.|=mad>mad도 화난이야. 친구끼리 편하게 쓰는 말이고.|upset>나한테 속상했어?>upset은 속상하고 마음이 상한 것, angry는 화가 난 거야.
+sick|hurt>나 어제 다쳤어.>hurt는 다친 것, sick은 병이 나거나 몸이 안 좋은 거야.|pain>>pain은 '통증'이라는 이름이야. 아픈 상태는 sick.|ill>>뜻은 통해. ill은 조금 더 격식 있고 평소엔 sick.
+hospital|hotel>걔는 호텔에서 일해.>앞 글자가 비슷해. hotel은 숙소, hospital은 병원.|clinic>걔는 동네 의원에서 일해.>clinic은 작은 의원, hospital은 입원실이 있는 큰 병원이야.
+medicine|drug>점심 먹고 이 마약을 먹어.>drug는 불법 약물로 들릴 수 있어. 먹는 약은 medicine.
+walk|work>공원까지 일하자.>work는 일하다야. walk는 l 소리가 안 나고 '워크'에 가까워.|go>공원에 가자.>go는 어떻게 가는지 안 말해. 걸어서 가면 walk.
+run|walk>나는 아침에 걸어.>walk는 걷다야.|ran>나는 아침에 달렸어.>ran은 지난 일이야. 습관은 run.
+drive|ride>>ride는 자전거나 말에 올라타는 것, 핸들을 잡고 차를 모는 건 drive.|driver>>driver는 운전사야. 운전하다는 r 없이 drive.
+turn left|turn right>은행에서 오른쪽으로 도세요.>right는 오른쪽이야. 반대로 가게 돼.|go left>>말은 통해. 길을 알려줄 때는 방향을 꺾는 turn left가 정확해.
+near|next>>next는 to가 붙어 next to여야 '바로 옆'이 돼.|far>>far는 멀리라서 반대고, from이 필요해.|close>>close는 to가 붙어야 해. close to my house.
+far|near>>near는 가깝다야. 그리고 from과 같이 안 써.|long>>long은 길이나 시간이 긴 것. 거리가 먼 건 far.
+map|mat>깔개를 봐.>mat은 깔개야. p로 끝나야 지도.
+airport|airplane>>airplane은 비행기, airport는 비행기가 오가는 항구(port)야.|station>역에 어떻게 가요?>station은 기차역이야.
+passport|password>나는 비밀번호가 필요해.>password는 비밀번호야. 공항에서는 passport.|visa>나는 비자가 필요해.>visa는 입국 허가, passport는 신분증 같은 여권이야.
+suitcase|luggage>>luggage는 짐 전체라 뜻은 통해. 바퀴 달린 가방 하나는 suitcase.|suit>내 정장은 무거워.>suit은 정장이야.
+heavy|big>이 상자는 커.>big은 크기, heavy는 무게야.|light>이 상자는 가벼워.>light는 반대말이야.
+light|right>내 가방이 맞아.>right는 맞는이야. l은 혀끝을 윗니 뒤에 대고.|heavy>내 가방은 무거워.>heavy는 반대말이야.|right now>>right now는 지금이야.
+seat|sit>>sit은 앉는 행동이야. 앉는 자리는 길게 seat.|chair>이 의자 가져갔어요?>chair는 가구, seat은 앉을 자리야. 지하철이나 극장은 seat.|place>이 장소 누가 있어요?>place는 장소 전체라 넓어.
+stage|screen>화면이 잘 보여.>screen은 영화관 화면, 배우가 서는 곳은 stage.|state>>state는 상태나 미국의 주야. g가 들어가야 무대.
+actor|actress>>actress는 여자 배우를 부르던 말이고 He와 안 맞아. 요즘은 모두 actor라고도 해.|act>>act는 연기하다야. 하는 사람은 -or을 붙여.
+singer|song>>song은 노래야. She is a song이면 그 사람이 노래가 돼버려.|sing>>sing은 노래하다야. 사람은 -er.
+dance|dancing>>지금 추는 중이면 are dancing이어야 해. 평소 얘기는 dance.|sing>저 사람들 노래를 정말 잘해.>sing은 노래하다야.
+picture|=photo>photo도 사진이야. 찍어달라고 할 때 둘 다 잘 써.|painting>>painting은 물감으로 그린 그림이라 take로 찍을 수 없어.
+color|collar>무슨 옷깃 좋아해?>collar는 옷깃이야.
+draw|paint>나는 주말에 물감으로 그려.>draw는 연필이나 펜으로, paint는 물감과 붓으로.|drive>나는 주말에 운전해.>drive는 운전하다야.|write>나는 주말에 글을 써.>write는 글을 쓰는 거야.
+paint|draw>나는 꽃을 연필로 그리고 싶어.>draw는 선으로, paint는 색을 칠해서.|pain>>pain은 통증이야. t까지 써야 해.
+beautiful|beauty>>beauty는 '아름다움'이야. 도시를 꾸밀 때는 beautiful.|=pretty>pretty도 좋아. beautiful은 더 크고 깊은 감탄이야.
+beach|sea>우리는 바다에 갔어.>sea는 바닷물 전체, 모래가 있는 곳은 beach.
+mountain|hill>언덕이 정말 높아.>hill은 낮은 언덕이야.|fountain>분수가 정말 높아.>fountain은 분수야.
+weekend|weekday>평일 어땠어?>weekday는 월요일부터 금요일이야.|week>한 주 어땠어?>week은 일주일 전체야.
+birthday|birth>>birth는 태어나는 일이야. 해마다 오는 날은 birthday.|anniversary>오늘은 내 기념일이야.>anniversary는 결혼 같은 일을 기념하는 날이야.
+present|=gift>gift도 선물이야. 조금 더 격식 있어.|president>이 대통령은 너 거야.>president는 대통령이야. 철자를 조심해.
+visit|visit to>>visit은 to 없이 바로 장소가 와. visit London.|go>>go는 to가 있어야 해. go to London.|live>>live는 in이 있어야 하고 '살다'야.
+stay|live>>live는 살림하며 사는 것. 여행 가서 며칠 묵는 건 stay.|say>>say는 말하다야. t까지 써야 머무르다.
+together|alone>>alone은 혼자야. 반대가 돼.|altogether>>altogether는 '모두 합쳐서'야.
+borrow|lend>펜 좀 빌려줘도 돼?>lend는 내가 빌려주는 쪽, borrow는 내가 빌려 오는 쪽이야. Can I 뒤에는 borrow.|rent>돈 내고 펜 좀 빌려도 돼?>rent는 돈을 내고 빌리는 거야. 차나 집에 써.
+lend|borrow>>borrow는 빌려 오다야. 내가 너에게 줄 때는 lend you.|=give>give는 아주 줘버리는 것도 돼. 돌려받을 거면 lend.
+reservation|promise>두 명 약속이 있어요.>promise는 꼭 하겠다는 맹세야. 식당 예약은 reservation.|appointment>>appointment는 병원이나 미용실처럼 사람을 만나는 예약이야. 자리는 reservation.|booking>>뜻은 통해. booking은 영국에서 많이 써.
+available|=free>free도 비었다는 뜻이야. 다만 '공짜'로도 들려서 available이 정확해.|possible>이 테이블이 존재할 수 있어요?>possible은 일이 일어날 수 있다는 말이야. 쓸 수 있는지는 available.
+refund|exchange>교환할 수 있을까요?>exchange는 다른 물건으로, refund는 돈으로 돌려받는 거야.|return>>return은 물건을 돌려주는 행동이야. 돈을 돌려받는 건 get a refund.
+exchange|change>이 셔츠를 갈아입고 싶어요.>change는 옷을 갈아입는 걸로 들려. 가게에서 바꿀 때는 exchange.|refund>이 셔츠를 환불하고 싶어요.>refund는 돈으로 돌려받는 거야.
+receipt|recipe>요리법 필요하세요?>recipe는 요리법이야. receipt의 p는 소리가 안 나.|bill>계산서 필요하세요?>bill은 내기 전에 받는 계산서, receipt는 낸 뒤에 받는 영수증이야.
+recommend|command>뭘 명령하세요?>command는 명령하다야. 앞에 re와 m 하나가 더 있어.|suggest>뭘 제안하세요?>suggest는 생각을 내놓는 것, 좋다고 권하는 건 recommend. 식당에서는 recommend.
+prefer|like>>like는 to로 비교할 수 없어. prefer A to B가 한 덩어리야.|perform>>perform은 공연하다야. 철자가 비슷해.
+decide|choose>뭘 먹을지 고르지를 못하겠어.>choose는 여러 개 중 집는 것, decide는 마음을 정하는 거야. 뜻은 거의 통해.|decision>>decision은 '결정'이라는 이름이야. can't 뒤에는 decide.
+choose|chose>>can 뒤에는 원래 모양 choose. chose는 지난 일이야.|=pick>pick도 좋아. 더 가볍고 편한 말이야.|decide>>decide는 on이 붙어야 물건을 정한다는 말이 돼.
+invite|visit>>visit은 내가 찾아가는 것, invite는 오라고 부르는 거야.|call>저녁 먹으라고 걔네한테 전화하자.>call은 전화하거나 부르는 것, 초대는 invite.
+introduce|produce>내 친구를 만들어 낼게.>produce는 생산하다야.|explain>내 친구를 설명할게.>explain은 설명하는 것, 사람을 서로 인사시키는 건 introduce.
+hang out|play>내일 놀이할래?>어른이 친구랑 play한다고 하면 아이들 놀이처럼 들려. 어른은 hang out.|hang up>내일 전화 끊을래?>up으로 바뀌면 전화를 끊다가 돼.
+catch up|catch>>catch만 쓰면 공이나 버스를 잡는 거야. up까지 있어야 밀린 얘기를 나누다.|meet>우리 조만간 만나자.>meet은 그냥 만나는 것, catch up은 그동안의 얘기를 나누는 것까지야.
+run late|be late>>뜻은 통하지만 I 다음에 be를 그대로 쓸 수 없어. I'm late나 I run late.|come late>나는 월요일마다 늦게 와.>come late는 늦게 도착하는 것, run late는 일이 밀려 늦어지고 있는 거야.
+pick up|pick>내가 역에서 톰을 뽑을게.>pick만 쓰면 여럿 중에 고르다야. 데리러 가는 건 up까지.|drop off>내가 역에 톰을 내려 줄게.>drop off는 내려 주는 것, pick up은 태우는 거야.
+drop off|drop>이 상자 내 사무실에 떨어뜨려 줄래?>drop만 쓰면 툭 떨어뜨리는 거야. 갖다 주는 건 drop off.|pick up>이 상자 내 사무실에서 가져와 줄래?>pick up은 가져오는 쪽이라 방향이 반대야.
+on the way|in the way>나 집 가는 길을 막고 있어.>in the way는 길을 막는다는 뜻이야. 가는 중은 on.|by the way>>by the way는 '그런데 말이야'야.
+crowded|crowd>>crowd는 '사람 무리'야. 붐비는 상태는 -ed.|full>지하철이 꽉 찼어.>full은 더 못 타는 상태, crowded는 사람이 많아 복잡한 거야.
+transfer|=change>영국에서는 change라고도 해. 미국에서는 transfer.|transform>시청역에서 변신해야 해.>transform은 모습이 바뀌는 거야.
+delay|late>>late는 '늦은'이라 a를 붙일 수 없어. 늦어지는 일은 a delay.|display>2호선에 전시물이 있어.>display는 전시나 화면이야.
+departure|arrival>도착 시간이 언제야?>arrival은 도착이라 반대야. 공항 안내판에서 꼭 구별해.|depart>>depart는 출발하다야. 이름은 -ure를 붙여.
+arrive|reach>>reach는 뒤에 장소가 바로 와야 해. reach Seoul처럼.|leave>우리는 정오에 떠나.>leave는 떠나다라서 반대야.|go>우리는 정오에 가.>go는 출발하는 느낌이야.
+luggage|=baggage>baggage도 짐이야. 공항 안내에서 많이 보여.|language>언어를 어디에 맡길 수 있어요?>language는 언어야. 글자가 닮았어.
+sightseeing|sight>>sight는 '광경'이야. 구경 다니는 건 go sightseeing.|tour>>tour는 go on a tour로 써. 여기저기 구경하는 건 go sightseeing.
+local|=traditional>traditional은 옛날부터 내려온, local은 그 동네의. 살짝 다르지만 뜻은 통해.|foreign>나는 외국 음식 먹어 보는 걸 좋아해.>foreign은 외국의라는 말이야.
+souvenir|gift>엄마 드릴 선물을 샀어.>gift는 모든 선물, souvenir는 여행지를 기억하게 하는 물건이야.
+view|sight>>sight는 눈에 보이는 광경 하나. 방에서 내다보는 전망은 view.|scene>>scene은 영화 장면이나 사건 현장이야. 창밖 전망은 view.
+adventure|advantage>그 여행은 진짜 장점이었어.>advantage는 장점이야.|advent>>advent는 '출현'이야. -ure까지.
+audience|customer>손님이 공연을 정말 좋아했어.>customer는 가게 손님, 공연을 보는 사람들은 audience.|spectator>>spectator는 스포츠 구경꾼에 가까워. 공연은 audience.
+performance|play>연극은 여덟 시에 시작해.>play는 연극만, performance는 노래, 춤, 연극 모두야.|=show>show도 좋아. 더 편한 말이야.|perform>>perform은 공연하다야. 이름은 -ance.
+lyrics|lylics>>철자를 쪼개 봐. ly-rics, 가운데는 r이야.|melody>>melody는 가락, lyrics는 노랫말이야.|words>>words라고도 하지만 '단어를 다 안다'로 들릴 수 있어.
+rehearsal|practice>걔네는 오늘 연습이 있어.>practice는 모든 연습, 무대 전에 맞춰보는 건 rehearsal.
+character|actor>어떤 배우를 좋아해?>actor는 연기하는 사람, character는 이야기 속 인물이야.|personality>어떤 성격을 좋아해?>character는 성격도 되지만, 작품 얘기에서는 등장인물이야.
+scene|scenery>마지막 풍경이 나를 울렸어.>scenery는 자연 풍경이야. 작품의 한 장면은 scene.|screen>마지막 화면이 나를 울렸어.>screen은 화면이야.|seen>>seen은 see의 세 번째 모양이야. 소리는 같아.
+exhibition|=exhibit>exhibit도 써. 미국에서는 둘 다 흔해.|expedition>시내에 새 탐험대가 있어.>expedition은 탐험이야.
+artist|art>>art는 예술이야. 하는 사람은 -ist.|painter>제일 좋아하는 화가가 누구야?>painter는 그림 그리는 사람만, artist는 더 넓어.
+painting|=picture>picture는 사진도 그림도 돼. 물감으로 그린 작품은 painting이 정확해.|paint>이 페인트는 아주 오래됐어.>paint는 물감이야. 완성된 작품은 -ing.
+impressive|impressed>무대 디자인이 감명받았어.>-ed는 감명을 받은 사람, -ive는 감명을 주는 것에 써.|expressive>무대 디자인이 표현이 풍부했어.>expressive는 표정이나 감정이 잘 드러나는 거야.
+boring|bored>전반부가 지루함을 느꼈어.>bored는 지루해하는 사람, boring은 지루하게 만드는 것. I'm boring이라고 하면 '나는 재미없는 사람'이 돼.
+excited|exciting>나는 우리 여행 때문에 남을 신나게 하는 사람이야.>내가 느끼면 -ed, 신나게 만드는 것이면 -ing. I'm excited, The trip is exciting.|happy>우리 여행 때문에 행복해.>happy도 말은 되지만 두근두근 기대되는 건 excited.
+nervous|worried>나는 영어로 말할 때 걱정돼.>worried는 걱정, nervous는 떨리고 긴장되는 거야.|tense>>tense는 몸이나 분위기가 팽팽한 것. 떨릴 때는 nervous.
+proud|pride>>pride는 '자랑스러움'이야. I'm 뒤에는 proud.|loud>>loud는 소리가 큰이야.
+worried|worry>>Are you worry는 틀려. Do you worry나 Are you worried.|nervous>시험이 긴장돼?>nervous는 떨리는 것, worried는 나쁜 일이 생길까 걱정하는 거야.
+upset|angry>왜 화났어?>angry는 화, upset은 서운하고 속상한 마음까지 넓게 써.|sad>왜 슬퍼?>sad는 슬픔만, upset은 무슨 일 때문에 마음이 흔들린 거야.
+lonely|alone>처음에는 혼자인 느낌이었어.>alone은 혼자 있는 사실, lonely는 외로운 마음이야. 사람들 속에서도 lonely할 수 있어.
+comfortable|convenient>이 신발은 편리해.>convenient는 쓰기 편리한 것, comfortable은 몸이 편한 거야. 한국어로 둘 다 '편하다'라 자주 섞여.
+awkward|strange>침묵이 이상했어.>strange는 이상한, awkward는 어색하고 민망한 거야.
+polite|=kind>kind는 마음이 따뜻한 것, polite는 예의를 지키는 거야. 여기선 둘 다 말이 돼.|police>걔는 항상 경찰이야.>police는 경찰이야. 끝이 te면 예의 바른.
+honest|honesty>>honesty는 '정직'이라는 이름이야. being 뒤에는 honest.|=frank>frank도 돼. 듣기 불편한 말까지 대놓고 할 때의 느낌이야.
+patient|patience>>patience는 '참을성'이라는 이름이야. 사람이 어떤지는 patient.|kind>우리 선생님은 아주 친절해.>kind는 친절한이야.
+stubborn|strong>내 동생은 정말 힘이 세.>고집이 '세다'라고 strong을 쓰면 힘이 센 게 돼.
+generous|genius>>genius는 천재야. very와도 안 어울려.|general>>general은 일반적인이야.|=kind>kind는 친절한, generous는 아낌없이 베푸는 거야. 뜻은 통해.
+promise|appointment>>appointment는 병원 예약 같은 거고 행동이 아니야. 꼭 하겠다고 다짐하는 건 promise.|premise>>premise는 '전제'야. 철자가 한 글자 달라.
+argue|fight>우리는 돈 때문에 싸운 적이 없어.>fight는 몸싸움까지 되는 센 말, argue는 말로 다투는 거야.|discuss>>discuss는 차분히 의논하는 거고 about 없이 써.
+apologize|sorry>>sorry는 동사가 아니야. I'm sorry로 쓰고, '사과하다'라는 행동은 apologize.|apology>>apology는 '사과'라는 이름이야. to 뒤에는 apologize.
+forgive|forget>나를 잊어 줘.>forget은 잊다야. 한 글자 차이로 이별 대사가 돼.|excuse>잠시 실례할게요.>excuse me는 지나가거나 말을 걸 때, 진짜 용서는 forgive.
+agree|agree to>>사람이나 의견 앞에는 agree with. to는 제안을 받아들일 때야.|argue>나는 너랑 말다툼해.>argue는 다투다라서 거의 반대야.
+explain|explain me>>explain 뒤에는 사람이 바로 못 와. explain it to me로 써.|say>그거 다시 말해 줄래?>say는 그대로 다시 말하는 것, explain은 이해되게 풀어주는 거야.
+suggest|recommend>>뜻은 가까워. recommend는 좋은 걸 아니까 권하는 것, suggest는 이러면 어떨까 하고 내놓는 거야.|support>>support는 지지하다야.
+complain|explain>걔는 일에 대해 설명하는 걸 좋아해.>앞 글자만 달라. ex면 설명하다, com이면 불평하다.|claim>>claim은 '주장하다'야. 한국어 '클레임'은 영어로 complaint.
+miss|lose>나는 옛 친구들을 잃어.>lose는 잃다, 보고 싶은 마음은 miss.|remember>나는 옛 친구들을 기억해.>remember는 기억만, miss는 보고 싶은 마음까지야.
+used to|use to>>didn't 뒤가 아니면 d를 붙여 used to. 소리는 거의 같아.|am used to>>be used to는 '익숙하다'이고 뒤에 playing이 와. 예전 습관은 used to play.
+get used to|used to>>used to는 '예전에 했다'야. will 뒤에서 익숙해지는 건 get used to.|be used to>그것에 익숙할 거야.>be는 이미 익숙한 상태, get은 익숙해져 가는 과정이야.
+look forward to|look for>나는 주말을 찾아.>look for는 찾다야. 기대하는 건 look forward to.|expect>나는 주말을 예상해.>expect는 그럴 거라고 예상하는 것, look forward to는 설레며 기다리는 거야.
+give up|give>>give만 쓰면 주다야. up까지 있어야 포기하다.|stop>그렇게 빨리 멈추지 마.>stop은 멈추는 것, give up은 안 될 것 같아 포기하는 거야.
+figure out|find out>>find out은 정보를 알게 되는 것, figure out은 머리를 써서 풀어내는 거야. 지도는 읽어내는 거라 figure out.|understand>이 지도를 이해 못 하겠어.>뜻은 통해. figure out은 끙끙대며 풀어보는 느낌까지야.
+take care of|care>>care만 쓰면 '신경 쓰다'야. 돌보는 건 take care of.|take care>>take care만 쓰면 헤어질 때 '잘 지내'야. 누구를 돌보면 of까지.
+get along|get up>>get up은 일어나다야. 사이좋게 지내는 건 get along.|go along>>go along은 '따라가다, 맞춰주다'야.
+grow up|grow>>grow는 식물이나 키가 자라는 것. 어린 시절을 보냈다는 건 grow up.|live>어디에서 살았어?>live는 그냥 산 곳, grow up은 어린 시절을 보낸 곳이야.|born>>born은 태어난이야. Where were you born?으로 물어.
+turn off|turn on>불 좀 켜 줘.>on은 켜다, off는 끄다야.|close>>불이나 전자제품은 close가 아니라 turn off. close는 문이나 창문에.
+throw away|throw>그 상자 던지지 마.>throw만 쓰면 던지다야. away까지 있어야 버리다.|put away>그 상자 치우지 마.>put away는 제자리에 넣어 정리하는 거야.
+run out of|run out>>뒤에 무엇이 떨어졌는지 말할 때는 of까지 써.|run away>>run away는 도망가다야.
+groceries|food>나 음식 사야 해.>뜻은 통해. 마트에서 장 본 먹거리와 생필품이 groceries.|grocery>>장 본 물건들은 늘 여럿이라 groceries.
+laundry|dishes>나는 일요일에 설거지를 해.>do the dishes는 설거지, do the laundry는 빨래야.|washing>>영국에서는 do the washing이라고도 해. 미국에서는 laundry.
+chore|choice>제일 싫어하는 선택이 뭐야?>choice는 선택이야.|work>>work는 셀 수 없고 직장 일로 들려. 집안일 하나는 chore.
+messy|mess>>mess는 '엉망'이라는 이름이라 a mess로 써. 상태는 messy.|dirty>내 책상은 더러워.>dirty는 때가 묻은 것, messy는 물건이 널브러진 거야.
+leftovers|left>>left는 '왼쪽, 떠났다'야. 먹고 남은 음식은 leftovers.|rest>오늘 밤엔 나머지를 먹자.>rest는 나머지 아무거나야.
+recipe|receipt>이 영수증은 쉬워.>receipt는 영수증이야. 둘이 정말 닮았지.|menu>이 메뉴판은 쉬워.>menu는 음식 목록이야.
+habit|hobby>독서는 좋은 취미야.>hobby는 즐거워서 하는 취미, habit은 몸에 밴 습관이야.|custom>>custom은 나라나 사회의 풍습이야.
+schedule|plan>>plan은 하려는 계획이라 full과 안 어울려. 꽉 찬 일정표는 schedule.
+appointment|promise>>promise는 꼭 하겠다는 다짐이야. 병원처럼 시간을 정해 만나는 건 appointment.|reservation>>reservation은 식당 자리나 호텔 방에 써. 사람을 만나는 예약은 appointment.
+deadline|dead>>dead는 죽은이야. 그 선(line)을 넘으면 끝이라는 말에서 deadline.|due>마감은 금요일이야.>due는 It's due Friday처럼 써. the 뒤에는 deadline.
+coworker|=colleague>colleague도 동료야. 조금 더 격식 있어.|boss>내 상사는 캐나다 사람이야.>boss는 상사야.
+experience|experiment>좋은 실험이었어.>experiment는 실험이야. 앞부분이 똑같아서 조심.|memory>좋은 기억이었어.>memory는 남은 기억, experience는 겪은 일이야.
+improve|prove>>prove는 증명하다야. im까지.|increase>>increase는 수나 양이 느는 것. 실력이 좋아지는 건 improve.
+mistake|misunderstand>>misunderstand는 오해하다야. make a 뒤에는 mistake.|wrong>>wrong은 '틀린'이라 make와 안 맞아. 실수하다는 make a mistake.
+pronunciation|pronounciation>>동사는 pronounce지만 이름은 o가 하나 빠진 pronunciation이야. 영어권 사람도 자주 틀려.|accent>네 억양은 또렷해.>accent는 지역이나 나라의 말투, pronunciation은 소리를 내는 법이야.
+mean|means>>does가 이미 s를 가져갔어. 뒤에는 mean 그대로.|meaning>>meaning은 '의미'라는 이름이야. does 뒤에는 mean.|say>이거 뭐라고 써 있어?>say는 적힌 글, mean은 그 뜻이야.
+save|spend>우리는 여행에 돈을 써.>spend는 쓰다라서 반대야.|safe>>safe는 안전한이야. v와 f 차이.|collect>우리는 여행 가려고 돈을 걷어.>collect는 여기저기서 모으거나 수집하는 것, 아껴 모으는 건 save.
+afford|effort>>effort는 '노력'이야. can't 뒤에는 afford.|buy>새 차를 못 사.>buy는 못 사는 이유를 안 말해. 돈이 없어서 못 사는 건 can't afford.
+healthy|health>>health는 '건강'이라는 이름이야. stay 뒤에는 healthy.|strong>나는 계속 힘이 세고 싶어.>strong은 힘이 센이야.
+exercise|practice>나는 일주일에 세 번 연습해.>practice는 실력을 위한 연습, 몸을 위한 운동은 exercise.|=work out>work out도 운동하다야. 헬스장 느낌이고 편한 말이야.
+sore|sick>>sick은 몸이 병난 거야. 많이 써서 쑤시는 부위는 sore.|painful>>뜻은 가까워. 운동한 뒤처럼 뻐근한 건 sore.|sorry>>sorry는 미안한이야.
+allergic|allergy>>allergy는 이름이라 I have an allergy로 써. I'm 뒤에는 allergic.
+pregnant|fragrant>우리 언니는 향기로워.>fragrant는 향기로운이야.
+bedtime|bedroom>>bedroom은 침실이야. 자는 시간은 bedtime.|sleep>>잘 시각은 bedtime이라고 해.
+share|=split>split은 반씩 갈라 나누는 느낌이야. 같이 먹자는 share.|divide>디저트를 나누어 가르자.>divide는 숫자나 물건을 조각내는 것, 함께 먹는 건 share.
+quiet|quite>>quite는 '꽤'야. e와 t 순서만 바뀌었는데 뜻이 완전히 달라.|silent>>silent는 소리가 전혀 없는 것. 조용하고 편한 카페는 quiet.|quit>>quit은 그만두다야.
+reluctant|unwilling>>뜻은 가까워. unwilling은 안 하겠다는 쪽, reluctant는 망설이면서 마지못해 하는 쪽이야.|relaxed>걔는 그 얘기를 하는 데 편안했어.>relaxed는 느긋한이라 거의 반대야.
+overwhelmed|overwhelming>나 직장에서 남을 압도하는 느낌이야.>-ing는 벅차게 만드는 일, -ed는 벅찬 사람이야.|busy>나 일이 바빠.>busy는 할 일이 많은 것, overwhelmed는 감당이 안 되는 거야.
+exhausted|tired>비행 후에 피곤했어.>tired보다 훨씬 센 게 exhausted야. 남은 힘이 하나도 없는 상태.|exhausting>나는 비행 후에 남을 지치게 했어.>-ing는 지치게 하는 것, 지친 나는 -ed.
+grateful|=thankful>thankful도 좋아. grateful은 도와준 사람에 대한 마음이 더 깊어.|great>>great는 대단한이야. 소리는 같아도 grateful은 grate로 시작해.
+relieved|relaxed>그 말을 들으니 느긋해.>relaxed는 느긋한 것, relieved는 걱정이 풀려 안심되는 거야.|relief>>relief는 '안심'이라는 이름이야. I'm 뒤에는 relieved.
+frustrated|angry>할 말이 안 떠오르면 화가 나.>angry는 화, frustrated는 뜻대로 안 돼서 답답한 거야.|frustrating>>-ing는 답답하게 만드는 일이야. 답답한 나는 -ed.
+curious|interested>>interested는 in과 함께 써. curious about은 더 알고 싶어 궁금한 거야.|serious>네 문화에 대해 진지해.>serious는 진지한이야.
+thoughtful|thoughtless>그건 생각 없는 선물이었어.>-ful은 가득한, -less는 없는. 정반대야.|expensive>그건 비싼 선물이었어.>expensive는 가격, thoughtful은 마음 씀씀이야.
+considerate|considerable>우리 이웃들은 상당해.>considerable은 '상당한'이야. 사람이 배려심 있으면 -ate.|=kind>kind도 돼. considerate는 남이 불편할까 미리 살피는 거야.
+outgoing|going out>>going out은 외출하는 중이야. 순서가 바뀌면 성격이 아니라 행동이 돼.|active>걔는 나보다 활동적이야.>active는 몸을 많이 움직이는 것, outgoing은 사람을 잘 사귀는 거야.
+reserved|reserve>>reserve는 예약하다야. 성격이 조용하면 -d를 붙여 reserved.|=shy>shy는 부끄러워하는 것, reserved는 속마음을 잘 안 드러내는 거야. 뜻은 통해.
+reliable|reliant>>reliant는 남에게 의지하는이야. 의지할 수 있는 건 -able.|=trustworthy>trustworthy는 주로 사람에게 써. 차처럼 고장 안 나는 물건은 reliable.
+flexible|free>내 근무 시간은 공짜야.>free는 비었거나 공짜인 것, 바꿀 수 있는 건 flexible.
+spontaneous|sudden>우리는 갑작스러운 여행을 갔어.>sudden은 예상 못 한 것, spontaneous는 마음이 내켜 바로 한 거야.|planned>우리는 계획된 여행을 갔어.>planned는 반대말이야.
+memorable|memorial>기념하는 저녁이었어.>memorial은 돌아가신 분을 기리는 거야. 기억에 남는 건 memorable.|=unforgettable>unforgettable은 더 센 말이야. 잊을 수가 없는.
+breathtaking|breathless>전망이 숨이 찼어.>breathless는 내가 숨찬 것, breathtaking은 숨을 앗아갈 만큼 멋진 거야.
+authentic|traditional>여기는 전통 태국 음식을 팔아.>traditional은 옛날 방식, authentic은 현지 그대로 진짜라는 말이야.|=real>real도 통해. 음식에는 authentic이 딱이야.
+touristy|tourist>>tourist는 관광객이라는 사람이야. too 뒤에는 touristy.|crowded>그 지역은 너무 붐벼.>crowded는 사람이 많은 것, touristy는 관광객용 가게만 많아 아쉽다는 느낌까지야.
+itinerary|schedule>우리 일정이 너무 빡빡해.>뜻은 통해. schedule은 모든 일정, 여행 동선과 일정은 itinerary.|journey>>journey는 여정 자체야. 적어둔 일정표는 itinerary.
+accommodation|=hotel>hotel은 호텔만, accommodation은 민박까지 숙소 전체야.|reservation>>예약을 book하는 건 겹쳐. 예약하는 대상이 accommodation.
+destination|destiny>파리는 인기 있는 운명이야.>destiny는 운명이야. 로맨틱하지만 여행지는 destination.|station>파리는 인기 있는 역이야.>station은 역이야.
+jet lag|jet leg>>leg는 다리야. lag는 뒤처진다는 말이라 몸이 시간을 못 따라온 거야.
+layover|=stopover>stopover는 보통 하루 넘게 머무는 경유야. 몇 시간이면 layover.|delay>>delay는 예정보다 늦어진 것, layover는 원래 정해진 경유 시간이야.
+wander|wonder>나는 오래된 거리 주변에서 궁금해하는 걸 좋아해.>wonder는 궁금해하다야. a는 돌아다니기, o는 궁금해하기.|=walk>walk는 걷는 것, wander는 목적 없이 이리저리 걷는 거야.
+explore|explode>구시가지를 폭발시키자.>explode는 폭발하다야. 한 글자가 아주 위험해.|visit>구시가지에 가 보자.>visit은 들르는 것, explore는 구석구석 둘러보는 거야.
+plot|story>이야기를 따라가기 어려웠어.>뜻은 통해. story는 이야기 전체, plot은 사건이 이어지는 짜임이야.|pilot>조종사를 따라가기 어려웠어.>pilot은 조종사야.
+adaptation|adoption>그 뮤지컬은 소설의 입양이야.>adoption은 입양이야. 가운데가 달라.|translation>그 뮤지컬은 소설의 번역이야.>translation은 번역, 다른 형식으로 바꾼 건 adaptation.
+standing ovation|applause>>applause는 셀 수 없어서 a를 못 붙여. 일어서서 치는 박수는 a standing ovation.
+intermission|break>쉬는 시간에 마실 것 사자.>break는 모든 쉬는 시간, 공연 중간은 intermission.|permission>>permission은 허락이야.
+cast|actor>>actor는 한 명이라 whole과 안 맞아. 출연진 전체가 cast.|staff>직원 전체가 대단했어.>staff는 직원들이야.
+masterpiece|master>평론가들은 그걸 거장이라고 불러.>master는 사람, 그 사람의 작품은 masterpiece.
+sculpture|structure>그 구조물은 유리로 만들어졌어.>structure는 구조나 건물이야.|statue>그 동상은 유리로 만들어졌어.>statue는 사람이나 동물 모양 동상, sculpture는 추상 작품까지 다 돼.
+abstract|absolute>나는 절대적인 미술을 잘 모르겠어.>absolute는 절대적인이야.|modern>나는 근대 미술을 잘 모르겠어.>modern은 시대, abstract는 형태를 알아볼 수 없는 방식이야.
+contemporary|temporary>걔는 임시 미술을 수집해.>temporary는 일시적인이야. con이 붙으면 같은 시대의.|modern>걔는 근대 미술을 수집해.>미술에서 modern은 대략 1970년 전까지, 지금 작가들은 contemporary.
+inspire|expire>>expire는 기한이 끝나다야.|impress>그 사람 이야기는 내게 감명을 줘.>impress는 대단하다고 느끼게, inspire는 나도 해보고 싶게 만드는 거야.
+interpret|interrupt>사람들은 이 그림을 다르게 방해해.>interrupt는 끼어들다야.|translate>사람들은 이 그림을 다르게 번역해.>translate는 말을 옮기는 것, 뜻을 풀어내는 건 interpret.
+subtle|suitable>어울리는 차이가 있어.>suitable은 알맞은이야.|=small>small은 작은, subtle은 잘 봐야 느껴지는. subtle의 b는 소리가 안 나.
+vivid|=clear>clear는 또렷한, vivid는 색과 느낌까지 살아 있는 거야.|bright>밝은 꿈을 꿨어.>bright는 밝은이야.
+overrated|underrated>나는 그 영화가 과소평가됐다고 생각해.>over는 실제보다 높게, under는 낮게. 의견이 정반대로 들려.|overated>>over와 rated가 붙은 말이라 r이 두 개야.
+underrated|overrated>>an 뒤에는 둘 다 올 수 있지만 overrated는 '이름값 못 하는'이야. 칭찬하려면 underrated.|unknown>그 사람은 무명 배우야.>unknown은 안 알려진 것, underrated는 실력보다 낮게 평가받는 거야.
+compromise|promise>우리는 마침내 약속에 이르렀어.>promise는 약속, com이 붙으면 서로 조금씩 물러서는 타협이야.|=agreement>agreement는 합의, compromise는 서로 양보했다는 느낌까지 들어 있어.
+misunderstanding|mistake>그냥 실수였어.>mistake는 잘못한 것, misunderstanding은 서로 다르게 이해한 거야.|misunderstand>>misunderstand는 오해하다야. a 뒤에는 -ing.
+assume|=think>think는 생각하다, assume은 확인도 안 하고 그럴 거라 여기는 거야.|consume>>consume은 소비하다야.|presume>>뜻은 가까워. presume은 근거가 조금 있을 때 쓰는 딱딱한 말이야.
+admit|=accept>accept는 받아들이는 것, admit은 내키지 않아도 맞다고 말하는 거야.|permit>>permit은 허가하다야.
+regret|forget>잊지 못할 거야.>forget은 잊다야. 이것도 멋진 말이지만 뜻이 달라.|refuse>거절하지 않을 거야.>refuse는 거절하다야.
+convince|=persuade>persuade는 행동하게 만드는 것, convince는 그렇다고 믿게 만드는 거야. 일상에서는 섞어 써.|convenience>>convenience는 '편리함'이야.
+appreciate|thank>>thank 뒤에는 사람이 와. 시간이나 도움 같은 것에는 appreciate.|apologize>>apologize는 사과하다야. 앞 글자가 비슷해.
+encourage|courage>>courage는 '용기'야. 용기를 넣어주는(en) 게 encourage.|discourage>좋은 선생님은 학생의 기를 꺾어.>dis가 붙으면 정반대야.
+support|help>네 결정을 도울게.>help는 직접 돕는 것, support는 뒤에서 응원하고 지지하는 거야.|suppose>네 결정을 추측할게.>suppose는 추측하다야.
+struggle|fight>나는 긴 문장과 싸워.>fight는 싸우다, struggle은 어려워서 낑낑대는 거야.|straggle>>straggle은 '뒤처지다'야. 가운데가 u.
+overcome|come over>>come over는 '우리 집에 들러'야. 순서가 바뀌면 완전히 달라.|=get over>get over도 통해. overcome은 더 진지하고 힘든 걸 이겨낸 느낌이야.
+achieve|=reach>reach도 통해. achieve는 노력해서 이뤄냈다는 느낌이 더 커.|archive>네 목표를 보관할 수 있어.>archive는 기록 보관이야.|receive>네 목표를 받을 수 있어.>receive는 받다야.
+postpone|cancel>회의를 취소할 수 있을까?>cancel은 아예 없애는 것, postpone은 뒤로 미루는 거야.|=delay>delay는 늦어지게 하는 것, postpone은 날짜를 다시 잡는 거야.
+cancel|postpone>여행을 미뤄야 했어.>postpone은 나중에 간다는 뜻, cancel은 안 간다는 뜻이야.|give up>여행을 포기해야 했어.>give up은 포기, 예약을 없애는 건 cancel.
+procrastinate|postpone>>postpone은 뒤에 무엇을 미루는지 와야 해. 습관처럼 미적거리는 건 procrastinate.|=delay>delay도 뜻은 비슷하지만, 해야 하는 걸 알면서 딴짓하는 건 procrastinate.
+prioritize|priority>>priority는 '우선순위'라는 이름이야. to 뒤에는 prioritize.|organize>우리는 일을 정리해야 해.>organize는 정리하는 것, 무엇을 먼저 할지 정하는 건 prioritize.
+negotiate|discuss>연봉을 의논하고 싶어.>discuss는 이야기만, negotiate는 밀고 당겨 정하는 거야.
+commute|communicate>>communicate는 소통하다야.|computer>내 컴퓨터는 한 시간 걸려.>computer는 컴퓨터야.|=trip>trip은 모든 이동, 날마다 일하러 오가는 건 commute.
+burnout|burn>걔는 화상 때문에 그만뒀어.>burn은 화상이야. 다 타버려 지친 건 burnout.|=stress>stress는 압박, burnout은 그게 쌓여 다 타버린 상태야.
+workload|work>>뜻은 통해. work는 일, workload는 짊어진 일의 양(load)이야.|workout>이번 달 운동량이 두 배가 됐어.>workout은 운동이야.
+promotion|promise>걔는 지난주에 약속을 받았어.>promise는 약속이야.|raise>걔는 지난주에 월급이 올랐어.>raise는 월급 인상, promotion은 직급이 오르는 거야.
+raise|rise>>rise는 해처럼 스스로 오르는 것. 내가 키우거나 들어 올리면 raise.|grow>>grow는 채소를 기를 때. 아이는 raise.
+bilingual|=fluent>fluent는 유창한, bilingual은 두 언어를 모두 모국어처럼 쓰는 거야.
+fluent|influent>>influent는 잘 안 쓰는 말이야. '영향력 있는'은 influential.|=good>good은 in이 아니라 at과 써. 술술 나오는 건 fluent in.
+accent|ascent>>ascent는 오르막이야.|pronunciation>네 발음이 참 좋아.>pronunciation은 소리의 정확함, accent는 출신이 느껴지는 말투야.
+expression|impression>그거 흔한 인상이야?>impression은 인상이야. 밖으로(ex) 내면 표현, 안에(im) 남으면 인상.|=phrase>phrase도 좋아. 짧게 묶인 말이라는 뜻이야.
+slang|dialect>나는 그 사투리를 못 알아들어.>dialect는 지역 사투리, slang은 친한 사이의 속어야.
+come up with|come up>>come up만 쓰면 '일이 생기다'야. 생각을 떠올리면 with까지.|catch up with>더 좋은 생각을 따라잡을 수 있어?>catch up with는 따라잡다야.
+put off|put on>>put on은 옷을 입다야. off로 바뀌면 미루다.|turn off>>turn off는 전원을 끄다야. 미루는 건 put off.|=postpone>postpone도 같은 뜻이야. 더 격식 있고, 평소엔 put off.
+end up|finish>>finish는 마치는 것. 이러다 보니 결국 그렇게 된 건 end up.|end>>end만 쓰면 끝나다야. up까지 있어야 '결국 ~하게 되다'.
+bring up|bring>돈을 가져오고 싶지 않았어.>bring만 쓰면 가져오다야. up까지 붙으면 말을 꺼내다.|raise>>사실 raise도 통해. 회의처럼 딱딱한 자리에서 많이 써.
+get over|get up>>get up은 일어나다야. 힘든 일을 넘어(over) 이겨내는 건 get over.|=overcome>overcome도 같은 뜻이야. 이별이나 감기처럼 일상적인 건 get over가 자연스러워.
+make up for|make up>>make up만 쓰면 화해하거나 지어내다야. 만회하는 건 for까지.
+turn out|turn off>>turn off는 끄다야. 결과가 드러나는 건 turn out.|turn up>>turn up은 나타나다야.|=end up>end up도 비슷해. turn out은 뜻밖에 그렇더라 하는 느낌이야.
+keep in touch|keep in mind>명심하자.>keep in mind는 기억해 두다야.|=stay in touch>stay in touch도 똑같은 뜻이야.
+open up|open>나는 여는 게 어려워.>open만 쓰면 문을 여는 거야. 속마음을 여는 건 up까지.
+stand out|stand up>그 사람은 목소리 때문에 일어서게 돼.>stand up은 일어서다야. 밖으로(out) 튀어 보이는 건 stand out.
+look down on|look down>>look down만 쓰면 아래를 보다야. 사람을 깔보는 건 on까지.|look up to>절대 누구도 존경하지 마.>look up to는 존경하다라서 정반대야.
+live up to|look up to>그 공연은 떠들썩한 기대를 존경하지 않았어.>look up to는 존경하다야. 기대만큼 해내는 건 live up to.
+supposed to|suppose to>>d 소리가 잘 안 들려서 자주 빠뜨려. are supposed to가 한 덩어리야.|=going to>going to는 그럴 계획, supposed to는 그러기로 약속되거나 정해진 거야.
+worth|worthy>>worthy는 of가 붙어. 바로 a visit이 오면 worth.|cost>>cost는 값이 들다야. 그만한 가치가 있는 건 worth.
+essential|=important>important는 중요한, essential은 없으면 안 되는. 훨씬 세.|special>>special은 특별한이야.
+inevitable|invisible>어떤 실수는 눈에 안 보여.>invisible은 보이지 않는이야.|unavoidable>>같은 뜻이야. inevitable은 결국 오고야 마는 느낌이 더 있어.
+temporary|contemporary>그건 현대적인 일일 뿐이야.>contemporary는 현대의야.|part-time>그건 아르바이트일 뿐이야.>part-time은 하루 일부만 일하는 것, temporary는 기간이 정해진 거야.
+significant|=big>big도 통해. significant는 의미 있을 만큼 크다는 말이라 뉴스나 회사에서 많이 써.|signature>>signature는 서명이야.
+obvious|=clear>clear는 분명한, obvious는 누가 봐도 뻔한.|oblivious>>oblivious는 전혀 모르는이라 거의 반대야.
+ridiculous|funny>그 가격은 웃겨.>funny는 재미있어 웃긴 것, ridiculous는 말도 안 돼서 웃음이 나는 거야.|reasonable>그 가격은 합리적이야.>reasonable은 적당한이라 반대야.
+suspicious|=strange>strange는 이상한, suspicious는 속임수가 있을 것 같은.|superstitious>>superstitious는 미신을 믿는이야.
+sensitive|sensible>내 피부는 아주 분별 있어.>sensible은 분별 있는이야. 한국어 '센스 있다'와도 달라.|sense>>sense는 감각이라는 이름이야.
+genuine|genius>>genius는 천재야. 마음이 진짜인 건 genuine.|=real>real도 통해. genuine은 꾸밈없이 진심이라는 느낌이야.|fake>걔는 내게 가짜 미소를 지었어.>fake는 반대말이야.
+nostalgic|homesick>이 노래를 들으면 고향이 그리워.>homesick은 집이 그리운 것, nostalgic은 옛 시절이 그리운 거야.|sad>이 노래를 들으면 슬퍼져.>sad는 슬픔만, nostalgic은 따뜻하게 그리운 마음이야.
+content|=happy>happy는 기쁜, content는 더 바랄 것 없이 잔잔하게 만족하는.|contend>>contend는 다투다야.|contents>>contents는 내용물이야. 만족한다는 뜻은 s 없이 뒤를 세게 읽어.
+perspective|=view>view도 의견이야. perspective는 세상을 보는 각도라는 느낌이야.|respective>>respective는 각자의야.
+tradition|translation>그건 우리 집 번역이야.>translation은 번역이야.|traditional>>traditional은 '전통적인'이라 뒤에 무언가 와야 해.|habit>그건 우리 집 습관이야.>habit은 한 사람의 습관, 대대로 이어온 건 tradition.
+opportunity|=chance>chance도 기회야. 더 가볍고 편한 말이고, 중요한 기회는 opportunity.|opponent>이 상대를 놓치지 마.>opponent는 경기 상대야.
+consequence|result>>result도 뜻은 통해. consequence는 그래서 감당해야 할 결과라는 무게가 있어.|sequence>모든 선택에는 순서가 있어.>sequence는 순서야.
+priority|prior>>prior는 이전의야. 가장 먼저인 것은 priority.|favorite>>favorite은 가장 좋아하는이야. 가장 중요한 건 top priority.
+boundary|border>국경을 정해도 괜찮아.>border는 나라 사이 국경, 사람 사이에 긋는 선은 boundary.|limit>한도를 정해도 괜찮아.>limit은 양이나 횟수의 한도야.
+meticulous|=careful>careful은 조심하는, meticulous는 아주 작은 것까지 챙기는.|ridiculous>걔는 세부 사항에 터무니없어.>ridiculous는 터무니없는이야. 끝소리가 닮았어.
+resilient|resistant>>resistant는 저항하는이고 to와 써. 다시 일어서는 힘은 resilient.|=strong>strong은 강한, resilient는 넘어져도 금방 일어나는.
+`.trim().split('\n').forEach(l=>{const[en,...x]=l.split('|');TWIST[en]=x.map(t=>{const p=t.split('>'),why=p[p.length-1],ok=p[0][0]==='='||p[0]!=='be late'&&/뜻은 (거의 )?(통해|가까워|통하지만)|^사실|말은 통해|같은 뜻|^틀린 말은 아닌데|^영국에서는 do/.test(why);return{x:p[0].replace('=',''),ok,mean:p.length>2?p[1]:'',why}})});
+/* sentence building: for each unit, one word-order rule, then 5 lines for g.q and 3 for g.m
+   한국어|다르게 놓아도 맞는 문장(; 구분)|함정 카드:그 카드를 쓰면 왜 안 되는지|... */
+const GRAM=`
+누가 → am, is, are → 어떤지 순서로 놓아.
+나는 한국에서 왔어.||is:is는 그 사람이나 그것 이야기에 써. 내 이야기는 am이야.|are:are는 너나 여러 명 이야기에 써. I와는 절대 같이 안 와.
+그녀는 내 친구야.||am:am은 오직 I하고만 짝이야. she에는 is.|are:are를 쓰면 여러 명 이야기처럼 들려. 한 사람 she는 is.
+우리는 행복해.||is:is는 한 명일 때 써. we는 여럿이라 are.|am:am은 I 한 명만 써. 나를 포함해도 여럿이면 are.
+너는 정말 친절해.||is:you는 한 명이어도 is가 아니라 are를 써.|am:am은 I하고만 짝이야. you에는 are.
+레오는 캐나다에서 왔어.||are:Leo는 한 사람이야. are를 쓰면 여러 명이 돼.|am:am은 I하고만 짝이야. 이름 하나에는 is.
+나는 피곤해.||I:I만 쓰면 '나 피곤한'에서 말이 끊겨. am이 들어간 I'm이 필요해.|tire:tire는 '지치게 하다'라는 행동이야. 상태는 tired.
+그녀는 내 친구야.||She:She만 쓰면 is가 빠져. 이 문장에는 She's가 필요해.|me:me는 '나를'이야. '나의'는 my.
+우리는 한국에서 왔어.||We:We만 쓰면 are가 빠져. We're가 필요해.|to:to는 '~로' 가는 방향이야. 어디 출신인지는 from.
+a나 an → 꾸미는 말(small, good) → 물건 순서로 놓아.
+라떼 한 잔 주시겠어요?||an:an은 아, 에, 이, 오, 우 소리 앞에만 와. latte는 l 소리라 a.|are:are는 '~이다'야. 하나를 셀 때는 a.
+아이스티 한 잔 주세요.||a:iced가 '아이' 소리로 시작해서 a iced는 발음이 걸려. an으로 이어줘.|ice:ice tea라고도 들리지만, 얼음을 넣은 차는 iced tea라고 써.
+그녀는 달걀이 하나 있어.||a:egg는 '에' 소리로 시작해서 an egg.|have:she 한 사람이니까 has로 바뀌어.
+그건 작은 카페야.||an:바로 뒤에 오는 말이 small이라 s 소리야. 그래서 a.|are:It은 하나라서 is와 짝이야.
+그는 좋은 친구야.||an:good은 g 소리로 시작해서 a good.|well:well은 '잘'이라 행동을 꾸며. 친구를 꾸밀 때는 good.
+작은 커피 한 잔 주세요.|Can I please have a small coffee|an:바로 뒤 small이 s 소리라서 a.|am:am은 나를 설명하는 말이야. 부탁할 때는 Can I have.
+사과 하나 주세요.|Can I please have an apple|a:apple은 '애' 소리로 시작해서 an apple.|is:is는 필요 없어. Can I have 다음에 바로 물건이 와.
+여기 좋은 카페야.||Its:Its는 '그것의'라는 뜻이야. It is를 줄인 건 It's.|an:nice는 n 소리라서 a nice.
+누가 → (don't) → 좋아하다 → 무엇을 순서야. 물을 때는 Do가 맨 앞에 와.
+너는 미술을 좋아해?||Are:Are you like는 '너는 미술 같니?'처럼 들려. like로 물을 때는 Do.|Is:Is는 그 사람이나 그것에 써. 그리고 like 앞에는 Do.
+나는 공포 영화를 안 좋아해.||am:am을 쓰면 '나는 공포 영화 같아'처럼 들려. like는 am 없이 혼자 써.|not:not만으로는 부족해. 행동을 부정할 때는 don't.
+나는 뮤지컬을 좋아해.||am:I am like musicals는 '나는 뮤지컬 같아'가 돼. 좋아한다는 I like.|liking:liking은 혼자 쓸 수 없고, like는 원래 -ing를 잘 안 붙여.
+너는 연극 좋아해? 응, 좋아해.||am:Do로 물었으니까 do로 대답해. Are you로 물었을 때만 I am.|like:Yes, I like에서 끝나면 무엇을 좋아하는지 빠진 말이 돼.
+우리는 매일 커피를 마셔.|Every day we drink coffee|are:are drink처럼 둘을 붙여 쓸 수 없어. 행동 하나면 충분해.|drinks:-s는 he, she처럼 한 사람일 때만. we는 drink.
+나는 커피를 안 좋아해.||not:I not like는 안 돼. 부정은 don't가 맡아.|am:am은 like와 같이 못 써.
+너는 연극 좋아해?||Are:like로 물을 때는 Are가 아니라 Do로 시작해.|play:play 하나만 말하면 '놀다'로 들려. 좋아하는 종류는 plays.
+나는 여행을 정말 좋아해.|I like traveling really|real:real은 '진짜의'라 물건을 꾸며. 좋아하는 마음을 꾸미는 건 really.|am:like 앞에는 am이 안 와.
+he, she가 누가 자리에 오면 행동에 -s를 붙여. doesn't가 있으면 -s는 사라져.
+그녀는 일곱 시에 일어나.|At seven she wakes up|wake:she 한 사람이니까 -s를 붙여 wakes.|waking:waking만 쓰면 is가 빠진 말이 돼. 습관은 wakes.
+그는 지하철을 타.||take:he 한 사람이니까 takes.|is:is take처럼 둘을 겹쳐 쓰지 않아. takes 하나면 돼.
+그들은 집에서 저녁을 먹어.||has:has는 한 사람일 때 써. they는 여럿이라 have.|having:having만으로는 문장이 안 돼. 습관은 have.
+내 친구는 커피를 안 마셔.||drinks:doesn't가 이미 -s를 가져갔어. 뒤에는 drink 그대로.|don't:my friend는 한 사람이라 doesn't.
+그는 여기서 일해?||Do:he 한 사람이라 Does로 물어.|works:Does가 -s를 가져가서 뒤에는 work 그대로.
+그녀는 일곱 시에 일어나.|At seven she wakes up|wake:she니까 wakes.|on:on은 요일이나 날짜에. 몇 시에는 at.
+내 남편은 여행을 좋아해.||like:남편 한 사람이니까 likes.|I:누가 자리는 이미 My husband가 차지했어.
+그는 커피를 안 마셔.||don't:don't는 I, you, we, they와 써. he는 doesn't.|drinks:doesn't 뒤에는 -s 없이 drink.
+누가 → am, is, are → -ing → 무엇을 순서로 놓아.
+나는 지금 저녁을 만들고 있어.|Now I am making dinner|make:am 뒤에 make가 그대로 오면 안 돼. 하는 중은 making.|is:I의 짝은 am.
+그녀는 바로 지금 책을 읽고 있어.|Right now she is reading a book|reads:reads는 평소 습관이야. right now는 하는 중이라 is reading.|are:she 한 사람이라 is.
+나는 매일 아침 커피를 마셔.|Every morning I drink coffee|am:매일 하는 습관에는 am이 필요 없어.|drinking:drinking은 지금 마시는 중일 때야. every morning은 습관.
+너는 뭐 하고 있어?||do:do를 쓰면 What do you do?가 되어 직업을 묻는 말이 돼. 지금 하는 일은 are doing.|is:you의 짝은 are.
+그들은 지금 텔레비전을 보고 있어.|Now they are watching TV|watch:are 뒤에는 -ing가 붙은 watching.|is:they는 여럿이라 are.
+나 지금 일하고 있어.|Now I'm working|I:I working에는 am이 빠졌어. I'm이 필요해.|work:I'm work는 안 돼. 하는 중이면 working.
+그는 음악을 듣고 있어.||hearing:hear는 저절로 들리는 거야. 음악을 귀 기울여 듣는 건 listen.|for:listen의 짝은 to야.
+너 뭐 마시고 있어?||do:-ing와 짝은 are야. do 뒤에는 drink가 와.|drink:are가 있으니까 drinking.
+There → is, are → 무엇이 → 어디에 순서야. 물을 때는 is, are가 맨 앞.
+이 근처에 역이 있어요.||are:a station 하나니까 is.|It:It은 이미 아는 그것을 가리켜. '~이 있다'는 There로 시작해.
+방이 세 개 있어.||is:방이 세 개라 are.|be:be는 원래 모양이라 그대로 못 써. 여럿이면 are.
+화장실이 있나요?||Are:a bathroom 하나를 물으니까 Is.|Do:Do는 행동을 물을 때. 있는지는 Is there.
+여기에는 카페가 하나도 없어.||isn't:cafes가 여럿 모양이라 aren't.|don't:don't는 행동의 부정이야. 있다, 없다는 aren't.
+은행은 호텔 옆에 있어.||of:next는 to와 짝이야. of가 오면 next of로 말이 안 돼.|at:at은 그 장소 자리에 있다는 뜻. 바로 옆은 next to.
+이 근처에 역이 있어요.||are:역 하나니까 is.|They:They는 그들이야. '~이 있다'는 There.
+화장실이 있나요?||Are:하나를 물을 때는 Is.|it:it은 그것이야. 있는지 물을 때는 Is there.
+카페가 두 개 있어.||is:두 개라 are.|cafe:두 개니까 -s를 붙여 cafes.
+누가 → can → 행동 순서야. 물을 때는 Can이 맨 앞으로 가.
+그는 요리를 잘해.||cooks:can 뒤에서는 he여도 -s를 안 붙여.|good:good은 물건이나 사람을 꾸며. 어떻게 하는지는 well.
+네 전화기 좀 써도 돼?||Am:허락을 구할 때는 Can I. Am은 '나는 ~이니?'가 돼.|using:can과 짝은 원래 모양 use.
+나는 수영을 못 해. 레슨이 필요해.||can:can이면 '수영할 줄 알아'가 되어 뒷말과 안 맞아.|don't:don't can은 없는 말이야. can의 부정은 can't 하나.
+천천히 말해 줄래?||slow:slow는 '느린'이야. 말하는 방식을 꾸밀 때는 slowly.|speaking:Can you 뒤에는 원래 모양 speak.
+그녀는 3개 국어를 할 수 있어.||cans:can은 누가 와도 모양이 안 변해.|speaks:can 뒤에는 speak 그대로.
+나 좀 도와줄래?||my:my는 '나의'야. '나를'은 me.|helping:Can you 뒤에는 원래 모양 help.
+나는 운전을 못 해.||don't:I don't drive는 '운전을 안 해'야. 할 줄 모르는 건 can't.|driving:can't 뒤에는 drive 그대로.
+그녀는 영어를 할 수 있어.||speaks:can 뒤에는 -s가 안 붙어.|is:is can은 없는 말이야. can 혼자면 돼.
+지난 일은 행동의 모양을 바꿔. 물을 때 Did, 부정은 didn't가 지난 일을 맡아서 뒤는 원래 모양이야.
+나는 지난주에 부산에 갔어.|Last week I went to Busan|go:go는 지금이나 평소 이야기야. 지난주는 went.|goed:go는 -ed를 안 붙이고 went로 통째로 바뀌어.
+그녀는 어제 영화를 봤어.|Yesterday she watched a movie|watches:watches는 평소 습관이야. yesterday니까 watched.|watch:지난 일이라 -ed가 필요해.
+우리는 저녁을 안 먹었어.||ate:didn't가 이미 지난 일이라고 말했어. 뒤에는 eat 그대로.|don't:이 문장은 지난 일이라 didn't. don't면 '평소에 안 먹어'.
+너는 그 연극 봤어?||Do:Do면 평소를 묻는 말이 돼. 지난 일은 Did.|saw:Did가 지난 일을 맡아서 뒤에는 see 그대로.
+그건 정말 재미있었어.||is:is면 지금 재미있다는 말이야. 지난 일은 was.|funny:funny는 웃긴이야. 즐거웠다는 fun.
+나는 어제 집에 있었어.|Yesterday I stayed home|stay:지난 일이라 -ed를 붙여 stayed.|to:home 앞에는 to가 필요 없어.
+우리는 연극을 봤어.||see:see는 지금 이야기야. 지난 일은 saw.|seen:seen은 have와 함께 써. 혼자서는 saw.
+너는 저녁 먹었어?||ate:Did 뒤에는 원래 모양 eat.|Do:지난 일이니까 Did.
+누가 → be going to나 will → 행동 → 언제 순서로 놓아.
+나는 일본에 갈 거야.||will:will과 going to는 둘 중 하나만 써. am이 있으면 going to.|go:am go는 안 돼. am going to가 한 덩어리야.
+전화가 울리네. 내가 받을게.||I'm:지금 막 마음먹은 일은 I'll로 말해. I'm get은 모양도 안 맞아.|getting:will 뒤에는 원래 모양 get.
+그녀는 연극을 볼 거야.||sees:to 뒤에는 -s 없이 see.|saw:saw는 지난 일이야. 앞으로 할 일은 going to see.
+걱정 마. 안 늦을게.||don't:I don't be는 안 돼. 앞으로 안 하겠다는 약속은 won't.|am:won't 뒤에는 am이 아니라 원래 모양 be.
+너는 올 거야?||Do:뒤에 going이 있으니까 짝은 Are야.|coming:going to 뒤에는 원래 모양 come.
+나는 내일 친구를 만날 거야.|Tomorrow I'm going to meet a friend|will:이미 I'm going to가 있어서 will까지 쓰면 겹쳐.|meeting:going to 뒤에는 원래 모양 meet.
+내가 도와줄게.||I'm:I'm help는 안 돼. 지금 나서는 건 I'll.|helping:I'll 뒤에는 원래 모양 help.
+우리는 일본에 갈 거야.|We're going to Japan|will:We're going to가 이미 앞으로의 일이야.|went:went는 지난 일이야.
+부탁은 Could you, 원하는 건 I'd like로 시작하고 please는 맨 뒤가 자연스러워.
+체크인하고 싶어요.||for:for 뒤에는 물건이 와. 하고 싶은 행동 앞에는 to.|a:check in은 행동이라 a가 안 붙어.
+커피 한 잔 주세요.||to:to 뒤에는 행동이 와야 해. 물건은 바로 a coffee.|at:at은 장소나 시각에 써.
+저를 도와주시겠어요?||to:could 뒤에는 to 없이 바로 help.|helping:could 뒤에는 원래 모양이 와.
+메뉴판을 볼 수 있을까요?||to:could I 뒤에는 to 없이 바로 see.|saw:could 뒤에는 원래 모양 see.
+여기 앉으시겠어요?||for:행동을 권할 때는 to sit.|sitting:to 뒤에는 원래 모양 sit.
+주문하고 싶어요.||I:I like to order는 '평소에 주문하는 걸 좋아해'가 돼. 지금 원하는 건 I'd like.|ordering:to 뒤에는 원래 모양 order.
+창가 자리로 주세요.||I:I like a window seat은 평소 취향이야. 지금 부탁은 I'd like.|sit:sit은 앉는 행동, 자리는 seat.
+다시 말씀해주시겠어요?|Could you please say that again|Do:Do you say는 '평소에 말하나요?'야. 부탁은 Could you.|speak:speak는 that과 같이 안 써. 그 말을 다시 해달라는 say that.
+누가 → have, has → 해본 일(seen, been) 순서야. ever와 never는 그 사이에 와.
+파리에 가본 적 있어?||went:have와 짝은 went가 아니라 been이야.|be:have 뒤에는 be가 been으로 바뀌어.
+나는 그걸 한 번도 안 해봤어.||ever:ever는 물을 때 '한 번이라도'야. 한 번도 없으면 never.|not:never 안에 이미 not이 들어 있어.
+나는 지난주에 그를 만났어.|Last week I met him|have:last week처럼 딱 정해진 때가 있으면 have를 안 써.|meet:지난 일이라 met.
+그녀는 그 영화를 두 번 봤어.||saw:has와 짝은 seen이야.|have:she 한 사람이라 has.
+이거 먹어본 적 있어?||Did:eaten과 짝은 Have. Did면 eat이 와야 해.|ate:have 뒤에는 세 번째 모양 eaten.
+나는 그 뮤지컬을 두 번 봤어.||saw:I've와 짝은 seen.|two:two는 둘, 두 번은 twice.
+런던에 가본 적 있어?||went:have been to가 가본 적 있다는 뜻이야.|in:가본 경험은 been to.
+나는 한 번도 안 먹어봤어.||ate:I've 뒤에는 eaten.|ever:한 번도 없으면 never.
+누가 → should, have to → 행동 순서로 놓아. 물을 때는 should가 앞으로 가.
+피곤해 보여. 너는 쉬는 게 좋겠어.||to:should 뒤에는 to 없이 바로 rest. to는 have와 짝이야.|are:should 앞에 are는 안 와.
+나는 오늘 늦게까지 일해야 해.|Today I have to work late|has:has는 he, she에 써. I는 have.|should:should와 have to는 둘 중 하나만 써.
+일요일이야. 너는 일찍 안 일어나도 돼.||doesn't:you는 don't. doesn't는 he, she에 써.|must:mustn't처럼 must로 부정하면 '하면 안 돼'가 돼. 안 해도 되는 건 don't have to.
+우리 뭐 먹을까?||are:are 뒤에는 eating이 와야 해. 같이 정할 때는 should we.|to:should 다음에는 to가 없어.
+그녀는 지금 가야 해.||have:she 한 사람이니까 has.|should:has to와 should를 같이 쓰면 겹쳐.
+너는 쉬는 게 좋겠어.||to:should 뒤에는 바로 rest.|have:have를 쓰려면 to까지 있어야 하고 '쉬어야만 해'로 세져.
+나는 내일 일해야 해.|Tomorrow I have to work|has:I에는 have.|working:to 뒤에는 원래 모양 work.
+요리 안 해도 돼.||shouldn't:shouldn't면 '요리하지 않는 게 좋아'가 돼. 안 해도 괜찮은 건 don't have to.|cooking:to 뒤에는 원래 모양 cook.
+무엇이 → is, was → 비교하는 말 → than → 비교 상대 순서야.
+뮤지컬이 책보다 더 좋았어.||more:better 안에 이미 more가 들어 있어.|good:good은 그냥 좋은. 비교하면 better.
+이게 극장에서 가장 좋은 자리야.||better:better는 둘을 비교할 때. 하나뿐인 최고는 best.|most:best 안에 이미 most가 들어 있어.
+연극이 영화보다 더 흥미로웠어.||most:most는 셋 이상에서 최고. 둘을 비교하면 more.|as:as가 아니라 than이 비교 상대를 데려와.
+그건 내가 생각한 만큼 슬프지 않아.||than:than은 sadder와 짝이야. as 뒤에는 as가 와.|so:not so ~ as도 있지만 as ~ as가 가장 흔해. 두 자리 모두 as로 채워봐.
+오늘은 어제보다 더 추워.||more:짧은 말 cold는 -er을 붙여 colder. more까지 쓰면 겹쳐.|coldest:coldest는 가장 추운이라 than과 안 어울려.
+책이 영화보다 더 좋았어.||more:better 하나로 이미 '더 좋은'이야.|then:then은 '그때, 그다음'이야. '~보다'는 than.
+이게 가장 좋은 장면이야.||better:better는 둘 중 더 좋은. 최고는 best.|a:최고는 하나뿐이라 a가 아니라 the.
+생각보다 더 비쌌어.||expensiver:긴 말에는 -er을 안 붙이고 앞에 more.|most:most는 가장이야. 둘 비교는 more.
+꾸밀 사람이나 물건 → who, that → 설명 순서야. 한국어와 반대로 설명이 뒤로 가.
+나는 이걸 그린 여자를 알아.||which:which는 물건에 써. 사람은 who.|she:she를 넣으면 문장 두 개가 끊겨. 이어주는 말은 who.
+내가 산 그 책은 훌륭해.||who:who는 사람에게만. 물건은 that.|it:that이 이미 그 책을 가리켜서 it을 또 쓰면 겹쳐.
+그는 미술을 사랑하는 남자야.||love:꾸미는 a man이 한 사람이라 loves.|which:사람을 꾸미니까 who.
+여기가 내가 말했던 카페야.||who:카페는 사람이 아니라 that.|what:what은 앞에 꾸밀 말이 없을 때 써. 여기는 the cafe가 있으니까 that.
+여기서 일하는 사람들은 친절해.||which:people은 사람이라 who.|is:people은 여러 명이라 are.
+나는 파리에 사는 친구가 있어.||live:친구 한 명이라 lives.|which:사람은 who.
+이게 내가 좋아하는 그림이야.||who:그림은 물건이라 that.|it:that이 이미 그림을 가리켜. it까지 쓰면 겹쳐.
+우리가 갔던 카페 기억나?||there:the cafe가 이미 장소라서 there를 또 쓰면 겹쳐.|go:지난 일이라 went.
+길게 이어지던 배경은 was -ing, 갑자기 일어난 일은 과거형이야. when과 while은 문장을 이어줘.
+네가 전화했을 때 나는 자고 있었어.|When you called I was sleeping|am:전화한 게 지난 일이라 was.|slept:was 뒤에는 sleeping. 하던 중이었다는 말이야.
+우리가 먹는 동안 불이 나갔어.|The lights went out while we were eating|go:갑자기 일어난 지난 일이라 went.|was:we는 여럿이라 were.
+너는 여덟 시에 뭐 하고 있었어?|At eight what were you doing|did:-ing와 짝은 were야. did 뒤에는 do가 와.|was:you의 짝은 were.
+그녀는 달리다가 넘어졌어.|While she was running she fell|ran:was 뒤에는 running.|is:지난 일이라 was.
+우리가 걷는 중에 비가 오기 시작했어.|While we were walking it started to rain|during:during 뒤에는 the trip 같은 이름이 와. 문장 앞에는 while.|was:we는 were.
+네가 전화했을 때 나는 자고 있었어.|When you called I was sleeping|call:지난 일이라 called.|am:그때 이야기라 was.
+걷다가 길을 잃었어.|While we were walking we got lost|lose:길을 잃는 건 get lost가 한 덩어리야.|during:문장 앞에는 while.
+그때 뭐 하고 있었어?||than:than은 '~보다'야. '그때'는 then.|are:그때 이야기라 were.
+누가 → used to → 원래 모양 순서야. '익숙하다'는 be used to → -ing로 따로 외워.
+나는 예전에 수줍음이 많았어.||am:am used to는 '익숙하다'라는 다른 말이야.|use:지난 상태라 d를 붙여 used.
+우리는 예전에 여기 살았어.||living:used to 뒤에는 원래 모양 live. living은 '익숙하다'일 때.|are:are used to는 '익숙하다'가 돼.
+나는 일찍 일어나는 데 익숙해.||get:I'm used to 뒤에는 getting.|I:I used to getting은 안 돼. 익숙하다는 I'm used to.
+너는 예전에 피아노를 쳤어?||used:Did가 지난 일을 맡아서 d를 떼고 use.|playing:to 뒤에는 원래 모양 play.
+그는 예전에 담배를 피웠지만 지금은 안 피워.||didn't:didn't는 지난 일이야. 지금은 doesn't.|isn't:smoke는 행동이라 doesn't가 대신해.
+나는 예전에 부산에 살았어.||lived:used to 뒤에는 live 그대로.|I'm:I'm used to는 '익숙하다'야. 예전 이야기는 I used to.
+예전에는 커피를 안 좋아했어.||used:didn't가 지난 일을 맡아서 use.|don't:예전 이야기라 didn't.
+나는 일찍 일어나는 데 익숙해.||get:익숙하다의 to 뒤에는 getting.|use:익숙하다는 언제나 used로 써.
+`.trim().split('\n').reduce((g,l)=>{if(!l.includes('|'))g.push({rule:l,s:[]});else{const[ko,alt,...t]=l.split('|');g[g.length-1].s.push({ko,alt:alt?alt.split(';'):[],traps:t.map(x=>{const i=x.indexOf(':');return[x.slice(0,i),x.slice(i+1)]})})}return g},[]);
 
 </script>
 <script>
 {
-const WEB_V=9;
+const WEB_V=10;
 const app=document.getElementById('app');
 const el=(t,p,...k)=>{const e=document.createElement(t);for(const a in p||{}){const v=p[a];if(a==='on')e.onclick=v;else if(a==='cls')e.className=v;else if(a==='html')e.innerHTML=v;else if(v===true)e.setAttribute(a,'');else if(v!==false&&v!=null)e.setAttribute(a,v)}e.append(...k.flat(9).filter(x=>x!=null&&x!==false&&x!==''));return e};
 const D=(c,...k)=>el('div',{cls:c},...k),T=(c,t)=>el('p',{cls:c},t);
@@ -739,7 +1193,7 @@ const startOf=lv=>Math.max(0,UNITS.findIndex(u=>u.lv>=Math.min(3,lv)));
 function result(lv){delete P.t;P.level=lv;P.from=startOf(lv);saveP();mount(el('main',{cls:'body mid'},el('div',{style:'margin:auto auto 0'},bot(150,true)),el('div',{style:'text-align:center'},T('sub','지금 레벨은'),el('h1',{style:'font-size:42px;margin:4px 0 12px'},LV[lv]),T('ko',`"${UNITS[P.from].t}"부터 시작하자.`)),el('p',{cls:'sub',style:'text-align:center;margin-bottom:auto'},'수업 시작점을 찾는 간단한 테스트라 공인 점수는 아니야. 언제든 바꿀 수 있어.')),D('dock',btn('첫 레슨 시작하기',()=>{const x=nextLesson();x?lesson(...x):open('home')}),link('홈으로',()=>open('home'))))}
 
 /* ===== home ===== */
-const KIND=[['표현','talk','5개 표현을 듣고 말해요'],['듣기','head','실제 대화를 듣고 이해해요'],['문법','abc','왜 그렇게 말하는지 알아봐요'],['실전','mic','배운 말로 직접 대화해요']];
+const KIND=[['표현','talk','5개 표현을 듣고 말해요'],['듣기','head','실제 대화를 듣고 이해해요'],['문법','abc','단어 카드를 늘어놓아 문장을 만들어요'],['실전','mic','배운 말로 직접 대화해요']];
 const key=(u,k)=>u.t+'|'+k,isDone=(u,k)=>P.dn.includes(key(u,k));
 function nextLesson(){const o=UNITS.map((_,i)=>i),f=P.from||0;for(const i of[...o.slice(f),...o.slice(0,f)])for(let k=0;k<4;k++)if(!isDone(UNITS[i],k))return[i,k];return null}
 function streak(){let n=0;for(let i=0;i<3000;i++){const d=P.days[ymd(-i)];if(d&&(d.m>=1||Object.keys(d.s||{}).length))n++;else if(i)break}return n}
@@ -772,18 +1226,32 @@ const speakDock=(a,target,done,skip)=>{const m=micBtn(t=>done(t),{target});retur
 const sLearn=([en,ko,tip])=>a=>{const body=[T('ask','듣고 따라 말해봐'),D('row',ear(en),D('grow',T('en',en))),T('ko',ko),tip&&T('tip',tip)];
  const after=t=>{if(t==null)return a.show(body,btn('계속',a.next));const h=heard(en,t);ding(h.ok);a.show([T('ask','들린 대로 표시했어'),h.view,T('ko',ko)],[fb(h.ok,h.all?'완벽해!':h.ok?'좋아!':'한 번만 더 해보자',h.all?'':'빨간 단어를 조금 더 또렷하게 말해봐.'),h.ok?btn('계속',a.next):btn('다시 말하기',()=>{a.show(body,speakDock(a,en,after));say(en)}),!h.ok&&link('넘어가기',a.next)])};
  a.show(body,quiet()?btn('계속',a.next):speakDock(a,en,after));say(en)};
-function tiles(a,target,ko,o){const ws=target.replace(/[.!?]$/,'').split(' '),pool=shuffle(ws.map((w,i)=>({w,i}))),got=[];const slot=D('tiles slot'),bank=D('tiles'),b=btn('확인',()=>{const ok=got.map(x=>x.w).join(' ')===ws.join(' ');ding(ok);o.done(ok);say(target);a.dock(fb(ok,ok?'정답!':'이렇게 말해',ok?'':target),btn('계속',a.next));slot.inert=bank.inert=true});
- const draw=()=>{const mk=(x,f)=>el('button',{type:'button',cls:'tile tap',on:f},x.w);slot.replaceChildren(...got.map((x,i)=>mk(x,()=>{got.splice(i,1);draw()})));bank.replaceChildren(...pool.filter(x=>!got.includes(x)).map(x=>mk(x,()=>{got.push(x);draw()})));b.disabled=got.length!==ws.length};
- a.show([T('ask',o.ask||'영어로 만들어봐'),T('big2',ko),slot,bank],b);draw()}
+/* sentence building with word cards; o: target, ko, pre/post (fixed text), traps [[card, why not]], alt, rule, why, done(ok) */
+const KEEP=/^(I|I'\w+|Leo)$/,bare=t=>t.replace(/[.,!?]/g,'').toLowerCase().trim();
+function build(a,o){const ws=o.target.replace(/[.,!?]/g,'').split(' ').map((w,i)=>i||KEEP.test(w)?w:w[0].toLowerCase()+w.slice(1)),traps=(o.traps||[]).filter(([x])=>!ws.some(w=>bare(w)===bare(x))),low=x=>KEEP.test(x)?x:x.toLowerCase(),pool=shuffle([...ws.map(w=>({w})),...traps.map(([x,why])=>({w:low(x),why}))]),got=[];
+ const end=o.target.match(/[.!?]$/)?.[0]||'',slot=D('tiles slot'),bank=D('tiles'),line=()=>got.map(x=>x.w).join(' '),soft=t=>bare(t).replace(/\bplease\b/,'').replace(/\s+/g,' ').trim();
+ const right=()=>[o.target,...(o.alt||[])].some(t=>bare(t)===bare(line())||/please/i.test(t)&&/please/.test(line())&&soft(t)===soft(line()));
+ const check=()=>{const ok=right();ding(ok);if(!o.retry)o.done?.(ok);const full=[o.pre,o.target,o.post].filter(Boolean).join(' ');say(full);
+  if(ok)return a.show([T('ask',o.ask||'카드로 문장을 만들어봐'),D('fb',el('p',{cls:'sen hit'},full),T('',o.ko)),o.why&&D('cmp',el('b',{},'왜 그럴까?'),el('span',{},o.why)),o.rule&&D('tip',o.rule)],[fb(true,'정답!'),btn('계속',a.next)]);
+  const bad=got.filter(x=>x.why),left=[...ws];got.forEach(x=>{const i=left.indexOf(x.w);if(i>=0)left.splice(i,1)});const notes=bad.map(x=>[x.w,x.why]);let off=-1;
+  if(!bad.length&&left.length)notes.push(['빠진 카드: '+left.join(', '),o.why||'카드를 모두 써야 뜻이 완성돼.']);
+  else if(!bad.length){off=got.findIndex((x,i)=>bare(x.w)!==bare(ws[i]));notes.push(['순서가 달라',(off?`"${got.slice(0,off).map(x=>x.w).join(' ')}"까지는 맞았어. 다음 카드는 `:'맨 앞 카드는 ')+ws[off]])}
+  a.show([T('ask','어디가 다른지 보자'),D('fb w',el('span',{cls:'lab'},'네가 만든 문장'),el('p',{cls:'sen'},got.map((x,i)=>{const t=i?x.w:x.w[0].toUpperCase()+x.w.slice(1);return[x.why||i===off?el('mark',{},t):t,' ']}))),D('fb',el('span',{cls:'lab'},'맞는 문장'),el('p',{cls:'sen hit'},full),T('',o.ko)),D('cmp',notes.map(([h,t])=>el('div',{},el('b',{},h),T('',t))),o.rule&&T('sub',o.rule))],[btn('다시 만들어보기',()=>build(a,{...o,retry:true})),link('넘어가기',a.next)])};
+ const b=btn('확인',check),mk=(x,f)=>el('button',{type:'button',cls:'tile tap in',on:f},x.w);
+ const draw=()=>{slot.replaceChildren(...got.map((x,i)=>{const t=mk(x,()=>{got.splice(i,1);draw()});if(!i)t.textContent=x.w[0].toUpperCase()+x.w.slice(1);return t}),got.length?el('span',{style:'font-size:24px;font-weight:800;align-self:center'},end):'');bank.replaceChildren(...pool.map(x=>{const t=mk(x,()=>{got.push(x);draw()});if(got.includes(x)){t.style.visibility='hidden'}return t}));b.disabled=!got.length};
+ a.show([T('ask',o.ask||'카드로 문장을 만들어봐'),T('big2',o.ko),o.pre&&T('ko',o.pre),slot,o.post&&T('ko',o.post),bank],[b,o.rule&&link('힌트',()=>toast(o.rule))]);draw()}
+const sBuild=o=>a=>build(a,{...o,done:ok=>a.score(ok)});
+/* grammar drills for unit ui, ready for build() */
+function drills(ui){const g=UNITS[ui].g,G=GRAM[ui],q=g.q.map((x,i)=>{const P=x[0].split(/(?<=[.?]) /),k=P.findIndex(t=>t.includes('___'));return{target:P[k].replace('___',x[1]).replace(" '","'"),pre:P.slice(0,k).join(' '),post:P.slice(k+1).join(' '),why:x[4],...G.s[i]}}),m=g.m.map((x,i)=>({target:x[1],...G.s[i+5]}));return[...q,...m.filter(x=>!q.some(y=>y.ko===x.ko))].map(x=>({...x,rule:G.rule}))}
 const sRecall=(en,ko,o={})=>a=>{const mark=ok=>{a.score(ok);o.rate?.(ok);if(!ok&&!o.once)a.again(sRecall(en,ko,{...o,once:true,rate:null}))};
- if(quiet())return tiles(a,en,ko,{done:mark});
- const hint=el('p',{cls:'tip',hidden:true},en),after=t=>{if(t==null)return tiles(a,en,ko,{done:mark});const h=heard(en,t);ding(h.ok);mark(h.ok);say(en);a.show([T('ask',h.ok?'잘했어':'정답을 보고 다시 들어봐'),D('row',ear(en),D('grow',h.view)),T('ko',ko)],[fb(h.ok,h.all?'완벽해!':h.ok?'좋아!':'괜찮아, 조금 뒤에 또 나와','들린 말: '+t),btn('계속',a.next)])};
+ if(quiet())return build(a,{target:en,ko,done:mark});
+ const hint=el('p',{cls:'tip',hidden:true},en),after=t=>{if(t==null)return build(a,{target:en,ko,done:mark});const h=heard(en,t);ding(h.ok);mark(h.ok);say(en);a.show([T('ask',h.ok?'잘했어':'정답을 보고 다시 들어봐'),D('row',ear(en),D('grow',h.view)),T('ko',ko)],[fb(h.ok,h.all?'완벽해!':h.ok?'좋아!':'괜찮아, 조금 뒤에 또 나와','들린 말: '+t),btn('계속',a.next)])};
  a.show([T('ask','영어로 말해봐'),el('p',{cls:'en',style:'font-size:28px'},ko),hint,link('힌트 보기',()=>{hint.hidden=false;hint.textContent=en.split(' ').map((w,i)=>i%2?w[0]+'…':w).join(' ')})],speakDock(a,en,after))};
 const sDialog=(d,t)=>a=>{const ms=d.map(([w,e,k])=>el('button',{type:'button',cls:'msg tap '+(w==='A'?'a':'b'),on:()=>say([{text:e,v:w==='B'?'b':'a'}])},'· · ·'));let shown=false;const reveal=()=>{shown=true;ms.forEach((m,i)=>m.replaceChildren(d[i][1],el('small',{},d[i][2])));tog.hidden=true};
  const run=()=>say(d.map(([w,e])=>({text:e,v:w==='B'?'b':'a'})),{onLine:i=>ms.forEach((m,j)=>{m.classList.toggle('lit',i===j);if(i===j)m.scrollIntoView({block:'nearest',behavior:'smooth'})})});const tog=link('글자 보기',reveal);
  a.show([T('ask',t||'먼저 글자 없이 들어봐'),el('div',{style:'display:flex;flex-direction:column;gap:10px'},ms)],[tog,el('div',{cls:'row',style:'width:100%'},btn('다시 듣기',run,'soft'),btn('계속',a.next))]);if(t?.includes('뜻을'))reveal();run()};
 const sText=(t,ls,u)=>a=>a.show([T('ask','문법'),el('h1',{},t),el('div',{cls:'col',style:'gap:14px'},ls.map(x=>el('p',{style:'font-size:18px;line-height:1.6'},x)))],btn('알겠어',a.next));
-const sForms=g=>a=>a.show([T('ask','이렇게 써'),D('ft',g.f.map(([e,k])=>el('div',{},el('b',{},e),el('span',{cls:'sub'},k)))),T('ask','자주 하는 실수'),el('div',{cls:'fb w'},el('s',{},g.x[0])),el('div',{cls:'fb'},el('b',{},g.x[1]),T('sub',g.x[2]))],[btn('문제 풀기',a.next)]);
+const sForms=g=>a=>a.show([T('ask','이렇게 써'),D('ft',g.f.map(([e,k])=>el('div',{},el('b',{},e),el('span',{cls:'sub'},k)))),T('ask','자주 하는 실수'),el('div',{cls:'fb w'},el('s',{},g.x[0])),el('div',{cls:'fb'},el('b',{},g.x[1]),T('sub',g.x[2]))],[btn('문장 만들러 가기',a.next)]);
 /* scripted role-play: the learner is B */
 const sRole=u=>a=>{const box=el('div',{style:'display:flex;flex-direction:column;gap:10px;flex:1;justify-content:flex-end'});let i=0;const add=(c,e,k)=>{const m=D('msg '+c,e,k&&el('small',{},k));box.append(m);m.scrollIntoView({block:'end'})};a.show([T('ask','네 차례가 되면 말해줘'),box],null);
  const go=async()=>{if(!a.alive())return;const l=u.d[i];if(!l)return a.dock(btn('대화 끝내기',a.next));const[w,e,k]=l;i++;
@@ -796,7 +1264,7 @@ function lesson(ui,k){const u=UNITS[ui];quietNow=false;const others=(x,list,n=3)
  if(k===0){const[p1,p2,p3,p4,p5]=u.p;const lp=p=>sPick(p[0],p[1],others(p[1],u.p,2),{audio:true,ask:'듣고 뜻을 골라줘'}),lw=w=>sPick(w[0],w[1],others(w[1],u.w,2),{audio:true,ask:'무슨 단어일까?'});const w=shuffle(u.w);
   st=[sWords(u.w),lw(w[0]),lw(w[1]),lw(w[2]),sLearn(p1),sLearn(p2),lp(p1),sRecall(p2[0],p2[1]),sLearn(p3),sRecall(p1[0],p1[1]),sLearn(p4),lp(p3),sLearn(p5),sRecall(p4[0],p4[1]),lp(p5),sRecall(p3[0],p3[1]),sRecall(p5[0],p5[1])]}
  if(k===1){const L=u.d.map(x=>[x[1],x[2]]).filter(x=>x[0].split(' ').length>2);st=[sDialog(u.d),...u.q.map(q=>sPick(q[0],q[1],q.slice(2),{ko:true,ask:'들은 내용을 떠올려봐'})),sDialog(u.d,'이번에는 뜻을 보면서 들어봐'),...shuffle(L).slice(0,3).map(x=>sLearn([...x])),...shuffle(L).slice(0,2).map(x=>sPick(x[0],x[1],others(x[1],L,2),{audio:true,ask:'듣고 뜻을 골라줘'}))]}
- if(k===2)st=[sText(u.g.t,u.g.s),sForms(u.g),...u.g.q.map(q=>sPick(q[0],q[1],q.slice(2,4),{why:q[4],full:q[0].replace('___',q[1]),ask:'빈칸에 뭐가 들어갈까?'})),...u.g.m.map(([a,b])=>sRecall(b,a))];
+ if(k===2){const d=drills(ui);st=[sText(u.g.t,u.g.s),sForms(u.g),...d.map(sBuild),...(quiet()?[]:d.slice(-2).map(x=>sRecall(x.target,x.ko)))]}
  if(k===3)st=[sDialog(u.d,'한 번 듣고 시작하자'),sRole(u),...shuffle(u.p).slice(0,2).map(p=>sRecall(p[0],p[1]))];
  play(u.t,st,(r,t)=>{delete P.at;if(!isDone(u,k))P.dn=[...P.dn,key(u,k)];const d=day();d.s['l'+k]=(d.s['l'+k]||0)+1;P.from=ui;saveP();
   if(k===0){const add=[...u.w,...u.p].map(([en,ko])=>({id:wid(en),en,ko,box:0,due:ymd(1)})).filter(w=>!words.has(w.id));if(add.length)saveW(...add)}finish(r,t,u,k)},undefined,{from:P.at?.k===key(u,k)?P.at.i:0,save:i=>{P.at={k:key(u,k),i};saveP()}})}
@@ -807,21 +1275,39 @@ function finish(r,t,u,k,label){const nx=nextLesson(),c=D('conf',Array.from({leng
 /* ===== daily words: a silent quiz with spaced repetition ===== */
 const BW=new Map(BANK.map(w=>[w.id,w])),wGoal=()=>P.wg||10,wLv=()=>P.wl??[0,0,0,1,2,2][P.level],wSound=()=>P.ws??P.mode!=='quiet',wsay=t=>wSound()&&say(t);
 const newWords=n=>{const v=wLv(),k=w=>w.lv>=v?w.lv-v:3+v-w.lv;return BANK.filter(w=>!words.has(w.id)).sort((a,b)=>k(a)-k(b)).slice(0,n)},wDue=()=>[...words.values()].filter(w=>w.due<=today()&&BW.has(w.id)).map(w=>({...BW.get(w.id),box:w.box})),wLeft=()=>Math.max(0,wGoal()-(day().w||0));
-const kind=w=>/다$/.test(w.ko)?'v':/[한은는운린쁜픈른]$/.test(w.ko)?'a':'n';
-const decoys=(w,f)=>{const o=shuffle(BANK.filter(x=>x[f]!==w[f]&&x.ko!==w.ko&&Math.abs(x.lv-w.lv)<2)),k=kind(w);return[...o.filter(x=>kind(x)===k),...o].map(x=>x[f]).filter((x,i,l)=>l.indexOf(x)===i).slice(0,3)};
 const cut=w=>{const i=w.s.search(new RegExp('\\b'+w.en+'\\b'));return[w.s.slice(0,i),w.s.slice(i+w.en.length)]};
-const gap=(w,fill)=>{const[a,b]=cut(w);return el('p',{cls:'en',style:'font-size:25px;line-height:1.5'},a,el('span',{cls:fill?'hit':'gap'},fill||'\u00a0'),b)};
+const line=(w,x,c)=>{const[a,b]=cut(w);return el('p',{cls:'sen'},a,el('mark',{cls:c},x),b)};
 function wRate(w,ok){const old=words.get(w.id),box=ok?Math.min(5,old?(old.box||0)+1:2):0;saveW({id:w.id,en:w.en,ko:w.ko,box,due:ymd(GAP[box])});if(!old){const d=day();d.w=(d.w||0)+1;const l=[...(P.wr||[]),ok?1:0].slice(-10),n=l.reduce((a,b)=>a+b,0);P.wr=l;if(l.length===10&&(n>=9&&wLv()<2||n<=2&&wLv()>0)){P.wl=wLv()+(n>=9?1:-1);P.wr=[];toast(n>=9?'잘하네! 다음부터 조금 더 어려운 단어가 나와.':'다음부터 조금 더 쉬운 단어가 나와.')}}saveP()}
-const wAfter=(a,w,ok,ask,note)=>{a.show([T('ask',ask),gap(w,w.en),T('ko',w.k),el('button',{type:'button',cls:'card tap',on:()=>say(w.en)},el('span',{cls:'ic'},ic('ear')),el('span',{cls:'grow'},el('h3',{},w.en),T('sub',w.ko)))],[fb(ok,note||(ok?'정답!':'이 단어야'),ok?'':'조금 뒤에 다시 나와.'),btn('계속',a.next)]);wsay(w.s)};
-const wDone=(a,w,ok,o,ask,note)=>{ding(ok);if(!o.once){a.score(ok);wRate(w,ok)}if(!ok)a.again(sCloze(w,{once:true}));wAfter(a,w,ok,ask,note)};
-const sCloze=(w,o={})=>a=>{const ask=o.fresh?'새 단어 · 빈칸에 뭐가 들어갈까?':'빈칸에 뭐가 들어갈까?',go=x=>wDone(a,w,x===w.en,o,ask);a.show([T('ask',ask),gap(w),T('ko',w.k),T('tip',w.ko),D('col',shuffle([w.en,...decoys(w,'en')]).map(x=>el('button',{type:'button',cls:'opt tap',on:()=>go(x)},x)))],link('잘 모르겠어',()=>go('')))};
-const sMean=w=>a=>{const go=x=>wDone(a,w,x===w.ko,{},'무슨 뜻일까?');a.show([T('ask','무슨 뜻일까?'),el('p',{cls:'en'},w.en),D('col',shuffle([w.ko,...decoys(w,'ko')]).map(x=>el('button',{type:'button',cls:'opt tap',on:()=>go(x)},x)))],link('잘 모르겠어',()=>go('')))};
-const sType=w=>a=>{const i=el('input',{id:'w-in',autocomplete:'off',autocapitalize:'none',spellcheck:'false',placeholder:w.en[0]+' …','aria-label':'빈칸에 들어갈 말'});let hinted=false;const go=()=>{const x=norm(i.value).join(' '),t=norm(w.en).join(' ');if(!x)return i.focus();const near1=x!==t&&t.length>4&&lev(x,t)===1;wDone(a,w,x===t||near1,{},'빈칸을 채워줘',near1?'거의 맞았어! 철자만 확인해봐':'')},f=el('form',{},i);f.onsubmit=e=>{e.preventDefault();go()};
- a.show([T('ask','빈칸을 채워줘'),gap(w),T('ko',w.k),T('tip',w.ko),f],[btn('확인',go),D('row',link('힌트',()=>{i.placeholder=hinted?w.en:w.en.slice(0,Math.ceil(w.en.length/2))+' …';hinted=true}),link('잘 모르겠어',()=>wDone(a,w,false,{},'빈칸을 채워줘')))])};
-function daily(more){quietNow=false;const rev=shuffle(wDue()).slice(0,20).map(w=>(w.box||0)<2?sMean(w):sType(w)),fresh=newWords(more||wLeft()).map(w=>sCloze(w,{fresh:true})),st=[];while(rev.length||fresh.length){st.push(...rev.splice(0,2),...fresh.splice(0,2))}if(!st.length)return open('rep');
+/* Korean keyboard left on: read the keys as English letters */
+const KEYS=['r R s e E f a q Q t T d w W c z x v g','k o i O j p u P h hk ho hl y n nj np nl b m ml l','- r R rt s sw sg e f fr fa fq ft fx fv fg a q qt t T d w c z x v g'].map(x=>x.split(' ').map(y=>y==='-'?'':y)),JAMO=Object.fromEntries([...'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'].map((c,i)=>[c,KEYS[0][i]]).concat([...'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ'].map((c,i)=>[c,KEYS[1][i]])));
+const latin=t=>[...t].map(c=>{const n=c.charCodeAt(0)-44032;return n>=0&&n<11172?KEYS[0][n/588|0]+KEYS[1][(n%588)/28|0]+KEYS[2][n%28]:JAMO[c]||c}).join('').toLowerCase();
+const KNOWN=new Map([...UNITS.flatMap(u=>u.w.map(([e,k])=>[e.toLowerCase(),k])),...BANK.map(w=>[w.en,w.ko])]);
+const shape=(x,t)=>[[x,t],[t,x]].some(([a,b])=>a.length>2&&['s','es','d','ed','ing','er','ly','y'].some(e=>b===a+e||b===a.replace(/e$/,'')+e||b===a+a.at(-1)+e||b===a.replace(/y$/,'i')+e));
+/* letters of t that x is missing */
+function spell(x,t){const G=Array.from({length:x.length+1},()=>Array(t.length+1).fill(0));for(let i=x.length-1;i>=0;i--)for(let j=t.length-1;j>=0;j--)G[i][j]=x[i]===t[j]?1+G[i+1][j+1]:Math.max(G[i+1][j],G[i][j+1]);const o=[];let i=0,j=0;while(j<t.length){if(i<x.length&&x[i]===t[j]){o.push(t[j]);i++;j++}else if(i<x.length&&G[i+1][j]>=G[i][j+1])i++;else o.push(el('mark',{},t[j++]))}return el('b',{cls:'fb',style:'display:inline;background:none;padding:0;font-size:22px;letter-spacing:.04em'},o)}
+/* what the learner's own word does to the sentence */
+function askWord(box,w,x){const run=async()=>{box.replaceChildren(T('sub','네가 쓴 말로는 무슨 뜻인지 알아보고 있어'));try{const r=await ask([{role:'user',content:`You explain English word mistakes to a Korean beginner in friendly 반말. Reply only with JSON {"word":"short Korean meaning of the learner's word, or null if it is not an English word","mean":"natural Korean translation of the sentence WITH the learner's word, or null if that sentence is ungrammatical or senseless","diff":"1-2 short Korean sentences: how the two words differ and why the target fits here. If the learner's word is also acceptable, say so honestly."}`},{role:'user',content:JSON.stringify({sentence:w.s.replace(w.en,'___'),korean:w.k,target:w.en,learner:x})}]);if(!r?.diff)throw{};box.replaceChildren(...[r.word&&D('pair',el('b',{},x),el('span',{},str(r.word))),r.mean&&el('div',{},el('b',{},'네 문장의 뜻'),T('',str(r.mean))),T('',str(r.diff))].filter(Boolean))}catch(e){console.warn(e);box.replaceChildren(T('sub',ERR[e?.code]||'지금은 설명을 못 가져왔어.'),link('다시 물어보기',run))}};return run}
+const wordCard=w=>el('button',{type:'button',cls:'card tap',on:()=>say(w.en)},el('span',{cls:'ic'},ic('ear')),el('span',{cls:'grow'},el('h3',{},w.en),T('sub',w.ko)));
+function wRight(a,w,note,once){const t=(TWIST[w.en]||[]).find(t=>!t.ok)||(TWIST[w.en]||[])[0];a.show([T('ask','좋아, 이런 문장이야'),D('fb',line(w,w.en,'y'),T('',w.k)),wordCard(w),!once&&t&&D('cmp',el('b',{},'헷갈리기 쉬운 말: '+t.x),t.mean&&el('span',{},`${t.x} 쓰면 "${t.mean}"`),el('span',{},t.why))],[fb(true,note||'정답!'),btn('계속',a.next)]);wsay(w.s)}
+function wWrong(a,w,x){const again=()=>sType(w,{once:true})(a),t=(TWIST[w.en]||[]).find(t=>norm(t.x).join(' ')===x),en=w.en,ko=KNOWN.get(x),form=!t&&shape(x,en),box=D('col',''),run=askWord(box,w,x);
+ if(!x){a.show([T('ask','새로 익혀보자'),D('fb',line(w,en,'y'),T('',w.k)),wordCard(w)],[btn('직접 써보기',again),link('넘어가기',a.next)]);return wsay(w.s)}
+ const close=!t&&!ko&&!form&&lev(x,en)<=Math.max(1,en.length/3|0);
+ a.show([T('ask','네가 쓴 단어로는 이렇게 돼'),D('fb w',el('span',{cls:'lab'},'네가 쓴 문장'),line(w,x),t?.mean?T('',t.mean):(t||form||close)&&T('',close?'없는 단어가 됐어.':'이렇게는 말이 안 이어져.')),D('fb',el('span',{cls:'lab'},'맞는 문장'),line(w,en,'y'),T('',w.k)),
+  D('cmp',el('b',{},close?'철자를 봐':'뭐가 다를까?'),close?el('div',{},spell(x,en),T('sub','표시한 글자를 확인해봐.')):t?T('',t.why):form?T('',`낱말은 맞는데 모양이 달라. 이 문장에는 ${en} 모양 그대로 들어가야 해.`):D('pair',ko&&[el('b',{},x),el('span',{},ko)],el('b',{},en),el('span',{},w.ko)),!t&&!close&&!form&&ai()&&box)],[btn('다시 써보기',again),link('넘어가기',a.next)]);
+ if(!t&&!close&&!form&&ai()){if(gkey())run();else box.replaceChildren(link('네 문장이 무슨 뜻인지 물어보기',run))}wsay(w.s)}
+const sType=(w,o={})=>a=>{const[pre,post]=cut(w),t=norm(w.en).join(' '),wide=n=>`${Math.max(3.6,n*.64+1)}em`,i=el('input',{id:'w-in',cls:'w-in',style:'width:'+wide(w.en.length),autocomplete:'off',autocapitalize:'none',autocorrect:'off',spellcheck:'false',enterkeyhint:'done',lang:'en','aria-label':'빈칸에 들어갈 영어 단어'});let hint=0;const note=D('tip');note.hidden=true;
+ const mark=ok=>{if(!o.once){a.score(ok);wRate(w,ok);if(!ok)a.again(sType(w,{once:true}))}ding(ok)};
+ const go=()=>{const x=norm(latin(i.value)).join(' ');if(!x)return i.focus();const tw=(TWIST[w.en]||[]).find(k=>norm(k.x).join(' ')===x);
+  if(x===t){mark(hint<3);return wRight(a,w,'',o.once)}
+  if(tw?.ok){note.hidden=false;note.replaceChildren(el('b',{},'뜻은 통해! '),tw.why,el('br'),'오늘 배울 말은 다른 단어야. 다시 떠올려봐.');i.value='';return i.focus()}
+  if(!tw&&!KNOWN.has(x)&&!shape(x,t)&&t.length>4&&lev(x,t)===1){mark(hint<3);return wRight(a,w,`거의 맞았어! 철자는 ${w.en}`,o.once)}
+  mark(false);wWrong(a,w,x)};
+ i.oninput=()=>{i.style.width=wide(Math.max(w.en.length,i.value.length))};const f=el('form',{cls:'sen'},pre,i,post);f.onsubmit=e=>{e.preventDefault();go()};
+ a.show([T('ask',o.fresh?'새 단어 · 빈칸에 직접 써봐':o.once?'다시 한번 써봐':'빈칸에 직접 써봐'),f,T('ko',w.k),el('div',{cls:'tip'},'빈칸의 뜻: ',el('b',{},w.ko)),note],[btn('확인',go),D('row',link('힌트',()=>{hint++;const k=hint===1?1:hint===2?Math.ceil(w.en.length/2):w.en.length;i.value='';i.placeholder=w.en.slice(0,k)+[...w.en.slice(k)].map(c=>c===' '?' ':'·').join('');i.focus()}),link('모르겠어',()=>{mark(false);wWrong(a,w,'')}))]);i.focus({preventScroll:true})};
+function daily(more){quietNow=false;const rev=shuffle(wDue()).slice(0,20).map(w=>sType(w)),fresh=newWords(more||wLeft()).map(w=>sType(w,{fresh:true})),st=[];while(rev.length||fresh.length){st.push(...rev.splice(0,2),...fresh.splice(0,2))}if(!st.length)return open('rep');
  play('오늘의 단어',st,(r,t)=>{day().s.wd=1;saveP();finish(r,t,null,null,'오늘의 단어 완료')},()=>open('rep'),{from:0,save(){}})}
 function wHero(){const left=wLeft(),due=wDue().length,g=wGoal(),w=day().w||0,fresh=newWords(1).length;const done=!due&&(!left||!fresh);
- return D('hero',bot(104),T('','오늘의 단어'),el('h2',{},done?'오늘 단어 끝!':`새 단어 ${Math.min(left,newWords(left).length)}개`+(due?` · 복습 ${due}개`:'')),el('p',{style:'margin-right:110px'},'말 안 해도 되는 퀴즈'),D('goal',el('i',{style:`width:${Math.min(100,w/g*100)}%`})),el('p',{style:'margin-top:8px'},`오늘 ${w}개 / ${g}개`),done?fresh?btn('10개 더 하기',()=>daily(10),'white'):T('','준비된 단어를 다 배웠어. 복습은 때가 되면 나와.'):btn(w?'이어서 하기':'시작하기',()=>daily(),'white'))}
+ return D('hero',bot(104),T('','오늘의 단어'),el('h2',{},done?'오늘 단어 끝!':`새 단어 ${Math.min(left,newWords(left).length)}개`+(due?` · 복습 ${due}개`:'')),el('p',{style:'margin-right:110px'},'문장 속 빈칸에 직접 써봐'),D('goal',el('i',{style:`width:${Math.min(100,w/g*100)}%`})),el('p',{style:'margin-top:8px'},`오늘 ${w}개 / ${g}개`),done?fresh?btn('10개 더 하기',()=>daily(10),'white'):T('','준비된 단어를 다 배웠어. 복습은 때가 되면 나와.'):btn(w?'이어서 하기':'시작하기',()=>daily(),'white'))}
 
 /* ===== review: spaced repetition ===== */
 const GAP=[1,2,4,8,16,35],dueList=()=>[...words.values()].filter(w=>w.due<=today()&&!BW.has(w.id));
