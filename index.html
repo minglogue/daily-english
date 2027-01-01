@@ -1027,7 +1027,7 @@ There → is, are → 무엇이 → 어디에 순서야. 물을 때는 is, are�
 </script>
 <script>
 {
-const WEB_V=12;
+const WEB_V=13;
 const app=document.getElementById('app');
 const el=(t,p,...k)=>{const e=document.createElement(t);for(const a in p||{}){const v=p[a];if(a==='on')e.onclick=v;else if(a==='cls')e.className=v;else if(a==='html')e.innerHTML=v;else if(v===true)e.setAttribute(a,'');else if(v!==false&&v!=null)e.setAttribute(a,v)}e.append(...k.flat(9).filter(x=>x!=null&&x!==false&&x!==''));return e};
 const D=(c,...k)=>el('div',{cls:c},...k),T=(c,t)=>el('p',{cls:c},t);
@@ -1079,8 +1079,11 @@ async function say(x,o={}){hush();const me=sayNo,L=(Array.isArray(x)?x:[{text:x}
    if(!ok&&me===sayNo){toast('소리가 안 나왔어. 음량을 확인하고 다시 눌러줘.');return false}}
   return me===sayNo}catch(e){if(me===sayNo){console.warn(e);toast('소리가 안 나왔어. 다시 눌러줘.')}return false}
  finally{clearInterval(tick);if(me===sayNo){talking(false);o.onLine?.(-1)}}}
+/* no sound right now (bus, subway): questions show the words instead, nothing plays by itself; the speaker buttons still work */
+let muted=false;const auto=(x,o)=>{if(!muted)return say(x,o);hush();return Promise.resolve(true)};
+const muteLink=redo=>link(muted?'이제 들을 수 있어요':'지금은 못 들어요',()=>{muted=!muted;hush();redo()});
 const ear=(t,c='')=>el('button',{type:'button',cls:'ear tap '+c,'aria-label':'듣기',on:()=>say(t)},ic('ear'));
-let ac;const ding=ok=>{try{ac??=new AudioContext();const t=ac.currentTime;(ok?[660,990]:[260]).forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t+i*.09);g.gain.exponentialRampToValueAtTime(.12,t+i*.09+.02);g.gain.exponentialRampToValueAtTime(.0001,t+i*.09+.28);o.connect(g).connect(ac.destination);o.start(t+i*.09);o.stop(t+i*.09+.3)})}catch{}try{navigator.vibrate?.(ok?15:[20,40,20])}catch{}};
+let ac;const ding=ok=>{if(!muted)try{ac??=new AudioContext();const t=ac.currentTime;(ok?[660,990]:[260]).forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t+i*.09);g.gain.exponentialRampToValueAtTime(.12,t+i*.09+.02);g.gain.exponentialRampToValueAtTime(.0001,t+i*.09+.28);o.connect(g).connect(ac.destination);o.start(t+i*.09);o.stop(t+i*.09+.3)})}catch{}try{navigator.vibrate?.(ok?15:[20,40,20])}catch{}};
 
 /* ===== voice in: one listener at a time ===== */
 let cur=null;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -1191,7 +1194,7 @@ const TEST=[[['water',['물','불','손','길']],['I ___ a student.',['am','is',
 [['meticulous',['꼼꼼한','무모한','우울한','흔한']],['Not only ___ late, but he also forgot the file.',['was he','he was','he did','did he']],["I wouldn't say it was a bad movie, but I can't say I'd sit through it again.",['나쁘진 않지만 또 보고 싶진 않대','최악의 영화였대','한 번 더 보고 싶대','영화를 끝까지 못 봤대']]]];
 function test(){let{st=0,i=0,ok=0,n=0}=P.t||{};const leave=()=>P.level?open('me'):setup2();
  const step=()=>{P.t={st,i,ok,n};saveP();const[q,c]=TEST[st][i];let used=false;const go=r=>{if(used)return;used=true;n++;if(r)ok++;if(++i===3){if(ok<2||st===4)return result(ok>=2?5:st+1);st++;i=0;ok=0}step()};
-  mount(D('bar',el('button',{type:'button',cls:'x','aria-label':'나가기',on:leave},ic('x')),D('prog',el('i',{style:`width:${(n+1)/15*100}%`})),D('x')),el('main',{cls:'body'},T('ask',['무슨 뜻일까?','빈칸에 뭐가 들어갈까?','듣고 뜻을 골라줘'][i]),i===2?ear(q,'big'):T('en',q),D('col',shuffle(c.map((t,k)=>[t,!k])).map(([t,r])=>el('button',{type:'button',cls:'opt tap',on:()=>go(r)},t)))),D('dock',link('잘 모르겠어',()=>go(false))));if(i===2)say(q)};step()}
+  mount(D('bar',el('button',{type:'button',cls:'x','aria-label':'나가기',on:leave},ic('x')),D('prog',el('i',{style:`width:${(n+1)/15*100}%`})),D('x')),el('main',{cls:'body'},T('ask',['무슨 뜻일까?','빈칸에 뭐가 들어갈까?',muted?'읽고 뜻을 골라줘':'듣고 뜻을 골라줘'][i]),i===2&&!muted?ear(q,'big'):T('en',q),D('col',shuffle(c.map((t,k)=>[t,!k])).map(([t,r])=>el('button',{type:'button',cls:'opt tap',on:()=>go(r)},t)))),D('dock',i===2&&muteLink(step),link('잘 모르겠어',()=>go(false))));if(i===2)auto(q)};step()}
 const startOf=lv=>Math.max(0,UNITS.findIndex(u=>u.lv>=Math.min(3,lv)));
 function result(lv){delete P.t;P.level=lv;P.from=startOf(lv);saveP();mount(el('main',{cls:'body mid'},el('div',{style:'margin:auto auto 0'},bot(150,true)),el('div',{style:'text-align:center'},T('sub','지금 레벨은'),el('h1',{style:'font-size:42px;margin:4px 0 12px'},LV[lv]),T('ko',`"${UNITS[P.from].t}"부터 시작하자.`)),el('p',{cls:'sub',style:'text-align:center;margin-bottom:auto'},'수업 시작점을 찾는 간단한 테스트라 공인 점수는 아니야. 언제든 바꿀 수 있어.')),D('dock',btn('첫 레슨 시작하기',()=>{const x=nextLesson();x?lesson(...x):open('home')}),link('홈으로',()=>open('home'))))}
 
@@ -1232,19 +1235,19 @@ const fb=(ok,h,t)=>D('fb'+(ok?'':' w'),el('b',{},h),t&&T('',t));
 
 const sWords=ws=>a=>{a.show([T('ask','오늘 만날 단어'),D('paper',ws.map(([e,k])=>el('button',{type:'button',cls:'word tap',on:()=>say(e)},el('span',{style:'color:var(--deep);display:flex'},ic('ear')),el('b',{cls:'grow'},e),el('span',{cls:'sub'},k))))],btn('다 들어봤어',a.next))};
 const peekTalk=d=>btn('대화 다시 보기',()=>{const c=sheet(el('h2',{},'대화 내용'),el('div',{cls:'talkbox'},d.map(([w,e,k])=>el('button',{type:'button',cls:'msg tap '+(w==='A'?'a':'b'),on:()=>say([{text:e,v:w==='B'?'b':'a'}])},e,el('small',{},k)))),btn('문제로 돌아가기',()=>{hush();c()}))},'soft');
-const sPick=(q,right,wrong,o={})=>a=>{const opts=shuffle([right,...wrong].map((t,i)=>[t,!i])),bs=opts.map(([t,r])=>{const b=el('button',{type:'button',cls:'opt tap',on:()=>{bs.forEach((x,j)=>{x.disabled=true;if(opts[j][1])x.classList.add('r')});if(!r)b.classList.add('w');ding(r);a.score(r);if(!a.replay)o.rate?.(r);if(!r&&!o.once)a.again(sPick(q,right,wrong,{...o,once:true,rate:null}));if(o.audio||o.full)say(o.full||q);a.dock(fb(r,r?'정답!':'아쉬워',o.why||(!r?'정답: '+right:'')),btn('계속',a.next),o.talk&&peekTalk(o.talk))}},t);return b});
- a.show([D('paper q',T('ask',o.ask||'알맞은 걸 골라줘'),o.audio?ear(q,'big'):T(o.ko?'big2':'en',q)),D('col',bs)],[o.audio&&link('다시 듣기',()=>say(q)),o.talk&&peekTalk(o.talk)]);if(o.audio)say(q)};
+const sPick=(q,right,wrong,o={})=>function pick(a){const listen=o.audio&&!muted,opts=o.opts||=shuffle([right,...wrong].map((t,i)=>[t,!i])),bs=opts.map(([t,r])=>{const b=el('button',{type:'button',cls:'opt tap',on:()=>{bs.forEach((x,j)=>{x.disabled=true;if(opts[j][1])x.classList.add('r')});if(!r)b.classList.add('w');ding(r);a.score(r);if(!a.replay)o.rate?.(r);if(!r&&!o.once)a.again(sPick(q,right,wrong,{...o,opts:null,once:true,rate:null}));if(o.audio||o.full)auto(o.full||q);a.dock(fb(r,r?'정답!':'아쉬워',o.why||(!r?'정답: '+right:'')),btn('계속',a.next),o.talk&&peekTalk(o.talk))}},t);return b});
+ a.show([D('paper q',T('ask',o.audio&&!listen?'무슨 뜻일까?':o.ask||'알맞은 걸 골라줘'),listen?ear(q,'big'):T(o.ko?'big2':'en',q)),D('col',bs)],[o.audio&&D('row',listen&&link('다시 듣기',()=>say(q)),muteLink(()=>pick(a))),o.talk&&peekTalk(o.talk)]);if(listen)say(q)};
 function heard(target,t){const r=match(target,t);return{ok:r.rate>=.6,all:!r.miss.size,view:el('p',{cls:'en',style:'font-size:27px'},r.words.map((w,i)=>[el('span',{cls:r.miss.has(i)?'mis':'hit'},w),' ']))}}
 const speakDock=(a,target,done,skip)=>{const m=micBtn(t=>done(t),{target});return[m.live,m.b,link(skip||'지금은 말하기 어려워',()=>{quietNow=true;toast('이번 레슨은 조용히 누르기로 바꿨어.');done(null)})]};
-const sLearn=([en,ko,tip])=>a=>{const body=[D('paper q',T('ask','듣고 따라 말해봐'),T('en',en),T('ko',ko),ear(en)),tip&&T('tip',tip)];
- const after=t=>{if(t==null)return a.show(body,btn('계속',a.next));const h=heard(en,t);ding(h.ok);a.show([D('paper q',T('ask','들린 대로 표시했어'),h.view,T('ko',ko))],[fb(h.ok,h.all?'완벽해!':h.ok?'좋아!':'한 번만 더 해보자',h.all?'':'빨간 단어를 조금 더 또렷하게 말해봐.'),h.ok?btn('계속',a.next):btn('다시 말하기',()=>{a.show(body,speakDock(a,en,after));say(en)}),!h.ok&&link('넘어가기',a.next)])};
- a.show(body,quiet()?btn('계속',a.next):speakDock(a,en,after));say(en)};
+const sLearn=([en,ko,tip])=>function learn(a){const body=[D('paper q',T('ask',muted?'읽고 따라 말해봐':'듣고 따라 말해봐'),T('en',en),T('ko',ko),ear(en)),tip&&T('tip',tip)];
+ const after=t=>{if(t==null)return a.show(body,btn('계속',a.next));const h=heard(en,t);ding(h.ok);a.show([D('paper q',T('ask','들린 대로 표시했어'),h.view,T('ko',ko))],[fb(h.ok,h.all?'완벽해!':h.ok?'좋아!':'한 번만 더 해보자',h.all?'':'빨간 단어를 조금 더 또렷하게 말해봐.'),h.ok?btn('계속',a.next):btn('다시 말하기',()=>{a.show(body,speakDock(a,en,after));auto(en)}),!h.ok&&link('넘어가기',a.next)])};
+ a.show(body,[quiet()?btn('계속',a.next):speakDock(a,en,after),muted&&muteLink(()=>learn(a))]);auto(en)};
 /* sentence building with word cards; o: target, ko, pre/post (fixed text), traps [[card, why not]], alt, rule, why, done(ok) */
 const KEEP=/^(I|I'\w+|Leo)$/,bare=t=>t.replace(/[.,!?]/g,'').toLowerCase().trim();
 function build(a,o){const ws=o.target.replace(/[.,!?]/g,'').split(' ').map((w,i)=>i||KEEP.test(w)?w:w[0].toLowerCase()+w.slice(1)),traps=(o.traps||[]).filter(([x])=>!ws.some(w=>bare(w)===bare(x))),low=x=>KEEP.test(x)?x:x.toLowerCase(),pool=shuffle([...ws.map(w=>({w})),...traps.map(([x,why])=>({w:low(x),why}))]),got=[];
  const end=o.target.match(/[.!?]$/)?.[0]||'',slot=D('tiles slot'),bank=D('tiles bank'),line=()=>got.map(x=>x.w).join(' '),soft=t=>bare(t).replace(/\bplease\b/,'').replace(/\s+/g,' ').trim();
  const right=()=>[o.target,...(o.alt||[])].some(t=>bare(t)===bare(line())||/please/i.test(t)&&/please/.test(line())&&soft(t)===soft(line()));
- const check=()=>{const ok=right();ding(ok);if(!o.retry)o.done?.(ok);const full=[o.pre,o.target,o.post].filter(Boolean).join(' ');say(full);
+ const check=()=>{const ok=right();ding(ok);if(!o.retry)o.done?.(ok);const full=[o.pre,o.target,o.post].filter(Boolean).join(' ');auto(full);
   if(ok)return a.show([T('ask',o.ask||'카드로 문장을 만들어봐'),D('fb',el('p',{cls:'sen hit'},full),T('',o.ko)),o.why&&D('cmp',el('b',{},'왜 그럴까?'),el('span',{},o.why)),o.rule&&D('tip',o.rule)],[fb(true,'정답!'),btn('계속',a.next)]);
   const bad=got.filter(x=>x.why),left=[...ws];got.forEach(x=>{const i=left.indexOf(x.w);if(i>=0)left.splice(i,1)});const notes=bad.map(x=>[x.w,x.why]);let off=-1;
   if(!bad.length&&left.length)notes.push(['빠진 카드: '+left.join(', '),o.why||'카드를 모두 써야 뜻이 완성돼.']);
@@ -1258,20 +1261,20 @@ const sBuild=o=>a=>build(a,{...o,done:ok=>a.score(ok)});
 function drills(ui){const g=UNITS[ui].g,G=GRAM[ui],q=g.q.map((x,i)=>{const P=x[0].split(/(?<=[.?]) /),k=P.findIndex(t=>t.includes('___'));return{target:P[k].replace('___',x[1]).replace(" '","'"),pre:P.slice(0,k).join(' '),post:P.slice(k+1).join(' '),why:x[4],...G.s[i]}}),m=g.m.map((x,i)=>({target:x[1],...G.s[i+5]}));return[...q,...m.filter(x=>!q.some(y=>y.ko===x.ko))].map(x=>({...x,rule:G.rule}))}
 const sRecall=(en,ko,o={})=>a=>{const mark=ok=>{a.score(ok);if(!a.replay)o.rate?.(ok);if(!ok&&!o.once)a.again(sRecall(en,ko,{...o,once:true,rate:null}))};
  if(quiet())return build(a,{target:en,ko,done:mark});
- const hint=el('p',{cls:'tip',hidden:true},en),after=t=>{if(t==null)return build(a,{target:en,ko,done:mark});const h=heard(en,t);ding(h.ok);mark(h.ok);say(en);a.show([D('paper q',T('ask',h.ok?'잘했어':'정답을 보고 다시 들어봐'),h.view,T('ko',ko),ear(en))],[fb(h.ok,h.all?'완벽해!':h.ok?'좋아!':'괜찮아, 조금 뒤에 또 나와','들린 말: '+t),btn('계속',a.next)])};
+ const hint=el('p',{cls:'tip',hidden:true},en),after=t=>{if(t==null)return build(a,{target:en,ko,done:mark});const h=heard(en,t);ding(h.ok);mark(h.ok);auto(en);a.show([D('paper q',T('ask',h.ok?'잘했어':'정답을 보고 다시 들어봐'),h.view,T('ko',ko),ear(en))],[fb(h.ok,h.all?'완벽해!':h.ok?'좋아!':'괜찮아, 조금 뒤에 또 나와','들린 말: '+t),btn('계속',a.next)])};
  a.show([D('paper q',T('ask','영어로 말해봐'),el('p',{cls:'en',style:'font-size:28px'},ko),hint),link('힌트 보기',()=>{hint.hidden=false;hint.textContent=en.split(' ').map((w,i)=>i%2?w[0]+'…':w).join(' ')})],speakDock(a,en,after))};
-const sDialog=(d,t)=>a=>{const ms=d.map(([w,e,k])=>el('button',{type:'button',cls:'msg tap '+(w==='A'?'a':'b'),on:()=>say([{text:e,v:w==='B'?'b':'a'}])},'· · ·'));let shown=false;const reveal=()=>{shown=true;ms.forEach((m,i)=>m.replaceChildren(d[i][1],el('small',{},d[i][2])));tog.hidden=true};
+const sDialog=(d,t)=>function dia(a){const ms=d.map(([w,e,k])=>el('button',{type:'button',cls:'msg tap '+(w==='A'?'a':'b'),on:()=>say([{text:e,v:w==='B'?'b':'a'}])},'· · ·'));let shown=false;const reveal=()=>{shown=true;ms.forEach((m,i)=>m.replaceChildren(d[i][1],el('small',{},d[i][2])));tog.hidden=true};
  const run=()=>say(d.map(([w,e])=>({text:e,v:w==='B'?'b':'a'})),{onLine:i=>ms.forEach((m,j)=>{m.classList.toggle('lit',i===j);if(i===j)m.scrollIntoView({block:'nearest',behavior:'smooth'})})});const tog=link('글자 보기',reveal);
- a.show([T('ask',t||'먼저 글자 없이 들어봐'),el('div',{style:'display:flex;flex-direction:column;gap:10px'},ms)],[tog,el('div',{cls:'row',style:'width:100%'},btn('다시 듣기',run,'soft'),btn('계속',a.next))]);if(t?.includes('뜻을'))reveal();run()};
+ a.show([T('ask',muted?'대화를 눈으로 읽어봐':t||'먼저 글자 없이 들어봐'),el('div',{style:'display:flex;flex-direction:column;gap:10px'},ms)],[D('row',tog,muteLink(()=>dia(a))),el('div',{cls:'row',style:'width:100%'},!muted&&btn('다시 듣기',run,'soft'),btn('계속',a.next))]);if(muted||t?.includes('뜻을'))reveal();if(!muted)run()};
 const sText=(t,ls,u)=>a=>a.show([T('ask','문법'),el('h1',{},t),el('div',{cls:'paper col',style:'gap:14px'},ls.map(x=>el('p',{style:'font-size:18px;line-height:1.6'},x)))],btn('알겠어',a.next));
 const sForms=g=>a=>a.show([T('ask','이렇게 써'),D('ft',g.f.map(([e,k])=>el('div',{},el('b',{},e),el('span',{cls:'sub'},k)))),T('ask','자주 하는 실수'),el('div',{cls:'fb w'},el('s',{},g.x[0])),el('div',{cls:'fb'},el('b',{},g.x[1]),T('sub',g.x[2]))],[btn('문장 만들러 가기',a.next)]);
 /* scripted role-play: the learner is B */
 const sRole=u=>a=>{const box=el('div',{style:'display:flex;flex-direction:column;gap:10px;flex:1;justify-content:flex-end'});let i=0;const add=(c,e,k)=>{const m=D('msg '+c,e,k&&el('small',{},k));box.append(m);m.scrollIntoView({block:'end'})};a.show([T('ask','네 차례가 되면 말해줘'),box],null);
  const go=async()=>{if(!a.alive())return;const l=u.d[i];if(!l)return a.dock(btn('대화 끝내기',a.next));const[w,e,k]=l;i++;
-  if(w==='A'){a.dock(T('say','튜터가 말하는 중'));add('a',e,k);await say(e);return go()}
+  if(w==='A'){a.dock(T('say','튜터가 말하는 중'));add('a',e,k);await auto(e);if(muted)await new Promise(r=>setTimeout(r,900));return go()}
   const need=D('need',k);box.append(need);need.scrollIntoView({block:'end'});const fin=(ok,txt)=>{need.remove();add('b',e,txt);a.score(ok);ding(ok);go()};
   const pick=()=>{const wr=shuffle(UNITS.flatMap(x=>x.d).filter(x=>x[0]==='B'&&x[1]!==e&&Math.abs(x[1].length-e.length)<14)).slice(0,2).map(x=>x[1]);const os=shuffle([e,...wr]);a.dock(T('say','뭐라고 말할까?'),...os.map(x=>{const b=el('button',{type:'button',cls:'opt tap',on:()=>{if(x===e)fin(!b.parentNode.dataset.bad);else{b.classList.add('w');b.disabled=true;b.parentNode.dataset.bad=1;ding(false)}}},x);return b}))};
-  if(quiet())return pick();let tries=0;const ask=()=>a.dock(...speakDock(a,e,t=>{if(t==null)return pick();const h=heard(e,t);if(h.ok)return fin(true,'들린 말: '+t);tries++;ding(false);const H=D('fb w',el('b',{},tries>1?'이렇게 말해':'다시 해보자'),el('span',{},tries>1?e:'들린 말: '+t));a.dock(H,btn('다시 말하기',ask),tries>1&&link('넘어가기',()=>fin(false)));if(tries>1)say(e)}));ask()};go()};
+  if(quiet())return pick();let tries=0;const ask=()=>a.dock(...speakDock(a,e,t=>{if(t==null)return pick();const h=heard(e,t);if(h.ok)return fin(true,'들린 말: '+t);tries++;ding(false);const H=D('fb w',el('b',{},tries>1?'이렇게 말해':'다시 해보자'),el('span',{},tries>1?e:'들린 말: '+t));a.dock(H,btn('다시 말하기',ask),tries>1&&link('넘어가기',()=>fin(false)));if(tries>1)auto(e)}));ask()};go()};
 
 function lesson(ui,k){const u=UNITS[ui];quietNow=false;const others=(x,list,n=3)=>shuffle([...new Set(list.map(y=>y[1]).filter(y=>y!==x))]).slice(0,n);let st;
  if(k===0){const[p1,p2,p3,p4,p5]=u.p;const lp=p=>sPick(p[0],p[1],others(p[1],u.p,2),{audio:true,ask:'듣고 뜻을 골라줘'}),lw=w=>sPick(w[0],w[1],others(w[1],u.w,2),{audio:true,ask:'무슨 단어일까?'});const w=shuffle(u.w);
@@ -1286,7 +1289,7 @@ function finish(r,t,u,k,label){const nx=nextLesson(),c=D('conf',Array.from({leng
  D('dock',k===3&&ai()&&btn('이 상황으로 자유롭게 대화하기',()=>chat({t:u.t,en:'a natural free version of this situation: '+u.d.map(x=>x[1]).join(' / ')}),'soft'),nx?btn('다음 레슨',()=>lesson(...nx)):'',link('홈으로',()=>open('home'))));ding(true)}
 
 /* ===== daily words: a silent quiz with spaced repetition ===== */
-const BW=new Map(BANK.map(w=>[w.id,w])),wGoal=()=>P.wg||10,wLv=()=>P.wl??[0,0,0,1,2,2][P.level],wSound=()=>P.ws??P.mode!=='quiet',wsay=t=>wSound()&&say(t);
+const BW=new Map(BANK.map(w=>[w.id,w])),wGoal=()=>P.wg||10,wLv=()=>P.wl??[0,0,0,1,2,2][P.level],wSound=()=>P.ws??P.mode!=='quiet',wsay=t=>wSound()&&auto(t);
 const newWords=n=>{const v=wLv(),k=w=>w.lv>=v?w.lv-v:3+v-w.lv;return BANK.filter(w=>!words.has(w.id)).sort((a,b)=>k(a)-k(b)).slice(0,n)},wDue=()=>[...words.values()].filter(w=>w.due<=today()&&BW.has(w.id)).map(w=>({...BW.get(w.id),box:w.box})),wLeft=()=>Math.max(0,wGoal()-(day().w||0));
 const cut=w=>{const i=w.s.search(new RegExp('\\b'+w.en+'\\b'));return[w.s.slice(0,i),w.s.slice(i+w.en.length)]};
 const line=(w,x,c)=>{const[a,b]=cut(w);return el('p',{cls:'sen'},a,el('mark',{cls:c},x),b)};
@@ -1356,9 +1359,9 @@ Every reply is only JSON with keys in this order: {"say":"your English reply","k
  const chipsRow=()=>{const r=D('row');pair.forEach(w=>{const b=el('button',{type:'button',cls:'chip'+(w===spk?' on':''),'aria-pressed':w===spk,on:()=>{spk=w;[...r.children].forEach(c=>{c.classList.toggle('on',c===b);c.setAttribute('aria-pressed',c===b)})}},w);r.append(b)});return r};
  async function send(t){if(busy)return;if(pair)t=spk+': '+t;log.push({u:t});user(t);await turn()}
  async function turn(){busy=true;let spoke='';dock.replaceChildren(T('say','튜터가 생각하고 있어'));const msgs=[{role:'user',content:rules},...log.slice(-24).map(x=>x.u!=null?{role:'user',content:pair&&anon?pair.reduce((t,w)=>t===x.u&&t.startsWith(w+': ')?tag(w)+t.slice(w.length):t,x.u):x.u}:{role:'assistant',content:JSON.stringify(x.r||x.a)})];if(!log.length)msgs.push({role:'user',content:'(The call just connected. Greet me and start the scene.)'});
-  try{const r=await ask(msgs,{onText({text}){if(spoke||n!==scr)return;const m=text.match(/"say"\s*:\s*("(?:[^"\\]|\\.)*")/);if(m)try{spoke=un(JSON.parse(m[1]));say(spoke)}catch{}}});if(!r?.say)throw{};
+  try{const r=await ask(msgs,{onText({text}){if(spoke||n!==scr)return;const m=text.match(/"say"\s*:\s*("(?:[^"\\]|\\.)*")/);if(m)try{spoke=un(JSON.parse(m[1]));auto(spoke)}catch{}}});if(!r?.say)throw{};
    const a={say:un(r.say),ko:un(r.ko),fix:r.fix?.better?{better:un(r.fix.better),ko:un(r.fix.ko),why:un(r.fix.why)}:null,hints:arr(r.hints).slice(0,2).map(h=>({en:un(h?.en),ko:un(h?.ko)}))},u=[...log].reverse().find(x=>x.u!=null);
-   if(a.fix&&(!pair||u?.u.startsWith(mine+':'))){P.miss=[{orig:u?.u||'',...a.fix},...P.miss].slice(0,40);saveP()}log.push(anon&&pair?{a,r}:{a});keep();if(n!==scr)return;tutor(a);input();if(!spoke)say(a.say)}
+   if(a.fix&&(!pair||u?.u.startsWith(mine+':'))){P.miss=[{orig:u?.u||'',...a.fix},...P.miss].slice(0,40);saveP()}log.push(anon&&pair?{a,r}:{a});keep();if(n!==scr)return;tutor(a);input();if(!spoke)auto(a.say)}
   catch(e){console.error(e);if(n===scr)dock.replaceChildren(T('say',ERR[e?.code]||'연결이 끊겼어.'),btn('다시 하기',()=>!busy&&turn()))}finally{busy=false}}
  function end(){const u=log.filter(x=>x.u!=null).length,f=log.filter((x,i)=>x.a?.fix&&(!pair||log[i-1]?.u?.startsWith(mine+':'))).map(x=>x.a.fix);ls.del('et-chat-'+pid);if(!u)return open('talk');day().s.talk=1;saveP();
   mount(el('main',{cls:'body'},el('div',{style:'margin:12px auto 0'},bot(120,true)),el('h1',{style:'text-align:center'},`${u}번 말했어!`),f.length?[T('ask','더 자연스럽게 고친 문장'),f.map(x=>el('div',{cls:'fb'},el('b',{},x.better),T('sub',x.why))),T('sub','복습 탭에서 다시 말해볼 수 있어.')]:el('p',{cls:'ko',style:'text-align:center'},'고칠 문장 없이 잘 말했어.')),D('dock',btn('끝내기',()=>open('talk'))))}
@@ -1403,7 +1406,7 @@ async function runUpdate(){if(updating?.isConnected)return;const c=updating=D('c
  catch(e){console.warn(e);say2(/cancelled/.test(e?.message)?'설치를 취소했어. 언제든 다시 할 수 있어.':'업데이트하지 못했어. 조금 뒤에 다시 해줘.',btn('닫기',close,'line'))}}
 
 /* ===== start ===== */
-let away=0;CAP?.App?.addListener?.('appStateChange',({isActive})=>{if(!isActive)away=Date.now();else if(upd&&onHome())useUpdate();else if(away&&Date.now()-away>6e4)quietCheck()});
+let away=0;CAP?.App?.addListener?.('appStateChange',({isActive})=>{if(isActive&&away&&Date.now()-away>18e5)muted=false;if(!isActive)away=Date.now();else if(upd&&onHome())useUpdate();else if(away&&Date.now()-away>6e4)quietCheck()});
 CAP?.App?.addListener?.('backButton',()=>{const d=app.querySelector('.dim');if(d)return d.remove();const pv=app.querySelector('.prev');if(pv&&pv.style.visibility!=='hidden')return pv.click();const x=app.querySelector('.x[aria-label]');if(x)return x.click();if(P&&tab!=='home')return open('home');CAP.App.exitApp?.()});
 (async()=>{let up=false;const boot=async()=>{try{META=local?ls.get('et-meta'):await read(path('meta'))}catch(e){return mount(D('scroll col',el('h2',{},'연결이 안 돼'),T('sub','인터넷을 확인해줘.'),btn('다시 하기',boot)))}const l=ls.get('et-last');arr(META?.people).some(x=>x.id===l)?enter(l):who();if(CAP){const o=ls.get('et-ota');if(o?.v===WEB_V&&o.tries)ls.set('et-ota',{...o,tries:0});setTimeout(quietCheck,1500)}};
  const slow=setTimeout(()=>{if(!up)mount(D('scroll col',el('h2',{},'연결이 늦어지고 있어'),btn('이 기기에만 저장하고 시작',()=>{up=true;local=true;boot()},'line')))},10000);await ready.store.catch(()=>{local=true});clearTimeout(slow);if(up){local=true;return}up=true;boot()})();
