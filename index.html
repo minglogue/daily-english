@@ -81,7 +81,7 @@ input{font:500 16px var(--f);width:100%;min-height:54px;border:0;border-radius:1
 .otime{font-size:20px;font-weight:800;color:var(--deep);font-variant-numeric:tabular-nums}.otime.small{font-size:16px}
 .plan ol{margin:0;padding-left:20px;display:grid;gap:4px;font-size:16px}.said{font-size:17px;line-height:1.6;margin-top:6px}.olines{padding:8px 18px}.olines .word{padding:12px 0}.olines .word b{font-size:17px;line-height:1.45;font-weight:700}
 .ofix{display:grid;gap:2px}.ofix s{color:var(--no)}.ofix b{color:var(--ok)}.olv .en{color:var(--deep)}
-.body>*{flex-shrink:0}.pre{white-space:pre-wrap;user-select:text;-webkit-user-select:text;font-size:15px}.row.mid{justify-content:center;gap:0 10px}.one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dform{display:grid;gap:18px}.dform>div{display:grid;gap:8px}.dform b{font-size:16px}.red{display:grid;position:relative;background:#f6f4ee;border-radius:14px}.red>*{grid-area:1/1;font:600 18px/1.5 var(--f);letter-spacing:0;padding:11px 14px;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;min-width:0;width:100%;border:0;margin:0}.red textarea{background:none;box-shadow:none;color:transparent;caret-color:var(--ink);height:100%;overflow:hidden;border-radius:14px}.red textarea::placeholder{color:#8a8375;font-weight:500}.red textarea:focus{outline:0;box-shadow:inset 0 0 0 2px var(--key)}.back{color:var(--ink);pointer-events:none}.back mark{background:none;color:var(--no);text-decoration:underline 2px;text-underline-offset:4px}.dfree .back{min-height:210px}
+.body>*{flex-shrink:0}.pre{white-space:pre-wrap;user-select:text;-webkit-user-select:text;font-size:15px}.row.mid{justify-content:center;gap:0 10px}.one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dform{display:grid;gap:18px}.dform>div{display:grid;gap:8px}.sift{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}.sift button{min-height:48px;padding:0 16px;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--line);font:700 18px var(--f);color:var(--ink)}.sift .on{background:var(--tint);box-shadow:inset 0 0 0 2px var(--key);color:var(--deep)}.lv{display:flex;align-items:center;gap:12px;margin:14px 2px;font-size:15px}.lv .goal{flex:1;margin:0;background:var(--line)}.lv .goal i{background:var(--key)}.lv span{color:var(--sub);min-width:86px;text-align:right}.dform b{font-size:16px}.red{display:grid;position:relative;background:#f6f4ee;border-radius:14px}.red>*{grid-area:1/1;font:600 18px/1.5 var(--f);letter-spacing:0;padding:11px 14px;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;min-width:0;width:100%;border:0;margin:0}.red textarea{background:none;box-shadow:none;color:transparent;caret-color:var(--ink);height:100%;overflow:hidden;border-radius:14px}.red textarea::placeholder{color:#8a8375;font-weight:500}.red textarea:focus{outline:0;box-shadow:inset 0 0 0 2px var(--key)}.back{color:var(--ink);pointer-events:none}.back mark{background:none;color:var(--no);text-decoration:underline 2px;text-underline-offset:4px}.dfree .back{min-height:210px}
 .startb,.fixb{min-height:44px;padding:0 14px;border-radius:12px;background:var(--tint);color:var(--deep);font:700 15px var(--f)}.tip.live{min-height:74px;width:100%;background:none;display:flex;align-items:center;gap:10px;text-align:left;line-height:1.4;padding:8px 14px}.tip.live.on{background:#efebe1}.tip.live b{color:var(--no)}.paper~.tip.live{flex-direction:column;align-items:flex-start;gap:2px;justify-content:center}.w-in.no{color:var(--no);box-shadow:inset 0 -3px 0 var(--no)}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;justify-items:center;padding:16px 12px}.cal span{font-size:13px;font-weight:600;color:var(--sub)}.cal i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:14px;font-weight:600;color:var(--sub)}.cal .d{background:var(--key);color:#fff;font-weight:800}.cal .n{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--key)}
 .tags{display:grid;gap:18px}.tags>div{display:grid;gap:6px}.tb{height:8px;border-radius:4px;background:#efebe1;overflow:hidden}.tb i{display:block;height:100%;border-radius:4px;background:var(--key)}
@@ -1228,6 +1228,1056 @@ the last straw|더는 못 참게 만든 마지막 일|That was the last straw.|�
 better late than never|늦어도 안 하는 것보다 낫다|Well, better late than never.|뭐, 늦어도 안 하는 것보단 낫지.|better never than late>뭐, 늦느니 안 하는 게 낫지.>순서를 바꾸면 반대말이 돼.|sooner or later>뭐, 언젠가는.>sooner or later는 언젠가는 꼭이라는 뜻이야.
 `].map(t=>t.trim().split('\n').map(l=>l.split('|')));
 IDIOM.forEach((l,lv)=>l.forEach(([en,ko,s,k,...x])=>{BANK.push({id:'v-'+en.toLowerCase().replace(/[^a-z]+/g,'-'),en,ko,s,k,lv,idiom:true});TWIST[en]=x.map(t=>{const p=t.split('>'),ok=p[0][0]==='=',mean=ok?'':p[1];return{x:p[0].replace('=',''),ok,none:mean==='-',mean:mean==='-'?'':mean,why:p.at(-1)}})}));
+/* graded words: the word lists are NGSL 1.x and NAWL (Browne, Culligan, Phillips), CC BY-SA 4.0, and Dolch sight words via dyslexiasteps.com, CC BY 4.0; meanings and sentences written for this app */
+const GRADE=[`may|~해도 된다|May I come in?|들어가도 될까요?
+upon|~ 위에, ~하자마자|Once upon a time, there was a king.|옛날 옛적에 왕이 살았어.
+carry|나르다, 들고 있다|Can you carry this box?|이 상자 들어줄 수 있어?
+hurt|아프다, 다치게 하다|My feet hurt.|발이 아파.
+keep|계속하다, 간직하다|Keep the change.|잔돈은 가지세요.
+shall|~할까요|Shall we dance?|우리 춤출까요?
+apple|사과|I eat an apple every morning.|나는 매일 아침 사과를 먹어.
+baby|아기|The baby is sleeping.|아기가 자고 있어.
+back|뒤, 등|My back hurts.|등이 아파.
+ball|공|The boy threw the ball.|남자아이가 공을 던졌어.
+bear|곰|We saw a bear at the zoo.|우리는 동물원에서 곰을 봤어.
+bed|침대|I read in bed.|나는 침대에서 책을 읽어.
+bell|종|The bell is ringing.|종이 울리고 있어.
+bird|새|A bird is singing outside.|새가 밖에서 노래하고 있어.
+boat|배|We took a boat to the island.|우리는 섬까지 배를 탔어.
+box|상자|What's in the box?|상자 안에 뭐가 있어?
+boy|남자아이|The boy is five.|그 남자아이는 다섯 살이야.
+bread|빵|This bread smells good.|이 빵 냄새가 좋다.
+brother|남자 형제|My brother lives in Seoul.|내 남동생은 서울에 살아.
+cake|케이크|She cut the birthday cake.|걔가 생일 케이크를 잘랐어.
+car|자동차|We went there by car.|우리는 거기에 차로 갔어.
+cat|고양이|My cat sleeps all day.|내 고양이는 하루 종일 자.
+chair|의자|This chair is broken.|이 의자는 부서졌어.
+chicken|닭고기|I ordered fried chicken.|나는 프라이드치킨을 시켰어.
+children|아이들|The children are laughing.|아이들이 웃고 있어.
+coat|외투|Take your coat. It's cold.|외투 챙겨. 추워.
+corn|옥수수|We grilled corn on the beach.|우리는 해변에서 옥수수를 구웠어.
+cow|소|The cow is eating grass.|소가 풀을 먹고 있어.
+day|하루, 날|Have a nice day.|좋은 하루 보내.
+dog|개|I walk my dog at night.|나는 밤에 개를 산책시켜.
+doll|인형|She still has her old doll.|걔는 아직도 옛날 인형을 가지고 있어.
+duck|오리|There is a duck in the pond.|연못에 오리가 있어.
+egg|달걀|I had an egg for breakfast.|나는 아침으로 달걀을 먹었어.
+eye|눈|Something is in my eye.|눈에 뭐가 들어갔어.
+farm|농장|My uncle has a farm.|삼촌은 농장이 있어.
+farmer|농부|The farmer sells fresh eggs.|그 농부는 신선한 달걀을 팔아.
+father|아버지|My father loves fishing.|아버지는 낚시를 아주 좋아하셔.
+feet|발|My feet are cold.|발이 시려.
+fire|불|We sat around the fire.|우리는 불 주위에 둘러앉았어.
+fish|물고기, 생선|We ate fresh fish by the sea.|우리는 바닷가에서 신선한 생선을 먹었어.
+floor|바닥, 층|My room is on the third floor.|내 방은 삼 층에 있어.
+flower|꽃|What is your favorite flower?|제일 좋아하는 꽃이 뭐야?
+game|게임, 경기|Let's play a game.|게임 하자.
+garden|정원|We had tea in the garden.|우리는 정원에서 차를 마셨어.
+girl|여자아이|That girl sings very well.|저 여자아이는 노래를 아주 잘해.
+goodbye|작별 인사, 안녕|I hate saying goodbye.|나는 작별 인사 하는 게 싫어.
+grass|풀, 잔디|We sat on the grass.|우리는 잔디에 앉았어.
+ground|땅|The ground is wet.|땅이 젖었어.
+hand|손|Raise your hand.|손을 들어.
+head|머리|My head hurts.|머리가 아파.
+hill|언덕|We walked up the hill.|우리는 언덕을 걸어 올라갔어.
+home|집|I want to go home.|나 집에 가고 싶어.
+horse|말|She rode a horse on the beach.|걔는 해변에서 말을 탔어.
+house|집|They bought a new house.|그들은 새집을 샀어.
+kitty|아기 고양이|Come here, kitty.|이리 와, 야옹아.
+leg|다리|He broke his leg.|걔는 다리가 부러졌어.
+letter|편지, 글자|I wrote her a letter.|나는 걔한테 편지를 썼어.
+man|남자|The man at the door was kind.|문에 있던 남자는 친절했어.
+men|남자들|Two men helped us.|남자 둘이 우리를 도와줬어.
+milk|우유|I'd like milk in my coffee.|커피에 우유를 넣어주세요.
+money|돈|I don't have much money.|나는 돈이 별로 없어.
+morning|아침|I study in the morning.|나는 아침에 공부해.
+mother|어머니|My mother cooks very well.|어머니는 요리를 아주 잘하셔.
+name|이름|I forgot his name.|나 그 사람 이름을 잊어버렸어.
+nest|둥지|There is a nest in the tree.|나무에 둥지가 있어.
+night|밤|I can't sleep at night.|나는 밤에 잠을 못 자.
+paper|종이|I need a piece of paper.|종이 한 장이 필요해.
+party|파티|The party starts at six.|파티는 여섯 시에 시작해.
+pig|돼지|The pig is sleeping in the mud.|돼지가 진흙 속에서 자고 있어.
+rabbit|토끼|The rabbit ran away.|토끼가 도망갔어.
+ring|반지|He gave her a ring.|그가 그녀에게 반지를 줬어.
+robin|울새|A robin sat on the window.|울새 한 마리가 창가에 앉았어.
+school|학교|We met in school.|우리는 학교에서 만났어.
+seed|씨앗|Plant the seed in spring.|봄에 씨앗을 심어.
+sheep|양|There are sheep on the hill.|언덕에 양들이 있어.
+shoe|신발 한 짝|I lost a shoe.|나 신발 한 짝을 잃어버렸어.
+sister|여자 형제|My sister is a designer.|내 여동생은 디자이너야.
+snow|눈|The snow is beautiful.|눈이 아름다워.
+song|노래|This song makes me cry.|이 노래는 나를 울게 해.
+squirrel|다람쥐|A squirrel ran up the tree.|다람쥐가 나무 위로 달려 올라갔어.
+stick|막대기|The dog brought me a stick.|개가 나한테 막대기를 가져왔어.
+street|거리|The street was full of people.|거리가 사람들로 가득했어.
+sun|해|The sun is so bright.|해가 정말 밝아.
+table|탁자|We need a table for two.|두 명 자리가 필요해요.
+thing|것, 물건|I have one thing to say.|할 말이 하나 있어.
+time|시간|What time is it?|지금 몇 시야?
+top|꼭대기|We reached the top.|우리는 꼭대기에 도착했어.
+toy|장난감|He broke his favorite toy.|걔는 제일 좋아하는 장난감을 부쉈어.
+tree|나무|We sat under a tree.|우리는 나무 아래에 앉았어.
+watch|보다, 손목시계|We watch movies at home.|우리는 집에서 영화를 봐.
+way|길, 방법|Is this the right way?|이 길이 맞아?
+wind|바람|The wind is strong today.|오늘 바람이 세.
+wood|나무, 목재|This table is made of wood.|이 탁자는 나무로 만들었어.
+christmas|크리스마스|What did you do on Christmas?|크리스마스에 뭐 했어?
+more|더|Can I have more water?|물 더 주실 수 있어요?
+other|다른|Do you have other colors?|다른 색 있어요?
+people|사람들|There are so many people.|사람이 정말 많다.
+year|해, 년|I moved here last year.|나는 작년에 여기로 이사 왔어.
+than|~보다|He is taller than me.|걔는 나보다 키가 커.
+also|또한|I also like dancing.|나는 춤추는 것도 좋아해.
+most|가장, 대부분의|Most people like music.|사람들은 대부분 음악을 좋아해.
+should|~하는 게 좋다|You should see a doctor.|병원에 가보는 게 좋겠어.
+need|필요하다|I need some rest.|나는 좀 쉬어야 해.
+even|심지어|I didn't even know that.|나는 그것도 몰랐어.
+such|그렇게, 그런|It was such a good show.|정말 좋은 공연이었어.
+last|지난, 마지막의|What did you do last weekend?|지난 주말에 뭐 했어?
+really|정말|I really like your hair.|네 머리 정말 마음에 들어.
+company|회사|She works for a big company.|걔는 큰 회사에서 일해.
+through|~을 통과해서|We walked through the park.|우리는 공원을 가로질러 걸었어.
+life|삶, 인생|Life is short.|인생은 짧아.
+change|바꾸다, 변하다|I want to change my seat.|자리를 바꾸고 싶어요.
+place|장소|This is my favorite place.|여기가 내가 제일 좋아하는 곳이야.
+between|~ 사이에|I sat between my parents.|나는 부모님 사이에 앉았어.
+feel|느끼다|I feel great today.|오늘 기분이 아주 좋아.
+still|아직도|Are you still at work?|아직도 회사야?
+problem|문제|That's not a problem.|그건 문제없어.
+same|같은|We have the same bag.|우리는 가방이 같아.
+lot|많음|I learned a lot today.|나 오늘 많이 배웠어.
+great|훌륭한|You did a great job.|정말 잘했어.
+leave|떠나다|We leave tomorrow morning.|우리는 내일 아침에 떠나.
+number|숫자, 번호|What's your phone number?|전화번호가 뭐야?
+part|부분|This is my favorite part.|여기가 내가 제일 좋아하는 부분이야.
+point|요점, 점|That's a good point.|좋은 지적이야.
+meet|만나다|Let's meet at the station.|역에서 만나자.
+talk|이야기하다|Can we talk later?|나중에 얘기해도 돼?
+something|무언가|I want to tell you something.|너한테 할 말이 있어.
+another|또 하나의|Can I have another cup?|한 잔 더 주실래요?
+become|되다|I want to become a singer.|나는 가수가 되고 싶어.
+interest|관심, 흥미|I have no interest in sports.|나는 스포츠에 관심이 없어.
+country|나라, 시골|Which country do you want to visit?|어느 나라에 가보고 싶어?
+each|각각의|Each room has a view.|방마다 전망이 있어.
+high|높은|The prices are too high.|가격이 너무 높아.
+different|다른|We have different tastes.|우리는 취향이 달라.
+next|다음의|See you next week.|다음 주에 봐.
+end|끝|I cried at the end.|나는 끝에서 울었어.
+while|~하는 동안|I listen to music while I cook.|나는 요리하는 동안 음악을 들어.
+world|세계|I want to travel the world.|나는 세계를 여행하고 싶어.
+week|주|I work five days a week.|나는 일주일에 닷새 일해.
+might|~일지도 모른다|It might rain tonight.|오늘 밤에 비가 올지도 몰라.
+include|포함하다|Does the price include breakfast?|가격에 아침 식사가 포함돼요?
+course|강좌, 과정|I'm taking an art course.|나는 미술 강좌를 듣고 있어.
+report|보고서|I have to finish this report.|이 보고서를 끝내야 해.
+group|무리, 그룹|A group of tourists came in.|관광객 한 무리가 들어왔어.
+case|경우, 상자|In that case, let's go tomorrow.|그런 경우라면 내일 가자.
+woman|여자|The woman next to me was crying.|내 옆의 여자가 울고 있었어.
+book|책, 예약하다|I read one book a month.|나는 한 달에 책 한 권을 읽어.
+seem|~처럼 보이다|You seem tired.|너 피곤해 보여.
+hear|듣다|I can't hear you.|네 말이 안 들려.
+system|체계, 시스템|The subway system is easy to use.|지하철 체계는 이용하기 쉬워.
+question|질문|That's a hard question.|그건 어려운 질문이네.
+during|~ 동안|Don't talk during the show.|공연 중에는 말하지 마.
+set|놓다, 정하다|I set my alarm for six.|나는 알람을 여섯 시로 맞췄어.
+study|공부하다|I study English before work.|나는 출근 전에 영어를 공부해.
+follow|따라가다|Please follow me.|저를 따라오세요.
+begin|시작하다|Let's begin.|시작하자.
+important|중요한|Family is important to me.|가족은 나에게 중요해.
+since|~ 이후로|I've lived here since 2020.|나는 2020년부터 여기 살았어.
+turn|돌다, 차례|It's your turn.|네 차례야.
+few|몇 안 되는|I have a few questions.|질문이 몇 개 있어요.
+state|상태, 주|Which state are you from?|어느 주에서 왔어?
+move|움직이다, 이사하다|We move next month.|우리는 다음 달에 이사해.
+fact|사실|In fact, I agree with you.|사실 나는 네 말에 동의해.
+however|그러나|It's old. However, it still works.|그건 오래됐어. 그러나 아직 작동해.
+area|지역|This area is very quiet.|이 지역은 아주 조용해.
+provide|제공하다|The hotel can provide towels.|호텔에서 수건을 제공할 수 있어.
+friend|친구|She is my best friend.|걔는 내 가장 친한 친구야.
+month|달|I'll be there for a month.|나는 거기 한 달 동안 있을 거야.
+large|큰|I'd like a large coffee.|큰 사이즈 커피 주세요.
+business|사업, 일|He started his own business.|걔는 자기 사업을 시작했어.
+without|~ 없이|I can't live without coffee.|나는 커피 없이 못 살아.
+information|정보|Where can I get more information?|정보를 더 어디서 얻을 수 있어요?
+government|정부|The government built a new library.|정부가 새 도서관을 지었어.
+word|단어|I don't know this word.|나는 이 단어를 몰라.
+issue|문제, 쟁점|We need to talk about this issue.|우리는 이 문제에 대해 이야기해야 해.
+market|시장|We went to the night market.|우리는 야시장에 갔어.
+build|짓다|They build houses.|그들은 집을 지어.
+service|서비스|The service was great.|서비스가 아주 좋았어.
+against|~에 반대하여, 기대어|Don't lean against the door.|문에 기대지 마.
+believe|믿다|I can't believe it.|믿을 수가 없어.
+second|두 번째의, 초|This is my second visit.|나는 이번이 두 번째 방문이야.
+though|비록 ~지만|I went out though it was raining.|비가 왔지만 나는 나갔어.
+love|사랑하다|I love this city.|나는 이 도시를 사랑해.
+increase|늘다, 늘리다|Prices increase every year.|물가는 매년 올라.
+job|직업, 일|I like my job.|나는 내 일을 좋아해.
+plan|계획|Do you have any plan for tonight?|오늘 밤에 무슨 계획 있어?
+result|결과|I'm waiting for the result.|나는 결과를 기다리고 있어.
+example|예시|Can you give me an example?|예를 하나 들어줄래?
+happen|일어나다|How did it happen?|그게 어떻게 일어난 거야?
+offer|제안하다, 제안|They made me a good offer.|그들이 나에게 좋은 제안을 했어.
+young|젊은, 어린|I came here when I was young.|나는 어릴 때 여기 왔어.
+close|닫다, 가까운|Close your eyes.|눈을 감아.
+program|프로그램|The program starts on Monday.|그 프로그램은 월요일에 시작해.
+lead|이끌다|This road will lead you to the beach.|이 길을 따라가면 해변이 나와.
+hour|시간|It takes an hour to get there.|거기 가는 데 한 시간 걸려.
+student|학생|I was a student then.|나는 그때 학생이었어.
+face|얼굴|Wash your face.|세수해.
+hope|바라다|I hope you like it.|네 마음에 들면 좋겠어.
+idea|생각, 아이디어|That's a great idea.|정말 좋은 생각이야.
+cost|비용이 들다|How much does it cost?|비용이 얼마나 들어요?
+less|더 적은|I want to work less.|나는 일을 덜 하고 싶어.
+room|방|My room is messy.|내 방은 지저분해.
+until|~까지|I worked until nine.|나는 아홉 시까지 일했어.
+reason|이유|There is a good reason.|좋은 이유가 있어.
+form|양식, 형태|Please fill in this form.|이 양식을 작성해주세요.
+spend|쓰다, 보내다|I spend time with my family.|나는 가족과 시간을 보내.
+level|수준|What's your English level?|너의 영어 수준은 어때?
+person|사람|She is a kind person.|걔는 친절한 사람이야.
+member|회원|Are you a member?|회원이세요?
+enough|충분한|We have enough time.|우리는 시간이 충분해.
+bad|나쁜|I had a bad dream.|나는 나쁜 꿈을 꿨어.
+city|도시|This city never sleeps.|이 도시는 절대 잠들지 않아.
+able|~할 수 있는|I wasn't able to sleep.|나는 잠을 잘 수 없었어.
+whether|~인지 아닌지|I don't know whether he is coming.|나는 걔가 오는지 안 오는지 몰라.
+line|줄|Is this the line for tickets?|이게 표 사는 줄이에요?
+side|쪽, 옆|Walk on the right side.|오른쪽으로 걸어.
+quite|꽤|The food was quite good.|음식이 꽤 좋았어.
+although|비록 ~지만|Although it was late, we kept talking.|늦었지만 우리는 계속 이야기했어.
+sure|확실한|Are you sure?|확실해?
+term|용어, 기간|I don't know this term.|나는 이 용어를 몰라.
+least|최소의|He has the least experience.|걔가 경험이 가장 적어.
+age|나이|We are the same age.|우리는 나이가 같아.
+low|낮은|The battery is low.|배터리가 얼마 없어.
+within|~ 이내에|I'll be back within an hour.|한 시간 안에 돌아올게.
+process|과정|It's a long process.|그건 긴 과정이야.
+public|공공의|Is there a public bathroom?|공중화장실이 있어요?
+often|자주|How often do you exercise?|얼마나 자주 운동해?
+train|기차|The train is late.|기차가 늦었어.
+possible|가능한|Is it possible to change my ticket?|표를 바꾸는 게 가능해요?
+actually|사실은|Actually, I don't like coffee.|사실 나는 커피를 안 좋아해.
+rather|오히려, 차라리|I'd rather stay home.|나는 차라리 집에 있을래.
+consider|고려하다|I'll consider it.|고려해볼게.
+price|가격|What's the price of this painting?|이 그림 가격이 얼마예요?
+parent|부모|Being a parent is hard.|부모가 되는 건 힘들어.
+hard|어려운, 열심히|This question is hard.|이 문제는 어려워.
+control|조절하다|I can't control my feelings.|나는 내 감정을 조절할 수 없어.
+already|이미|I already ate lunch.|나는 이미 점심을 먹었어.
+concern|걱정, 관심사|Thank you for your concern.|걱정해줘서 고마워.
+product|제품|This product is popular in Korea.|이 제품은 한국에서 인기가 많아.
+story|이야기|It's a true story.|그건 실제 이야기야.
+almost|거의|I'm almost there.|나 거의 다 왔어.
+continue|계속하다|Let's continue after lunch.|점심 먹고 계속하자.
+stand|서다|We had to stand for an hour.|우리는 한 시간 동안 서 있어야 했어.
+whole|전체의|I ate the whole pizza.|나는 피자 한 판을 통째로 먹었어.
+yet|아직|I haven't finished yet.|나 아직 못 끝냈어.
+rate|비율, 요금|What's the exchange rate?|환율이 어떻게 돼요?
+care|신경 쓰다, 돌봄|I don't care about money.|나는 돈에 신경 안 써.
+expect|기대하다, 예상하다|I didn't expect to see you here.|너를 여기서 볼 줄 몰랐어.
+effect|효과, 영향|Coffee has no effect on me.|커피는 나한테 효과가 없어.
+sort|종류|What sort of music do you like?|어떤 종류의 음악을 좋아해?
+ever|언젠가, 한 번이라도|Have you ever been to Japan?|일본에 가본 적 있어?
+anything|무엇이든|Do you need anything?|뭐 필요한 거 있어?
+cause|일으키다, 원인|Stress can cause headaches.|스트레스는 두통을 일으킬 수 있어.
+deal|거래|It's a good deal.|좋은 거래야.
+send|보내다|I'll send you a picture.|사진 보내줄게.
+allow|허락하다|They don't allow pets.|그들은 반려동물을 허락하지 않아.
+base|기초, 바닥|The base of the lamp is heavy.|램프 바닥 부분이 무거워.
+probably|아마|I'll probably be late.|나 아마 늦을 거야.
+past|과거, 지난|Forget the past.|과거는 잊어.
+power|힘, 전기|The power went out.|전기가 나갔어.
+test|시험|I passed the test.|나 시험에 합격했어.
+center|중심|The hotel is in the city center.|호텔은 도시 중심에 있어.
+nothing|아무것도 아닌 것|There is nothing in the fridge.|냉장고에 아무것도 없어.
+return|돌아오다, 돌려주다|I need to return this dress.|이 드레스를 반품해야 해요.
+matter|문제, 중요하다|It doesn't matter.|그건 중요하지 않아.
+mind|마음, 꺼리다|Do you mind if I sit here?|여기 앉아도 괜찮을까요?
+value|가치|This ring has great value to me.|이 반지는 나에게 큰 가치가 있어.
+office|사무실|I left my umbrella at the office.|우산을 사무실에 두고 왔어.
+record|기록하다, 기록|I want to record my voice.|내 목소리를 녹음하고 싶어.
+force|힘, 강요하다|Don't force yourself to eat.|억지로 먹지 마.
+several|여러 개의|I've seen it several times.|나는 그걸 여러 번 봤어.
+develop|발전시키다|We want to develop a new app.|우리는 새 앱을 개발하고 싶어.
+bit|조금|I'm a bit nervous.|나 조금 긴장돼.
+real|진짜의|Is this real gold?|이거 진짜 금이야?
+answer|대답|I don't know the answer.|나는 답을 몰라.
+figure|숫자, 인물, 생각하다|She is a famous figure in art.|그녀는 미술계의 유명한 인물이야.
+language|언어|English is a useful language.|영어는 유용한 언어야.
+subject|과목, 주제|Art was my favorite subject.|미술은 내가 제일 좋아하는 과목이었어.
+class|수업|I have a dance class today.|나 오늘 춤 수업 있어.
+town|마을, 소도시|It's a quiet town by the sea.|바닷가의 조용한 마을이야.
+half|절반|I ate half of the cake.|나는 케이크의 절반을 먹었어.
+minute|분|Can you wait a minute?|잠깐만 기다려줄래?
+food|음식|I love spicy food.|나는 매운 음식을 아주 좋아해.
+break|깨다, 쉬는 시간|Be careful not to break it.|깨지 않게 조심해.
+clear|분명한, 맑은|The sky is clear today.|오늘 하늘이 맑아.
+future|미래|I'm excited about the future.|나는 미래가 기대돼.
+either|둘 중 하나|I don't like it either.|나도 그거 안 좋아해.
+ago|~ 전에|I started a month ago.|나는 한 달 전에 시작했어.
+per|~당|It costs ten dollars per person.|한 사람당 십 달러예요.
+remain|남아 있다|Please remain in your seats.|자리에 앉아 계세요.
+among|~ 중에, ~ 사이에|She is popular among young people.|걔는 젊은 사람들 사이에서 인기가 많아.
+win|이기다|I hope we win.|우리가 이기면 좋겠다.
+involve|포함하다, 관련시키다|My job can involve a lot of travel.|내 일은 출장이 많을 수도 있어.
+reach|도착하다, 닿다|I can't reach the top shelf.|맨 위 선반에 손이 안 닿아.
+social|사회적인, 사교적인|He is not very social.|걔는 그렇게 사교적이지 않아.
+period|기간|It was a difficult period in my life.|내 인생에서 힘든 시기였어.
+across|~ 건너편에|The bank is across the street.|은행은 길 건너편에 있어.
+note|메모|I left a note on your desk.|네 책상에 메모를 남겼어.
+history|역사|I'm interested in Korean history.|나는 한국 역사에 관심이 있어.
+create|만들어내다|I want to create something new.|나는 새로운 걸 만들고 싶어.
+along|~을 따라|We walked along the river.|우리는 강을 따라 걸었어.
+type|종류|What type of movies do you like?|어떤 종류의 영화를 좋아해?
+sound|소리, ~하게 들리다|I like the sound of rain.|나는 빗소리를 좋아해.
+music|음악|I always listen to music on the bus.|나는 버스에서 늘 음악을 들어.
+political|정치적인|We avoid political talk at dinner.|우리는 저녁 식사 때 정치 이야기는 피해.
+receive|받다|Did you receive my email?|내 이메일 받았어?
+moment|순간|Wait a moment, please.|잠시만 기다려주세요.
+sale|할인 판매, 판매|These shoes are on sale.|이 신발은 할인 중이야.
+policy|정책, 방침|What is your refund policy?|환불 규정이 어떻게 돼요?
+further|더 멀리, 더|I can't walk any further.|더는 못 걷겠어.
+body|몸|My whole body hurts.|온몸이 아파.
+require|필요로 하다|Some visas require a photo.|어떤 비자는 사진이 필요해.
+general|일반적인|In general, people here are kind.|일반적으로 여기 사람들은 친절해.
+appear|나타나다, ~처럼 보이다|Stars appear at night.|별은 밤에 나타나.
+toward|~ 쪽으로|He walked toward me.|걔가 내 쪽으로 걸어왔어.
+team|팀|Our team won the game.|우리 팀이 경기에서 이겼어.
+easy|쉬운|This recipe is easy.|이 요리법은 쉬워.
+individual|개인의, 개인|Each individual is different.|사람은 각자 달라.
+sense|감각|He has a good sense of humor.|걔는 유머 감각이 좋아.
+perhaps|아마도|Perhaps we should wait.|아마 우리는 기다려야 할 것 같아.
+add|더하다|Add some salt.|소금을 좀 넣어.
+rule|규칙|We have one rule at home.|우리 집에는 규칙이 하나 있어.
+pass|지나가다, 건네주다|Pass me the salt, please.|소금 좀 건네주세요.
+produce|생산하다|They produce great wine here.|여기서는 훌륭한 와인을 생산해.
+sell|팔다|Do you sell stamps?|우표 파나요?
+short|짧은, 키가 작은|I want a short haircut.|머리를 짧게 자르고 싶어요.
+law|법|It's against the law.|그건 법에 어긋나.
+everything|모든 것|Everything is ready.|모든 게 준비됐어.
+research|연구, 조사|I did some research before the trip.|나는 여행 전에 조사를 좀 했어.
+cover|덮다|Cover the pot with a lid.|냄비를 뚜껑으로 덮어.
+position|위치, 자리|She applied for the position.|걔는 그 자리에 지원했어.
+human|인간|We are only human.|우리도 그저 사람이야.
+computer|컴퓨터|My computer is so slow.|내 컴퓨터는 너무 느려.
+situation|상황|It was a funny situation.|웃긴 상황이었어.
+staff|직원들|The hotel staff were friendly.|호텔 직원들이 친절했어.
+activity|활동|What is your favorite outdoor activity?|제일 좋아하는 야외 활동이 뭐야?
+film|영화|The film was too long.|그 영화는 너무 길었어.
+war|전쟁|My grandfather remembers the war.|할아버지는 전쟁을 기억하셔.
+account|계좌, 계정|I want to open a bank account.|은행 계좌를 만들고 싶어요.
+shop|가게|There is a flower shop on the corner.|모퉁이에 꽃 가게가 있어.
+major|주요한, 전공|My major was design.|내 전공은 디자인이었어.
+someone|누군가|Someone is at the door.|누가 문 앞에 있어.
+above|~보다 위에|The picture hangs above the sofa.|그림이 소파 위에 걸려 있어.
+design|디자인|I love the design of this cup.|이 컵 디자인이 정말 마음에 들어.
+event|행사|The event is free for everyone.|그 행사는 모두에게 무료야.
+special|특별한|Today is a special day.|오늘은 특별한 날이야.
+sometimes|가끔|Sometimes I eat alone.|나는 가끔 혼자 먹어.
+condition|상태, 조건|The car is in good condition.|차 상태가 좋아.
+decision|결정|It was a hard decision.|어려운 결정이었어.
+certain|확신하는, 특정한|I'm not certain about the date.|날짜는 확실하지 않아.
+forward|앞으로|Please move forward.|앞으로 이동해주세요.
+main|주된|What's the main dish?|주요리가 뭐예요?
+die|죽다|Plants die without water.|식물은 물이 없으면 죽어.
+describe|묘사하다|Can you describe your house?|너희 집을 묘사해줄래?
+himself|그 자신|He made it himself.|걔가 그걸 직접 만들었어.
+especially|특히|I love fruit, especially mangoes.|나는 과일, 특히 망고를 아주 좋아해.
+strong|강한|This coffee is too strong.|이 커피는 너무 진해.
+rise|오르다, 뜨다|We watched the sun rise.|우리는 해가 뜨는 걸 봤어.
+maybe|아마|Maybe he is asleep.|걔는 아마 자고 있을 거야.
+community|지역 사회, 공동체|Our community has a small library.|우리 동네에는 작은 도서관이 있어.
+else|그 밖의|Do you want anything else?|다른 것도 필요해?
+particular|특정한|I'm not looking for anything in particular.|특별히 찾는 건 없어요.
+role|역할|She played the main role.|걔가 주연을 맡았어.
+join|함께하다, 가입하다|Can I join you?|나도 함께해도 돼?
+difficult|어려운|English grammar is difficult.|영어 문법은 어려워.
+detail|세부 사항|Tell me every detail.|하나도 빠짐없이 자세히 말해줘.
+difference|차이|What's the difference?|차이가 뭐야?
+action|행동|We need action, not words.|말이 아니라 행동이 필요해.
+health|건강|Sleep is important for your health.|잠은 건강에 중요해.
+step|걸음, 단계|Watch your step.|발밑을 조심해.
+true|사실인|Is it true?|그거 사실이야?
+themselves|그들 자신|They painted the house themselves.|그들은 집을 직접 칠했어.
+date|날짜, 데이트|What's the date today?|오늘 며칠이야?
+model|모델, 모형|This is the newest model.|이게 최신 모델이야.
+customer|고객|The customer wants a refund.|그 고객은 환불을 원해.
+front|앞|Let's sit in the front row.|앞줄에 앉자.
+outside|밖에|It's cold outside.|밖은 추워.
+behind|~ 뒤에|The cat is hiding behind the curtain.|고양이가 커튼 뒤에 숨어 있어.
+economic|경제의|The country has economic problems.|그 나라는 경제 문제가 있어.
+site|장소, 현장|This is a famous historic site.|여기는 유명한 유적지야.
+approach|다가가다, 접근법|We need a new approach.|우리는 새로운 접근법이 필요해.
+teacher|선생님|My teacher is very patient.|우리 선생님은 참을성이 많아.
+land|땅, 착륙하다|The plane will land at noon.|비행기는 정오에 착륙할 거야.
+charge|요금을 청구하다, 충전하다|I need to charge my phone.|폰을 충전해야 해.
+finally|마침내|We finally found the theater.|우리는 마침내 극장을 찾았어.
+sign|표지판, 서명하다|Please sign here.|여기에 서명해주세요.
+claim|주장하다|They claim it is the oldest cafe.|그들은 그게 가장 오래된 카페라고 주장해.
+relationship|관계|I have a good relationship with my mom.|나는 엄마와 관계가 좋아.
+travel|여행하다|We travel twice a year.|우리는 일 년에 두 번 여행해.
+enjoy|즐기다|Enjoy your meal.|맛있게 드세요.
+death|죽음|The play is about love and death.|그 연극은 사랑과 죽음에 관한 거야.
+nice|좋은, 친절한|The staff were so nice.|직원들이 정말 친절했어.
+amount|양|That's a large amount of sugar.|설탕 양이 많네.
+regard|여기다|I regard her as a friend.|나는 걔를 친구로 여겨.
+organization|단체, 조직|She works for a small organization.|걔는 작은 단체에서 일해.
+couple|커플, 두어 개|That couple looks so happy.|저 커플은 정말 행복해 보여.
+act|행동하다, 연기하다|He can act and sing.|걔는 연기도 하고 노래도 할 수 있어.
+range|범위|That's out of my price range.|그건 내 예산 범위를 벗어나.
+quality|품질|The quality of this bag is great.|이 가방 품질이 아주 좋아.
+project|프로젝트|We finished the project on time.|우리는 프로젝트를 제때 끝냈어.
+road|도로|The road is closed.|도로가 막혔어.
+accord|합의, 일치|The two countries signed an accord.|두 나라가 합의서에 서명했어.
+list|목록|Make a shopping list.|쇼핑 목록을 만들어.
+therefore|그러므로|It rained. Therefore, we stayed in.|비가 왔어. 그래서 우리는 안에 있었어.
+wear|입다|What should I wear tonight?|오늘 밤에 뭐 입지?
+fund|기금|We have a travel fund.|우리는 여행 자금이 있어.
+rest|쉬다, 나머지|You should rest today.|너 오늘은 쉬어야 해.
+kid|아이|I loved drawing when I was a kid.|나는 아이였을 때 그리기를 아주 좋아했어.
+industry|산업|He works in the music industry.|걔는 음악 업계에서 일해.
+education|교육|Education is important for children.|교육은 아이들에게 중요해.
+measure|재다|Measure the table first.|먼저 탁자 크기를 재.
+kill|죽이다|Frost can kill the plants.|서리가 식물을 죽일 수 있어.
+serve|제공하다, 차려내다|They serve breakfast until ten.|열 시까지 아침 식사를 제공해.
+likely|~할 것 같은|It's likely to rain.|비가 올 것 같아.
+certainly|확실히|I certainly enjoyed the show.|나는 정말로 공연을 즐겼어.
+national|국가의|It's a national holiday.|국경일이야.
+itself|그 자체|The door closes by itself.|문은 저절로 닫혀.
+teach|가르치다|Can you teach me this song?|나한테 이 노래 가르쳐줄래?
+field|들판, 분야|The field is full of flowers.|들판이 꽃으로 가득해.
+security|보안|We went through airport security.|우리는 공항 보안 검색을 통과했어.
+air|공기|The air is fresh here.|여기는 공기가 상쾌해.
+benefit|혜택, 이점|What is the main benefit?|가장 큰 이점이 뭐야?
+trade|무역, 교환하다|Let's trade seats.|자리를 바꾸자.
+risk|위험|It's worth the risk.|위험을 감수할 만해.
+news|소식, 뉴스|I have good news.|좋은 소식이 있어.
+standard|기준|Her standard is very high.|걔는 기준이 아주 높아.
+vote|투표하다|Did you vote?|너 투표했어?
+percent|퍼센트|It's twenty percent off.|이십 퍼센트 할인이야.
+focus|집중하다|I can't focus today.|나 오늘 집중이 안 돼.
+space|공간, 우주|There is no space in my bag.|내 가방에 공간이 없어.
+instead|대신에|Let's walk instead.|대신 걷자.
+realize|깨닫다|I didn't realize it was so late.|이렇게 늦은 줄 몰랐어.
+usually|보통|I usually get up at six.|나는 보통 여섯 시에 일어나.
+data|데이터, 자료|I used all my data.|나 데이터를 다 썼어.
+single|하나의, 독신인|Is he single?|걔는 싱글이야?
+address|주소|What's your address?|주소가 어떻게 되세요?
+chance|기회|Give me one more chance.|한 번만 더 기회를 줘.
+accept|받아들이다|Do you accept credit cards?|신용카드 받으세요?
+society|사회|Society changes quickly.|사회는 빠르게 변해.
+technology|기술|My dad is not good with technology.|아빠는 기술에 서툴러.
+mention|언급하다|Did she mention my name?|걔가 내 이름을 언급했어?
+choice|선택|You made a good choice.|좋은 선택을 했네.
+common|흔한|That's a common mistake.|그건 흔한 실수야.
+culture|문화|I want to learn about your culture.|너희 문화에 대해 배우고 싶어.
+total|합계, 총|What's the total?|전부 얼마예요?
+demand|요구하다, 수요|There is a big demand for tickets.|표를 찾는 사람이 많아.
+material|재료|What material is this dress?|이 드레스는 무슨 소재예요?
+limit|한계, 제한|There is a time limit.|시간제한이 있어.
+due|~할 예정인, 기한인|When is the report due?|보고서 마감이 언제야?
+wrong|틀린|I got on the wrong bus.|나 버스를 잘못 탔어.
+foot|발|I hurt my foot.|나 발을 다쳤어.
+effort|노력|Thank you for your effort.|애써줘서 고마워.
+attention|주의, 관심|May I have your attention?|주목해주시겠어요?
+check|확인하다|Check your bag again.|가방을 다시 확인해봐.
+complete|완성하다, 완전한|The set is complete now.|이제 세트가 완성됐어.
+lie|눕다, 거짓말하다|Don't lie to me.|나한테 거짓말하지 마.
+reduce|줄이다|I want to reduce my stress.|나는 스트레스를 줄이고 싶어.
+personal|개인적인|Can I ask a personal question?|개인적인 질문 하나 해도 돼?
+animal|동물|What animal do you like most?|무슨 동물을 제일 좋아해?
+current|현재의|What is your current address?|현재 주소가 어떻게 되세요?
+century|세기, 백 년|This church is a century old.|이 교회는 백 년 됐어.
+evidence|증거|There is no evidence.|증거가 없어.
+exist|존재하다|Do ghosts exist?|유령은 존재할까?
+similar|비슷한|Our voices are similar.|우리는 목소리가 비슷해.
+fight|싸우다, 싸움|We had a big fight.|우리는 크게 싸웠어.
+leader|지도자|She is a natural leader.|걔는 타고난 리더야.
+fine|괜찮은|I'm fine, thanks.|나는 괜찮아, 고마워.
+former|이전의|He is my former boss.|그는 내 전 상사야.
+contact|연락하다|How can I contact you?|어떻게 연락하면 될까요?
+particularly|특히|I particularly liked the last song.|나는 특히 마지막 노래가 좋았어.
+sport|운동, 스포츠|Tennis is my favorite sport.|테니스는 내가 제일 좋아하는 스포츠야.
+prepare|준비하다|I need to prepare dinner.|저녁을 준비해야 해.
+discuss|의논하다|Let's discuss it tomorrow.|내일 그걸 의논하자.
+response|대답, 반응|I'm waiting for a response.|나는 답을 기다리고 있어.
+voice|목소리|Her voice is beautiful.|걔 목소리는 아름다워.
+piece|조각|Would you like a piece of pie?|파이 한 조각 드실래요?
+suppose|생각하다, 가정하다|I suppose you're right.|네 말이 맞는 것 같아.
+apply|지원하다, 바르다|I want to apply for this job.|나는 이 일에 지원하고 싶어.
+president|대통령, 회장|The president gave a speech.|대통령이 연설을 했어.
+compare|비교하다|Don't compare yourself with others.|자신을 남과 비교하지 마.
+court|법정, 경기장|We booked a tennis court.|우리는 테니스장을 예약했어.
+police|경찰|Call the police!|경찰을 불러!
+store|가게|The store opens at ten.|그 가게는 열 시에 열어.
+poor|가난한, 불쌍한|They were poor but happy.|그들은 가난했지만 행복했어.
+knowledge|지식|She has great knowledge of art.|걔는 미술에 대한 지식이 많아.
+arm|팔|I broke my arm last year.|나는 작년에 팔이 부러졌어.
+heart|심장, 마음|My heart is beating fast.|심장이 빨리 뛰고 있어.
+source|출처, 원천|What is the source of this story?|이 이야기의 출처가 뭐야?
+employee|직원|He is a new employee.|그는 신입 직원이야.
+manage|관리하다, 해내다|I can manage it alone.|나 혼자 해낼 수 있어.
+simply|그냥, 간단히|I simply don't have time.|나는 그냥 시간이 없어.
+bank|은행|I need to stop at the bank.|나 은행에 들러야 해.
+firm|회사, 단단한|She works at a law firm.|걔는 법률 회사에서 일해.
+cell|세포, 휴대전화의|My cell phone is dead.|내 휴대전화가 꺼졌어.
+article|기사|I read an interesting article.|나 흥미로운 기사를 읽었어.
+attack|공격하다|The dog won't attack you.|그 개는 너를 공격하지 않을 거야.
+foreign|외국의|I like watching foreign films.|나는 외국 영화 보는 걸 좋아해.
+surprise|놀라움, 놀라게 하다|It's a surprise for you.|너를 위한 깜짝 선물이야.
+feature|특징, 기능|This feature is very useful.|이 기능은 아주 유용해.
+factor|요인|Price is an important factor.|가격은 중요한 요인이야.
+recently|최근에|I started yoga recently.|나는 최근에 요가를 시작했어.
+affect|영향을 주다|The weather can affect my mood.|날씨는 내 기분에 영향을 줄 수 있어.
+drop|떨어뜨리다|Don't drop it!|그거 떨어뜨리지 마!
+recent|최근의|This is a recent photo.|이건 최근 사진이야.
+relate|공감하다, 관련짓다|I can relate to that.|나도 그거 공감돼.
+official|공식적인|Check the official website.|공식 웹사이트를 확인해.
+financial|금융의, 재정의|We need financial advice.|우리는 재정 조언이 필요해.
+art|예술, 미술|I studied art in college.|나는 대학에서 미술을 공부했어.
+campaign|캠페인|Our team started a new campaign.|우리 팀은 새 캠페인을 시작했어.
+private|사적인|This is a private beach.|여기는 개인 전용 해변이야.
+pause|잠시 멈추다|Can you pause the movie?|영화 잠깐 멈춰줄래?
+everyone|모든 사람|Everyone stood up and clapped.|모두가 일어나 박수를 쳤어.
+page|쪽, 페이지|Turn to page ten.|십 쪽을 펴.
+worry|걱정하다|Don't worry about me.|내 걱정은 하지 마.
+summer|여름|We go to the beach every summer.|우리는 여름마다 해변에 가.
+opinion|의견|What's your opinion?|네 의견은 어때?
+park|공원, 주차하다|Let's have lunch in the park.|공원에서 점심 먹자.
+represent|대표하다|She will represent our team.|걔가 우리 팀을 대표할 거야.
+key|열쇠|I can't find my key.|열쇠를 못 찾겠어.
+inside|안에|Let's go inside.|안으로 들어가자.
+manager|관리자|Can I speak to the manager?|매니저와 얘기할 수 있을까요?
+international|국제적인|Where is the international terminal?|국제선 터미널이 어디예요?
+contain|들어 있다|Does this contain nuts?|여기 견과류 들어 있어요?
+notice|알아차리다|Did you notice my new hair?|내 새 머리 알아봤어?
+wonder|궁금해하다|I wonder what happened.|무슨 일이 있었는지 궁금해.
+nature|자연|I feel calm in nature.|나는 자연 속에서 마음이 편안해.
+structure|구조|The structure of the play is simple.|그 연극의 구조는 단순해.
+section|구역, 부분|Where is the travel section?|여행 코너가 어디예요?
+exactly|정확히|That's exactly what I want.|그게 바로 내가 원하는 거야.
+plant|식물, 심다|I water this plant once a week.|나는 이 식물에 일주일에 한 번 물을 줘.
+worker|일하는 사람|He is a hard worker.|걔는 열심히 일하는 사람이야.
+press|누르다|Press this button.|이 버튼을 눌러.
+whatever|무엇이든|You can eat whatever you want.|원하는 건 뭐든 먹어도 돼.
+necessary|필요한|Is it necessary to book?|예약이 꼭 필요해요?
+region|지역|This region is famous for wine.|이 지역은 와인으로 유명해.
+growth|성장|Sleep helps growth in children.|잠은 아이들의 성장을 도와.
+evening|저녁|We had a lovely evening.|우리는 멋진 저녁을 보냈어.
+influence|영향|My mother had a big influence on me.|어머니는 나에게 큰 영향을 주셨어.
+respect|존중하다|I respect your opinion.|나는 네 의견을 존중해.
+various|다양한|They sell various kinds of cheese.|거기는 다양한 종류의 치즈를 팔아.
+catch|잡다|I have to catch the last train.|나는 막차를 타야 해.
+thus|따라서|It was sold out. Thus, we went home.|매진됐어. 따라서 우리는 집에 갔어.
+skill|기술, 실력|Cooking is a useful skill.|요리는 유용한 기술이야.
+attempt|시도|It was my first attempt.|나의 첫 시도였어.
+son|아들|Their son is three years old.|그들의 아들은 세 살이야.
+simple|간단한|I like simple designs.|나는 단순한 디자인을 좋아해.
+medium|중간의|Medium size, please.|중간 크기로 주세요.
+average|평균의|What's the average temperature in May?|오월 평균 기온이 어떻게 돼?
+stock|재고, 주식|It's out of stock.|그건 재고가 없어.
+management|관리, 경영진|He is good at time management.|걔는 시간 관리를 잘해.
+hit|치다|The ball hit the window.|공이 창문을 쳤어.
+establish|설립하다|They plan to establish a school.|그들은 학교를 세울 계획이야.
+indeed|정말로|It was indeed a great show.|정말로 멋진 공연이었어.
+final|마지막의|This is the final call.|마지막 탑승 안내입니다.
+economy|경제|The economy is getting better.|경제가 나아지고 있어.
+fit|맞다|These pants don't fit me.|이 바지는 나한테 안 맞아.
+guy|남자, 녀석|He is a funny guy.|걔는 웃긴 녀석이야.
+function|기능|This button has no function.|이 버튼은 아무 기능이 없어.
+yesterday|어제|I met her yesterday.|나는 어제 걔를 만났어.
+image|이미지, 모습|That image stayed in my mind.|그 모습이 내 마음에 남았어.
+size|크기|Do you have a bigger size?|더 큰 사이즈 있어요?
+behavior|행동|His behavior was strange.|걔 행동이 이상했어.
+addition|추가|In addition, it's free.|게다가 무료야.
+determine|결정하다, 알아내다|We need to determine the cause.|우리는 원인을 알아내야 해.
+population|인구|What's the population of Seoul?|서울 인구가 얼마나 돼?
+fail|실패하다|Don't be afraid to fail.|실패하는 걸 두려워하지 마.
+environment|환경|We must protect the environment.|우리는 환경을 보호해야 해.
+production|제작, 생산|It's a new production of Cats.|그건 캣츠의 새 제작 공연이야.
+contract|계약|I signed the contract today.|나 오늘 계약서에 서명했어.
+player|선수|He is a great soccer player.|걔는 훌륭한 축구 선수야.
+comment|댓글, 의견|Leave a comment below.|아래에 댓글을 남겨줘.
+enter|들어가다|Please enter through the main door.|정문으로 들어가주세요.
+occur|일어나다|Accidents occur every day.|사고는 매일 일어나.
+alone|혼자|I like traveling alone.|나는 혼자 여행하는 걸 좋아해.
+drug|약|This drug makes you sleepy.|이 약은 졸리게 해.
+wall|벽|I hung a painting on the wall.|나는 벽에 그림을 걸었어.
+series|시리즈|I'm watching a new series.|나는 새 시리즈를 보고 있어.
+direct|직접적인|Is there a direct flight?|직항편이 있어요?
+success|성공|The show was a big success.|공연은 대성공이었어.
+tomorrow|내일|See you tomorrow.|내일 봐.
+director|감독, 연출가|Who is the director of this play?|이 연극 연출가가 누구야?
+clearly|분명하게|Please speak clearly.|또렷하게 말해주세요.
+lack|부족하다, 부족|I have a lack of sleep.|나는 잠이 부족해.
+review|후기, 검토하다|The review was very good.|후기가 아주 좋았어.
+depend|의존하다, ~에 달려 있다|You can depend on me.|나한테 의지해도 돼.
+race|경주|He won the race.|걔가 경주에서 이겼어.
+recognize|알아보다|I didn't recognize you.|너를 못 알아봤어.
+purpose|목적|What's the purpose of your visit?|방문 목적이 무엇인가요?
+department|부서|Which department do you work in?|어느 부서에서 일해?
+gain|얻다|I want to gain more experience.|나는 경험을 더 얻고 싶어.
+college|대학|We met in college.|우리는 대학에서 만났어.
+board|판, 탑승하다|We can board the plane now.|이제 비행기에 탑승할 수 있어.
+holiday|휴일|Where are you going for the holiday?|휴일에 어디 가?
+mark|표시하다|Mark the date on your calendar.|달력에 날짜를 표시해.
+church|교회|The church is four hundred years old.|그 교회는 사백 년 됐어.
+machine|기계|The coffee machine is broken.|커피 기계가 고장 났어.
+item|물건, 항목|This item is not for sale.|이 물건은 파는 게 아니에요.
+prove|증명하다|Can you prove it?|그걸 증명할 수 있어?
+cent|센트|It costs fifty cents, not one cent more.|오십 센트야, 일 센트도 더 안 받아.
+season|계절|Fall is my favorite season.|가을은 내가 제일 좋아하는 계절이야.
+stuff|물건, 것들|I have too much stuff.|나는 물건이 너무 많아.
+wide|넓은|The river is very wide.|그 강은 아주 넓어.
+anyone|누구든|Does anyone speak Korean here?|여기 한국어 하는 분 있어요?
+method|방법|This method works for me.|이 방법이 나한테 맞아.
+analysis|분석|His analysis was correct.|걔의 분석은 맞았어.
+election|선거|The election is next month.|선거는 다음 달이야.
+military|군대의|He finished his military service.|걔는 군 복무를 마쳤어.
+hotel|호텔|Our hotel is near the theater.|우리 호텔은 극장 근처에 있어.
+club|동아리, 클럽|I joined a book club.|나는 독서 모임에 들었어.
+below|~ 아래에|The temperature is below zero.|기온이 영하야.
+movie|영화|What's your favorite movie?|제일 좋아하는 영화가 뭐야?
+doctor|의사|You should see a doctor.|의사에게 가보는 게 좋겠어.
+discussion|토론, 논의|We had a long discussion.|우리는 길게 논의했어.
+sorry|미안한|I'm sorry I'm late.|늦어서 미안해.
+challenge|도전|Learning English is a big challenge.|영어를 배우는 건 큰 도전이야.
+nation|국가|The whole nation watched the game.|온 국민이 그 경기를 봤어.
+nearly|거의|I nearly missed my flight.|나 비행기를 놓칠 뻔했어.
+statement|성명, 진술|He made a public statement.|그는 공개 성명을 냈어.
+link|연결, 링크|Send me the link.|링크 보내줘.
+despite|~에도 불구하고|We went out despite the rain.|우리는 비가 오는데도 나갔어.
+advantage|장점|What is the advantage of living here?|여기 사는 장점이 뭐야?
+ready|준비된|Are you ready to order?|주문하시겠어요?
+marry|결혼하다|Will you marry me?|나랑 결혼해줄래?
+strike|파업, 치다|The train workers are on strike.|철도 노동자들이 파업 중이야.
+mile|마일|The beach is a mile from here.|해변은 여기서 일 마일 거리야.
+seek|찾다, 구하다|You should seek help.|너는 도움을 구해야 해.
+ability|능력|She has the ability to make people smile.|걔는 사람들을 미소 짓게 하는 능력이 있어.
+unit|단위, 한 개|Each unit has a kitchen.|집마다 부엌이 있어.
+card|카드|Can I pay by card?|카드로 계산해도 돼요?
+quickly|빨리|Time passes quickly.|시간은 빨리 지나가.
+interview|면접, 인터뷰|I have a job interview tomorrow.|나 내일 면접 있어.
+agreement|합의, 동의|We finally reached an agreement.|우리는 마침내 합의에 이르렀어.
+release|발매하다, 놓아주다|They will release a new album in May.|그들은 오월에 새 앨범을 낼 거야.
+tax|세금|Is tax included?|세금 포함이에요?
+solution|해결책|There must be a solution.|분명 해결책이 있을 거야.
+capital|수도|Paris is the capital of France.|파리는 프랑스의 수도야.
+popular|인기 있는|This cafe is very popular.|이 카페는 아주 인기가 많아.
+specific|구체적인|Can you be more specific?|좀 더 구체적으로 말해줄래?
+fear|두려움|I have a fear of heights.|나는 높은 곳이 무서워.
+aim|목표, 겨냥하다|My aim is to speak English well.|내 목표는 영어를 잘하는 거야.
+television|텔레비전|We don't have a television.|우리는 텔레비전이 없어.
+serious|진지한, 심각한|Are you serious?|진심이야?
+target|목표, 대상|We reached our sales target.|우리는 판매 목표를 달성했어.
+degree|정도, 학위|She has a degree in music.|걔는 음악 학위가 있어.
+access|접근, 이용|Do I have access to the pool?|수영장을 이용할 수 있나요?
+movement|움직임|I love the movement of the dancers.|나는 무용수들의 움직임이 정말 좋아.
+treat|대하다, 대접|They treat me like family.|그들은 나를 가족처럼 대해.
+identify|알아보다, 확인하다|Can you identify this bird?|이 새가 뭔지 알아?
+loss|상실, 손실|I'm sorry for your loss.|상심이 크시겠어요.
+modern|현대의|I prefer modern art.|나는 현대 미술을 더 좋아해.
+pressure|압박|I feel a lot of pressure at work.|나는 직장에서 압박을 많이 느껴.
+bus|버스|Which bus goes to the museum?|어느 버스가 미술관에 가요?
+treatment|치료|The treatment worked well.|치료가 잘 들었어.
+yourself|너 자신|Take care of yourself.|몸 잘 챙겨.
+supply|공급하다|They supply fresh bread to cafes.|그들은 카페에 신선한 빵을 공급해.
+village|마을|My grandmother lives in a small village.|할머니는 작은 마을에 사셔.
+natural|자연스러운, 천연의|Your English sounds natural.|네 영어는 자연스럽게 들려.
+express|표현하다|It's hard to express my feelings.|내 감정을 표현하기가 어려워.
+indicate|나타내다|The signs indicate the exit.|표지판이 출구를 나타내.
+attend|참석하다|I can't attend the meeting.|나는 회의에 참석할 수 없어.
+investment|투자|A good bed is a good investment.|좋은 침대는 좋은 투자야.
+score|점수|What's the score?|점수가 어떻게 돼?
+organize|정리하다, 조직하다|I need to organize my closet.|옷장을 정리해야 해.
+trip|여행|How was your trip?|여행은 어땠어?
+beyond|~ 너머에|There is a lake beyond the hill.|언덕 너머에 호수가 있어.
+potential|잠재력|She has great potential.|걔는 잠재력이 커.
+energy|에너지|I have no energy today.|나 오늘 기운이 없어.
+trouble|문제, 곤란|I'm in trouble.|나 큰일 났어.
+relation|관계|What is your relation to him?|그와 어떤 관계세요?
+touch|만지다|Please don't touch the paintings.|그림을 만지지 마세요.
+file|파일|I can't open this file.|이 파일이 안 열려.
+middle|가운데|I woke up in the middle of the night.|나는 한밤중에 깼어.
+bar|술집, 막대|Let's meet at the hotel bar.|호텔 바에서 만나자.
+suffer|고통받다|Many people suffer from back pain.|많은 사람이 허리 통증으로 고생해.
+strategy|전략|We need a better strategy.|우리는 더 나은 전략이 필요해.
+deep|깊은|The water is deep here.|여기는 물이 깊어.
+except|~을 제외하고|We open every day except Monday.|월요일을 제외하고 매일 열어요.
+tend|~하는 경향이 있다|I tend to talk too fast.|나는 말을 너무 빨리 하는 편이야.
+advance|미리, 전진|You should book in advance.|미리 예약하는 게 좋아.
+fill|채우다|Fill the glass with ice.|잔을 얼음으로 채워.
+star|별, 스타|I can see a bright star.|밝은 별이 보여.
+network|네트워크, 연결망|The network is slow here.|여기는 네트워크가 느려.
+generally|대체로|I generally agree with you.|나는 대체로 네 말에 동의해.
+operation|수술, 운영|He had an operation on his knee.|걔는 무릎 수술을 받았어.
+match|경기, 어울리다|These colors match well.|이 색들은 잘 어울려.
+avoid|피하다|I avoid coffee at night.|나는 밤에 커피를 피해.
+throw|던지다|Throw me the ball.|나한테 공을 던져.
+task|과제, 일|This is a difficult task.|이건 어려운 일이야.
+normal|보통의, 정상인|It's normal to be nervous.|긴장하는 건 정상이야.
+goal|목표|My goal is to travel alone.|내 목표는 혼자 여행하는 거야.
+associate|연관 짓다|I associate this song with summer.|나는 이 노래를 들으면 여름이 떠올라.
+positive|긍정적인|She is always positive.|걔는 늘 긍정적이야.
+option|선택지|Do you have a vegetarian option?|채식 메뉴 있어요?
+huge|거대한|The stage was huge.|무대가 거대했어.
+message|메시지|I'll send you a message.|메시지 보낼게.
+instance|사례|For instance, you can take a boat.|예를 들면, 배를 탈 수도 있어.
+style|스타일|I like your style.|나는 네 스타일이 좋아.
+refer|참고하다, 가리키다|Please refer to the map.|지도를 참고해주세요.
+push|밀다|Push the door, don't pull.|문을 당기지 말고 밀어.
+quarter|사분의 일, 십오 분|It's a quarter past three.|세 시 십오 분이야.
+successful|성공한|She is a successful actor.|걔는 성공한 배우야.
+doubt|의심|I have no doubt about it.|나는 그걸 의심하지 않아.
+competition|대회, 경쟁|He won a singing competition.|걔는 노래 대회에서 우승했어.
+theory|이론|I have a theory about the ending.|나는 결말에 대한 내 나름의 이론이 있어.
+propose|제안하다, 청혼하다|He is going to propose tonight.|걔는 오늘 밤 청혼할 거야.
+reference|참고, 추천서|I keep this book for reference.|나는 참고하려고 이 책을 가지고 있어.
+argument|말다툼, 주장|We had an argument about money.|우리는 돈 때문에 말다툼을 했어.
+adult|어른|Two adult tickets, please.|어른 표 두 장 주세요.
+document|서류|Please print this document.|이 서류를 출력해주세요.
+pattern|무늬, 패턴|I love the pattern on your skirt.|네 치마 무늬가 정말 마음에 들어.
+application|지원서, 신청|I sent my application yesterday.|나는 어제 지원서를 보냈어.
+obviously|분명히|He was obviously tired.|걔는 분명히 피곤했어.
+unclear|불분명한|The sign was unclear.|표지판이 불분명했어.
+bill|계산서|Can we have the bill, please?|계산서 주시겠어요?
+search|찾다, 검색하다|I'll search for it online.|온라인에서 검색해볼게.
+separate|따로따로의|Can we have separate bills?|계산서를 따로 주실래요?
+central|중앙의|We stayed in central London.|우리는 런던 중심부에 묵었어.
+career|직업, 경력|She started her career as a dancer.|걔는 무용수로 경력을 시작했어.
+anyway|어쨌든|Thanks anyway.|어쨌든 고마워.
+speech|연설|His speech was too long.|걔의 연설은 너무 길었어.
+officer|경찰관, 장교|The officer checked my passport.|담당관이 내 여권을 확인했어.
+throughout|~ 내내|It rained throughout the night.|밤새 비가 왔어.
+oil|기름|Add a little olive oil.|올리브 기름을 조금 넣어.
+dress|드레스, 옷을 입다|That dress looks great on you.|그 드레스 너한테 정말 잘 어울려.
+profit|이익|The company made a profit this year.|회사가 올해 이익을 냈어.
+guess|추측하다|Guess what happened today.|오늘 무슨 일이 있었는지 맞혀봐.
+fun|재미|The party was so much fun.|파티가 정말 재미있었어.
+protect|보호하다|Sunscreen can protect your skin.|선크림은 피부를 보호할 수 있어.
+resource|자원, 자료|Water is a precious resource.|물은 소중한 자원이야.
+science|과학|I was bad at science.|나는 과학을 못했어.
+disease|병|Doctors are studying this disease.|의사들이 이 병을 연구하고 있어.
+balance|균형|I lost my balance and fell.|나는 균형을 잃고 넘어졌어.
+damage|손상, 피해|The rain did a lot of damage.|비가 큰 피해를 줬어.
+basis|기준, 기초|We meet on a weekly basis.|우리는 매주 만나.
+author|작가|Who is the author of this book?|이 책의 작가가 누구야?
+basic|기본적인|I know some basic French.|나는 기본적인 프랑스어를 좀 알아.
+hair|머리카락|I need to dry my hair.|머리를 말려야 해.
+male|남자의, 수컷의|The male bird is more colorful.|수컷 새가 색이 더 화려해.
+operate|작동하다, 운영하다|How do you operate this machine?|이 기계는 어떻게 작동해요?
+reflect|비추다, 반영하다|The windows reflect the sunset.|창문이 노을을 비춰.
+useful|유용한|This app is really useful.|이 앱은 정말 유용해.
+restaurant|식당|Do you know a good restaurant near here?|이 근처에 좋은 식당 알아?
+income|수입|Her income went up this year.|걔 수입이 올해 늘었어.
+property|재산, 부동산|This is private property.|여기는 사유지입니다.
+previous|이전의|I liked the previous version.|나는 이전 버전이 좋았어.
+dark|어두운|It gets dark early in winter.|겨울에는 일찍 어두워져.
+imagine|상상하다|Imagine living by the sea.|바닷가에 산다고 상상해봐.
+okay|괜찮은|Is everything okay?|다 괜찮아?
+earn|벌다|I want to earn more money.|나는 돈을 더 벌고 싶어.
+daughter|딸|Their daughter is learning ballet.|그들의 딸은 발레를 배우고 있어.
+post|올리다, 게시물|I'll post the photos tonight.|오늘 밤에 사진을 올릴게.
+newspaper|신문|My dad reads the newspaper every morning.|아빠는 매일 아침 신문을 읽으셔.
+define|정의하다|How do you define success?|너는 성공을 어떻게 정의해?
+conclusion|결론|What's your conclusion?|네 결론은 뭐야?
+clock|시계|The clock on the wall is slow.|벽에 걸린 시계는 느려.
+everybody|모두|Everybody knows that song.|모두가 그 노래를 알아.
+perform|공연하다|They perform eight times a week.|그들은 일주일에 여덟 번 공연해.
+professional|전문적인, 프로의|She is a professional dancer.|걔는 프로 무용수야.
+mine|나의 것|That umbrella is mine.|그 우산은 내 거야.
+debate|토론|We watched the debate on TV.|우리는 TV에서 토론을 봤어.
+memory|기억, 추억|It's a happy memory.|그건 행복한 추억이야.
+object|물건|What is that strange object?|저 이상한 물건은 뭐야?
+maintain|유지하다|It's hard to maintain a diet.|식단을 유지하는 건 어려워.
+credit|공로, 신용|You deserve the credit.|그 공은 네가 받아야 해.
+discover|발견하다|I love to discover small cafes.|나는 작은 카페를 발견하는 걸 아주 좋아해.
+dead|죽은|The flowers are dead.|꽃이 죽었어.
+afternoon|오후|I'm free this afternoon.|나 오늘 오후에 한가해.
+extend|연장하다|Can I extend my stay?|숙박을 연장할 수 있을까요?
+possibility|가능성|There is a possibility of snow.|눈이 올 가능성이 있어.
+direction|방향|We walked in the wrong direction.|우리는 잘못된 방향으로 걸었어.
+facility|시설|The sports facility is new.|그 체육 시설은 새로 지었어.
+variety|다양함|They have a variety of desserts.|거기는 디저트가 다양해.
+daily|매일의|Coffee is part of my daily life.|커피는 내 일상의 일부야.
+clothes|옷|I need to buy some clothes.|옷을 좀 사야 해.
+screen|화면|My phone screen is broken.|내 폰 화면이 깨졌어.
+track|길, 추적하다|You can track your package online.|온라인으로 택배를 추적할 수 있어.
+completely|완전히|I completely forgot about it.|나 그걸 완전히 잊고 있었어.
+female|여성의, 암컷의|The female lead was amazing.|여자 주연이 놀라웠어.
+responsibility|책임|It's my responsibility.|그건 내 책임이야.
+original|원래의, 독창적인|I prefer the original version.|나는 원작이 더 좋아.
+rock|바위, 록 음악|We sat on a big rock.|우리는 큰 바위에 앉았어.
+dream|꿈|My dream is to live in New York.|내 꿈은 뉴욕에 사는 거야.
+nor|~도 아니다|He neither smokes nor drinks.|걔는 담배도 안 피우고 술도 안 마셔.
+university|대학교|My cousin goes to university in Canada.|사촌은 캐나다에서 대학교에 다녀.
+easily|쉽게|I cry easily.|나는 쉽게 울어.
+agency|대행사, 기관|We booked through a travel agency.|우리는 여행사를 통해 예약했어.
+dollar|달러|It costs one dollar.|그건 일 달러야.
+fix|고치다|Can you fix my bike?|내 자전거 고쳐줄 수 있어?
+ahead|앞에|Go ahead. I'm listening.|계속해. 듣고 있어.
+cross|건너다|Let's cross the street here.|여기서 길을 건너자.
+yeah|응|Yeah, I think so too.|응, 나도 그렇게 생각해.
+weight|무게, 체중|I lost some weight.|나 살이 좀 빠졌어.
+legal|합법적인, 법률의|Is it legal to park here?|여기 주차해도 합법이야?
+proposal|제안|My boss liked my proposal.|상사가 내 제안을 좋아했어.
+version|버전|I like the English version better.|나는 영어 버전이 더 좋아.
+conversation|대화|We had a nice conversation.|우리는 즐거운 대화를 나눴어.
+somebody|누군가|Somebody took my seat.|누가 내 자리를 차지했어.
+pound|파운드|This ticket cost me fifty pounds, not a pound less.|이 표는 오십 파운드였어, 일 파운드도 안 깎였어.
+magazine|잡지|I read a magazine on the plane.|나는 비행기에서 잡지를 읽었어.
+shape|모양|The cookies are in the shape of a star.|그 쿠키는 별 모양이야.
+sea|바다|We swam in the sea.|우리는 바다에서 수영했어.
+immediately|즉시|Call me immediately.|즉시 나한테 전화해.
+welcome|환영하다|Welcome to my home.|우리 집에 온 걸 환영해.
+smile|미소, 웃다|You have a beautiful smile.|너는 미소가 아름다워.
+communication|의사소통|Communication is important in a marriage.|결혼 생활에서는 소통이 중요해.
+agent|대리인, 직원|The travel agent was helpful.|여행사 직원이 도움이 됐어.
+traditional|전통적인|We tried traditional food.|우리는 전통 음식을 먹어봤어.
+replace|교체하다|I need to replace the battery.|배터리를 교체해야 해.
+judge|판단하다|Don't judge a book by its cover.|겉만 보고 판단하지 마.
+herself|그녀 자신|She taught herself English.|걔는 영어를 독학했어.
+suddenly|갑자기|Suddenly, the lights went out.|갑자기 불이 꺼졌어.
+generation|세대|Every generation loves this song.|모든 세대가 이 노래를 아주 좋아해.
+estimate|추정하다|I estimate it will take two hours.|나는 두 시간 걸릴 거라고 추정해.
+favorite|가장 좋아하는|What's your favorite color?|제일 좋아하는 색이 뭐야?
+difficulty|어려움|I had difficulty finding the hotel.|나는 호텔을 찾는 데 어려움을 겪었어.
+purchase|구매하다, 구매|You can purchase tickets online.|온라인으로 표를 구매할 수 있어.
+an|하나의|I ate an orange.|나는 오렌지 하나를 먹었어.
+development|발전, 개발|The app is still in development.|그 앱은 아직 개발 중이야.
+a|하나의|I have a dog.|나는 개 한 마리를 키워.
+and|그리고|I like tea and coffee.|나는 차와 커피를 좋아해.
+away|떨어져, 멀리|Please go away.|저리 가줘.
+big|큰|This bag is too big.|이 가방은 너무 커.
+blue|파란색의|I want the blue one.|나는 파란 거로 할래.
+can|~할 수 있다|I can swim.|나는 수영할 수 있어.
+come|오다|Come here, please.|이리 와줘.
+down|아래로|Sit down, please.|앉아주세요.
+for|~을 위해|This gift is for you.|이 선물은 너를 위한 거야.
+go|가다|I go to work by bus.|나는 버스로 출근해.
+here|여기에|I live here.|나는 여기 살아.
+I|나|My husband and I love musicals.|남편과 나는 뮤지컬을 아주 좋아해.
+in|~ 안에|The keys are in my bag.|열쇠는 내 가방 안에 있어.
+is|~이다|This is my seat.|여기는 내 자리야.
+it|그것|I like it a lot.|나는 그게 아주 좋아.
+jump|뛰다|The kids jump on the bed.|아이들이 침대에서 뛰어.
+little|작은|We have a little garden.|우리는 작은 정원이 있어.
+look|보다|Look at the sky.|하늘을 봐.
+make|만들다|I make breakfast every day.|나는 매일 아침을 만들어.
+me|나를, 나에게|Can you help me?|나 좀 도와줄래?
+my|나의|This is my phone.|이건 내 폰이야.
+not|아니다|I'm not hungry.|나는 배고프지 않아.
+one|하나|I need one ticket.|표 한 장이 필요해.
+play|놀다, 연극|The children play outside.|아이들이 밖에서 놀아.
+red|빨간색의|She is wearing a red coat.|걔는 빨간 코트를 입고 있어.
+said|말했다|She said yes.|걔가 좋다고 말했어.
+see|보다|I can see the ocean.|바다가 보여.
+the|그|Close the door, please.|문 좀 닫아줘.
+three|셋|We stayed for three days.|우리는 사흘 동안 머물렀어.
+to|~로|I want to go to Paris.|나는 파리에 가고 싶어.
+two|둘|Two coffees, please.|커피 두 잔 주세요.
+up|위로|Stand up, please.|일어서주세요.
+we|우리는|We are late.|우리 늦었어.
+where|어디에|Where are you now?|너 지금 어디야?
+yellow|노란색의|I bought yellow flowers.|나는 노란 꽃을 샀어.
+you|너|I miss you.|네가 보고 싶어.
+all|모두|All my friends came.|내 친구들이 모두 왔어.
+am|~이다|I am so happy today.|나 오늘 정말 행복해.
+are|~이다|You are so kind.|너 정말 친절하다.
+at|~에|Let's meet at seven.|일곱 시에 만나자.
+ate|먹었다|We ate pizza last night.|우리는 어젯밤에 피자를 먹었어.
+be|~이 되다|I want to be a writer.|나는 작가가 되고 싶어.
+black|검은색의|He always wears black shoes.|걔는 늘 검은 신발을 신어.
+brown|갈색의|She has brown hair.|걔는 머리가 갈색이야.
+but|하지만|It's small but nice.|작지만 좋아.
+came|왔다|My parents came to my house.|부모님이 우리 집에 오셨어.
+did|했다|I did my homework.|나는 숙제를 했어.
+do|하다|What do you do on weekends?|주말에 뭐 해?
+eat|먹다|Let's eat together.|같이 먹자.
+four|넷|There are four chairs.|의자가 네 개 있어.
+get|받다, 얻다|Where did you get that bag?|그 가방 어디서 났어?
+good|좋은|This is a good idea.|이거 좋은 생각이야.
+have|가지고 있다|I have two cats.|나는 고양이가 두 마리 있어.
+he|그는|He is my brother.|그는 내 남동생이야.
+like|좋아하다|I like this song.|나는 이 노래를 좋아해.
+must|반드시 ~해야 하다|You must wear a seat belt.|안전벨트를 꼭 매야 해.
+new|새로운|I need new shoes.|새 신발이 필요해.
+no|아니, 없는|I have no time today.|나 오늘 시간이 없어.
+now|지금|I'm busy now.|나 지금 바빠.
+on|~ 위에|Your phone is on the table.|네 폰은 탁자 위에 있어.
+our|우리의|This is our first trip.|이건 우리의 첫 여행이야.
+out|밖으로|He went out.|걔는 밖으로 나갔어.
+please|제발, 부탁해요|Say that again, please.|다시 한번 말해주세요.
+pretty|예쁜|What a pretty dress!|정말 예쁜 드레스다!
+ran|달렸다|I ran to the station.|나는 역까지 달렸어.
+ride|타다|I ride my bike to work.|나는 자전거를 타고 출근해.
+saw|보았다|I saw a great musical.|나는 멋진 뮤지컬을 봤어.
+say|말하다|How do you say this in English?|이걸 영어로 어떻게 말해?
+she|그녀는|She is a nurse.|그녀는 간호사야.
+so|매우, 그래서|I'm so tired.|나 정말 피곤해.
+soon|곧|See you soon.|곧 보자.
+that|저것, 그것|What is that?|저게 뭐야?
+there|거기에|I've been there before.|나는 전에 거기 가봤어.
+they|그들은|They are from Spain.|그들은 스페인에서 왔어.
+this|이것|How much is this?|이거 얼마예요?
+too|너무, 또한|It's too hot.|너무 더워.
+under|~ 아래에|The cat is under the bed.|고양이가 침대 아래에 있어.
+want|원하다|I want some water.|물 좀 마시고 싶어.
+was|~였다|The show was amazing.|공연이 정말 놀라웠어.
+well|잘|I slept well last night.|나 어젯밤에 잘 잤어.
+went|갔다|We went to Busan.|우리는 부산에 갔어.
+what|무엇|What is your name?|이름이 뭐야?
+white|하얀색의|The walls are white.|벽이 하얘.
+who|누구|Who is that man?|저 남자는 누구야?
+will|~할 것이다|I will call you later.|나중에 전화할게.
+with|~와 함께|Come with me.|나랑 같이 가자.
+yes|네|Yes, I like it.|응, 마음에 들어.
+after|~ 후에|I take a walk after lunch.|나는 점심 먹은 후에 산책해.
+again|다시|Let's try again.|다시 해보자.
+any|어떤, 조금의|Do you have any questions?|질문 있어?
+as|~처럼, ~로서|She works as a teacher.|걔는 선생님으로 일해.
+ask|묻다|Can I ask you something?|뭐 좀 물어봐도 돼?
+by|~ 옆에, ~로|I go to work by train.|나는 기차로 출근해.
+could|~할 수 있었다|I could see the stage well.|무대가 잘 보였어.
+every|모든, 매|I study every day.|나는 매일 공부해.
+fly|날다|Birds fly south in winter.|새들은 겨울에 남쪽으로 날아가.
+from|~에서|I'm from Korea.|나는 한국에서 왔어.
+give|주다|Give me a minute.|잠깐만 시간을 줘.
+going|가는 중인|Where are you going?|어디 가는 중이야?
+had|가지고 있었다, 먹었다|We had dinner early.|우리는 저녁을 일찍 먹었어.
+has|가지고 있다|My sister has two kids.|언니는 아이가 둘 있어.
+her|그녀의, 그녀를|I like her voice.|나는 그녀의 목소리가 좋아.
+him|그를|Do you know him?|너 그 사람 알아?
+his|그의|What is his name?|그의 이름이 뭐야?
+how|어떻게|How do I get there?|거기 어떻게 가?
+just|막, 그냥|I just woke up.|나 방금 일어났어.
+let|~하게 하다|Let me help you.|내가 도와줄게.
+live|살다|Where do you live?|너 어디 살아?
+of|~의|I need a cup of coffee.|커피 한 잔이 필요해.
+old|오래된, 나이 든|I love old buildings.|나는 오래된 건물이 아주 좋아.
+once|한 번|I saw her once.|나는 걔를 한 번 봤어.
+over|~ 위로, 끝난|The show is over.|공연이 끝났어.
+put|놓다|Put your bag here.|가방을 여기 놓아.
+round|둥근|We sat at a round table.|우리는 둥근 탁자에 앉았어.
+some|약간의|I bought some fruit.|나는 과일을 좀 샀어.
+stop|멈추다|Please stop here.|여기서 멈춰주세요.
+take|가져가다, 타다|Take an umbrella with you.|우산 가져가.
+thank|고마워하다|Thank you for coming.|와줘서 고마워.
+them|그들을|I met them in Rome.|나는 그들을 로마에서 만났어.
+then|그다음에, 그때|We ate, and then we left.|우리는 먹고, 그다음에 나왔어.
+were|~였다, 있었다|We were at home.|우리는 집에 있었어.
+when|언제|When does it start?|그거 언제 시작해?
+always|항상|I always drink coffee in the morning.|나는 아침에 항상 커피를 마셔.
+around|주위에|Let's walk around the lake.|호수 주위를 걷자.
+because|왜냐하면|I stayed home because it rained.|비가 와서 집에 있었어.
+been|~해 본, 있어 온|Have you been to London?|런던에 가본 적 있어?
+before|~ 전에|Wash your hands before dinner.|저녁 먹기 전에 손 씻어.
+best|최고의|This is the best seat.|여기가 가장 좋은 자리야.
+both|둘 다|We both like art.|우리는 둘 다 미술을 좋아해.
+does|하다|Does he speak English?|걔는 영어를 해?
+fast|빠른, 빨리|You speak too fast.|너 말이 너무 빨라.
+first|첫 번째의|It's my first time here.|나 여기 처음이야.
+five|다섯|Wait five minutes.|오 분만 기다려.
+found|찾았다|I found my ring.|나 반지를 찾았어.
+gave|주었다|He gave me flowers.|걔가 나한테 꽃을 줬어.
+goes|가다|She goes to bed early.|걔는 일찍 잠자리에 들어.
+green|초록색의|I like green tea.|나는 녹차를 좋아해.
+its|그것의|The dog hurt its leg.|개가 다리를 다쳤어.
+made|만들었다|I made a cake for you.|너를 위해 케이크를 만들었어.
+many|많은|How many people came?|사람이 몇 명 왔어?
+off|떨어져, 꺼진|Turn off the lights.|불을 꺼.
+or|또는|Tea or coffee?|차 마실래, 커피 마실래?
+pull|당기다|Pull the door to open it.|문을 당겨서 열어.
+right|옳은, 오른쪽|You are right.|네 말이 맞아.
+sing|노래하다|I sing in the shower.|나는 샤워하면서 노래해.
+sit|앉다|Can I sit here?|여기 앉아도 돼요?
+tell|말해주다|Tell me the story.|그 이야기를 들려줘.
+their|그들의|I love their music.|나는 그들의 음악을 아주 좋아해.
+these|이것들|These shoes are comfortable.|이 신발은 편해.
+those|저것들|Who are those people?|저 사람들은 누구야?
+us|우리를|Come and join us.|와서 우리랑 함께하자.
+use|사용하다|Can I use your pen?|네 펜 써도 돼?
+very|매우|It's very cold today.|오늘은 아주 추워.
+which|어느 것|Which one do you like?|어느 게 마음에 들어?
+why|왜|Why are you crying?|왜 울고 있어?
+wish|바라다|I wish you good luck.|행운을 빌어.
+work|일하다|I work from home.|나는 집에서 일해.
+would|~할 것이다, ~하고 싶다|Would you like some tea?|차 좀 드실래요?
+your|너의|Is this your coat?|이거 네 코트야?
+don't|~하지 않다|I don't know.|나는 몰라.
+about|~에 대하여|Tell me about your trip.|네 여행에 대해 말해줘.
+better|더 좋은|I feel better today.|오늘은 몸이 더 나아.
+bring|가져오다|Bring your passport.|여권을 가져와.
+cut|자르다|Cut the bread, please.|빵을 잘라줘.
+done|끝난|Are you done?|다 했어?
+drink|마시다|I drink a lot of water.|나는 물을 많이 마셔.
+eight|여덟|I get up at eight.|나는 여덟 시에 일어나.
+fall|떨어지다, 넘어지다|Be careful not to fall.|넘어지지 않게 조심해.
+full|가득 찬, 배부른|I'm full, thank you.|배불러, 고마워.
+got|받았다|I got your message.|네 메시지 받았어.
+grow|자라다, 키우다|We grow tomatoes at home.|우리는 집에서 토마토를 키워.
+hold|잡다, 들고 있다|Hold my hand.|내 손을 잡아.
+if|만약 ~라면|Call me if you need help.|도움이 필요하면 전화해.
+laugh|웃다|He makes me laugh.|걔는 나를 웃게 해.
+long|긴|It was a long day.|긴 하루였어.
+much|많은, 많이|Thank you so much.|정말 많이 고마워.
+myself|나 자신|I cut myself.|내가 나를 베었어.
+never|절대 ~않다|I never drink alcohol.|나는 술을 절대 안 마셔.
+own|자신의|I want my own room.|나는 나만의 방을 갖고 싶어.
+pick|고르다, 따다|Pick a number.|숫자를 하나 골라.
+only|오직|I have only one question.|질문이 딱 하나 있어.
+seven|일곱|The show starts at seven.|공연은 일곱 시에 시작해.
+show|보여주다, 공연|Show me your pictures.|네 사진 보여줘.
+six|여섯|I woke up at six.|나는 여섯 시에 깼어.
+small|작은|We live in a small town.|우리는 작은 동네에 살아.
+ten|열|It takes ten minutes.|십 분 걸려.
+today|오늘|What did you do today?|오늘 뭐 했어?
+try|해보다|Try this soup.|이 수프 먹어봐.
+warm|따뜻한|It's warm inside.|안은 따뜻해.
+million|백만|The city has a million people.|그 도시에는 백만 명이 살아.
+hundred|백|The theater is a hundred years old.|그 극장은 백 년 됐어.
+thousand|천|About a thousand people came.|약 천 명이 왔어.
+nine|아홉|My office opens at nine.|우리 사무실은 아홉 시에 열어.
+billion|십억|The world has over eight billion people.|세계 인구는 팔십억 명이 넘어.
+twenty|스물|I was twenty when I met him.|나는 스무 살 때 그를 만났어.
+thirty|서른|The movie starts in thirty minutes.|영화는 삼십 분 뒤에 시작해.
+fifty|쉰|My aunt turned fifty this year.|이모는 올해 쉰 살이 되셨어.
+twelve|열둘|There are twelve months in a year.|일 년은 열두 달이야.
+fifteen|열다섯|The bus comes every fifteen minutes.|버스는 십오 분마다 와.
+nineteen|열아홉|She left home at nineteen.|걔는 열아홉 살에 집을 떠났어.
+forty|마흔|He is almost forty.|걔는 거의 마흔 살이야.
+zero|영|The temperature is zero today.|오늘 기온은 영 도야.
+eighteen|열여덟|You must be eighteen to enter.|입장하려면 열여덟 살이어야 해.
+eleven|열하나|I go to bed at eleven.|나는 열한 시에 자.
+sixteen|열여섯|My niece is sixteen.|내 조카는 열여섯 살이야.
+sixty|예순|My father is over sixty.|아버지는 예순이 넘으셨어.
+fourteen|열넷|We stayed for fourteen nights.|우리는 열네 밤을 묵었어.
+eighty|여든|My grandmother is eighty.|할머니는 여든이셔.
+seventy|일흔|The drive is seventy kilometers.|차로 칠십 킬로미터야.
+seventeen|열일곱|He was seventeen in that photo.|그 사진에서 걔는 열일곱 살이었어.
+thirteen|열셋|Our room is on floor thirteen.|우리 방은 십삼 층이야.
+ninety|아흔|The show is ninety minutes long.|공연은 구십 분이야.
+trillion|일조|It costs over a trillion won.|그건 일조 원이 넘어.
+august|8월|It's very hot in August.|팔월에는 아주 더워.
+july|7월|My birthday is in July.|내 생일은 칠월이야.
+monday|월요일|I hate Monday mornings.|나는 월요일 아침이 싫어.
+october|10월|The leaves turn red in October.|시월에는 나뭇잎이 붉게 변해.
+february|2월|February is the shortest month.|이월은 가장 짧은 달이야.
+january|1월|We got married in January.|우리는 일월에 결혼했어.
+june|6월|The festival is in June.|축제는 유월에 있어.
+friday|금요일|Are you free on Friday?|금요일에 시간 있어?
+saturday|토요일|We have tickets for Saturday.|우리는 토요일 표가 있어.
+sunday|일요일|I clean the house on Sunday.|나는 일요일에 집을 청소해.
+wednesday|수요일|The museum is closed on Wednesday.|그 미술관은 수요일에 닫아.
+thursday|목요일|I have a class on Thursday.|나는 목요일에 수업이 있어.
+april|4월|The cherry blossoms open in April.|벚꽃은 사월에 펴.
+december|12월|It gets very cold in December.|십이월에는 아주 추워져.
+november|11월|I'm taking a trip in November.|나는 십일월에 여행을 가.
+tuesday|화요일|Let's have lunch on Tuesday.|화요일에 점심 먹자.
+march|3월|School starts in March in Korea.|한국에서는 삼월에 학기가 시작해.
+september|9월|The weather is perfect in September.|구월에는 날씨가 완벽해.`,``,``];
+GRADE.forEach((t,lv)=>t.split('\n').forEach(l=>{const[en,ko,s,k]=l.split('|');if(k)BANK.push({id:'v-'+en.toLowerCase().replace(/[^a-z]+/g,'-'),en,ko,s,k,lv})}));
 /* English to Korean, shortened from @langle/en-ko (Wiktionary based), CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/ */
 const DICT=new Map(`the|그
 to|-기 위해, -하려고
@@ -13744,7 +14794,7 @@ zero in|집중하다, 겨냥하다`.split('\n').map(l=>l.split('|'))),REAL=new S
 </script>
 <script>
 {
-const WEB_V=21;
+const WEB_V=22;
 const app=document.getElementById('app');
 const el=(t,p,...k)=>{const e=document.createElement(t);for(const a in p||{}){const v=p[a];if(a==='on')e.onclick=v;else if(a==='cls')e.className=v;else if(a==='html')e.innerHTML=v;else if(v===true)e.setAttribute(a,'');else if(v!==false&&v!=null)e.setAttribute(a,v)}e.append(...k.flat(9).filter(x=>x!=null&&x!==false&&x!==''));return e};
 const D=(c,...k)=>el('div',{cls:c},...k),T=(c,t)=>el('p',{cls:c},t);
@@ -14013,7 +15063,7 @@ function finish(r,t,u,k,label){const nx=nextLesson(),c=D('conf',Array.from({leng
 
 /* ===== daily words: a silent quiz with spaced repetition ===== */
 const BW=new Map(BANK.map(w=>[w.id,w])),wGoal=()=>P.wg||10,wLv=()=>P.wl??[0,0,0,1,2,2][P.level],wSound=()=>P.ws??P.mode!=='quiet',wsay=t=>wSound()&&auto(t);
-const newWords=n=>{const v=wLv(),k=w=>w.lv>=v?w.lv-v:3+v-w.lv;const all=BANK.filter(w=>!words.has(w.id)).sort((a,b)=>k(a)-k(b)),ex=all.filter(w=>w.idiom||w.en.includes(' ')&&!/^(bus stop|turn left|jet lag|standing ovation)$/.test(w.en)).sort((a,b)=>k(a)-k(b)||!!b.idiom-!!a.idiom),wd=all.filter(w=>!ex.includes(w)),o=[];/* expressions first: two for every single word */while(o.length<n&&ex.length+wd.length)o.push(...ex.splice(0,2),...wd.splice(0,1));return o.slice(0,n)},wDue=()=>[...words.values()].filter(w=>w.due<=today()&&BW.has(w.id)).map(w=>({...BW.get(w.id),box:w.box})),wLeft=()=>Math.max(0,wGoal()-(day().w||0));
+const newWords=n=>{const v=wLv(),k=w=>w.lv>=v?w.lv-v:3+v-w.lv;const all=BANK.filter(w=>!words.has(w.id)).sort((a,b)=>k(a)-k(b)),ex=all.filter(w=>w.idiom||w.en.includes(' ')&&!/^(bus stop|turn left|jet lag|standing ovation)$/.test(w.en)).sort((a,b)=>k(a)-k(b)||!!b.idiom-!!a.idiom),xs=new Set(ex),wd=all.filter(w=>!xs.has(w)),o=[];/* expressions first: two for every single word */while(o.length<n&&ex.length+wd.length)o.push(...ex.splice(0,2),...wd.splice(0,1));return o.slice(0,n)},wDue=()=>[...words.values()].filter(w=>w.due<=today()&&BW.has(w.id)).map(w=>({...BW.get(w.id),box:w.box})),wLeft=()=>Math.max(0,wGoal()-(day().w||0));
 const cut=w=>{const i=w.s.search(new RegExp('\\b'+w.en+'\\b','i'));return[w.s.slice(0,i),w.s.slice(i+w.en.length)]};
 const line=(w,x,c)=>{const[a,b]=cut(w);return el('p',{cls:'sen'},a,el('mark',{cls:c},x),b)};
 function wRate(w,ok){const old=words.get(w.id),box=ok?Math.min(5,old?(old.box||0)+1:2):0;saveW({id:w.id,en:w.en,ko:w.ko,box,due:ymd(GAP[box])});if(!old){const d=day();d.w=(d.w||0)+1;const l=[...(P.wr||[]),ok?1:0].slice(-10),n=l.reduce((a,b)=>a+b,0);P.wr=l;if(l.length===10&&(n>=9&&wLv()<2||n<=2&&wLv()>0)){P.wl=wLv()+(n>=9?1:-1);P.wr=[];toast(n>=9?'잘하네! 다음부터 조금 더 어려운 단어가 나와.':'다음부터 조금 더 쉬운 단어가 나와.')}}saveP()}
@@ -14036,6 +15086,12 @@ function spell(x,t){const G=Array.from({length:x.length+1},()=>Array(t.length+1)
 function askWord(box,w,x){const run=async()=>{box.replaceChildren(T('sub','네가 쓴 말로는 무슨 뜻인지 알아보고 있어'));try{const r=await ask([{role:'user',content:`You explain English word mistakes to a Korean beginner in friendly 반말. Reply only with JSON {"word":"short Korean meaning of the learner's word, or null if it is not an English word","mean":"natural Korean translation of the sentence WITH the learner's word, or null if that sentence is ungrammatical or senseless","diff":"1-2 short Korean sentences: how the two words differ and why the target fits here. If the learner's word is also acceptable, say so honestly."}`},{role:'user',content:JSON.stringify({sentence:w.s.replace(w.en,'___'),korean:w.k,target:w.en,learner:x})}]);if(!r?.diff)throw{};box.replaceChildren(...[r.word&&D('pair',el('b',{},x),el('span',{},str(r.word))),r.mean&&el('div',{},el('b',{},'네 문장의 뜻'),T('',str(r.mean))),T('',str(r.diff))].filter(Boolean))}catch(e){console.warn(e);box.replaceChildren(T('sub',ERR[e?.code]||'지금은 설명을 못 가져왔어.'),link('다시 물어보기',run))}};return run}
 /* how well this word is remembered, and when it returns */
 const memory=w=>{const x=words.get(w.id),b=x?.box||0,n=x?Math.max(0,Math.round((new Date(x.due)-new Date(today()))/864e5)):0;return D('mem',D('bars',[1,2,3,4,5].map(i=>el('i',{cls:i<=b?'f':''}))),T('',`기억 ${b}단계 · `+(n>1?`${n}일 뒤에 다시 나와`:n?'내일 다시 나와':'오늘 다시 나와')))};
+/* words already known: kept out of the daily set, checked once more much later */
+const wKnown=(...ws)=>saveW(...ws.map(w=>({id:w.id,en:w.en,ko:w.ko,box:5,due:ymd(90),k:1}))),LVN=['초등','중등','고등'];
+function sift(){const s=D('scroll'),b=D('dock');mount(D('bar',el('button',{type:'button',cls:'x','aria-label':'뒤로',on:()=>open('rep')},ic('x')),el('h3',{cls:'grow',style:'text-align:center'},'아는 단어 빼기'),D('x')),s,b);let on=new Set(),skip=new Set();
+ const draw=()=>{on=new Set();const l=[];for(const w of [...newWords(90+3*skip.size)].filter(w=>!w.en.includes(' ')&&!skip.has(w.id)))if(l.length<20)l.push(w);if(!l.length){s.replaceChildren(el('h2',{},'다 봤어!'));return b.replaceChildren(btn('돌아가기',()=>open('rep')))}
+  const go=btn('다 모르겠어',()=>{wKnown(...l.filter(w=>on.has(w.id)));l.forEach(w=>skip.add(w.id));saveP();s.scrollTop=0;draw()});
+  s.replaceChildren(el('h1',{style:'font-size:26px'},'뜻을 바로 아는 단어만 눌러봐'),T('sub','누른 단어는 매일 단어에서 빠지고, 석 달 뒤에 한 번만 확인해.'),D('sift',l.map(w=>{const x=el('button',{type:'button','aria-pressed':false,on:()=>{const y=!on.has(w.id);y?on.add(w.id):on.delete(w.id);x.classList.toggle('on',y);x.setAttribute('aria-pressed',y);go.textContent=on.size?`${on.size}개 빼고 다음`:'다 모르겠어'}},w.en);return x})));b.replaceChildren(go,link('그만하기',()=>{wKnown(...l.filter(w=>on.has(w.id)));saveP();open('rep')}))};draw()}
 const wordCard=w=>el('button',{type:'button',cls:'card tap',on:()=>say(w.en)},el('span',{cls:'ic'},ic('ear')),el('span',{cls:'grow'},el('h3',{},w.en),T('sub',w.ko)));
 function wRight(a,w,note,once){const t=(TWIST[w.en]||[]).find(t=>!t.ok)||(TWIST[w.en]||[])[0];a.show([D('paper q',el('button',{type:'button',cls:'ear tap','aria-label':'단어 듣기',on:()=>say(w.en)},ic('ear')),el('div',{},T('en',w.en),T('ko',w.ko)),line(w,w.en,'y'),T('ko',w.k),memory(w)),!once&&t&&D('cmp',el('b',{},'헷갈리기 쉬운 말: '+t.x),t.mean&&el('span',{},`${t.x} 쓰면 "${t.mean}"`),el('span',{},t.why))],[fb(true,note||'정답!'),btn('계속',a.next)]);wsay(w.s)}
 function wWrong(a,w,x){const again=()=>sType(w,{once:true})(a),t=(TWIST[w.en]||[]).find(t=>norm(t.x).join(' ')===x),en=w.en,ko=meanOf(x),none=!!x&&x.split(' ').some(y=>!isReal(y)),form=!t&&shape(x,en),box=D('col',''),run=askWord(box,w,x);
@@ -14061,7 +15117,7 @@ const sType=(w,o={})=>a=>{const[pre,post]=cut(w),t=norm(w.en).join(' '),wide=n=>
   const m=look(x)||!x.includes(' ')&&meanOf(x);if(m)return tell(el('b',{},x),T('',means(m)));
   if(x.includes(' ')&&gkey()&&!asked++)ask([{role:'user',content:'A Korean beginner fills a blank in an English sentence. Reply only with JSON {"mean":"short natural Korean meaning of the learner\'s phrase, or null if English has no such phrase"}'},{role:'user',content:JSON.stringify({sentence:w.s.replace(w.en,'___'),learner:x})}]).then(r=>{if(i.isConnected&&norm(latin(i.value)).join(' ')===x)tell(el('b',{},x),T('',r?.mean?means(str(r.mean)):NOPE))},()=>{})};
  i.oninput=()=>{i.style.width=wide(Math.max(w.en.length,i.value.length));tell();clearTimeout(tm);tm=setTimeout(()=>{peek();tm=setTimeout(()=>{if(!note.childNodes.length)peek(true)},900)},250)};const f=el('form',{cls:'sen'},pre,i,post);f.onsubmit=e=>{e.preventDefault();go()};
- a.show([D('paper q',T('ask',o.fresh?(w.en.includes(' ')?'새 표현':'새 단어')+' · 빈칸에 직접 써봐':o.once?'다시 한번 써봐':'빈칸에 직접 써봐'),f,T('ko',w.k),el('div',{cls:'hintb'},'빈칸의 뜻',el('b',{},w.ko))),note],[btn('확인',go),D('row',link('힌트 보기',()=>{hint++;const k=hint===1?1:hint===2?Math.ceil(w.en.length/2):w.en.length;i.value='';i.placeholder=w.en.slice(0,k)+[...w.en.slice(k)].map(c=>c===' '?' ':'·').join('');i.focus()}),link('모르겠어',()=>{mark(false);wWrong(a,w,'')}))]);i.focus({preventScroll:true})};
+ a.show([D('paper q',T('ask',o.fresh?(w.en.includes(' ')?'새 표현':'새 단어')+' · 빈칸에 직접 써봐':o.once?'다시 한번 써봐':'빈칸에 직접 써봐'),f,T('ko',w.k),el('div',{cls:'hintb'},'빈칸의 뜻',el('b',{},w.ko))),note],[btn('확인',go),D('row',link('힌트 보기',()=>{hint++;const k=hint===1?1:hint===2?Math.ceil(w.en.length/2):w.en.length;i.value='';i.placeholder=w.en.slice(0,k)+[...w.en.slice(k)].map(c=>c===' '?' ':'·').join('');i.focus()}),o.fresh&&link('이미 알아',()=>{if(!a.replay)wKnown(w);saveP();a.next()}),link('모르겠어',()=>{mark(false);wWrong(a,w,'')}))]);i.focus({preventScroll:true})};
 function daily(more){quietNow=false;const rev=shuffle(wDue()).slice(0,20).map(w=>sType(w)),fresh=newWords(more||wLeft()).map(w=>sType(w,{fresh:true})),st=[];while(rev.length||fresh.length){st.push(...rev.splice(0,2),...fresh.splice(0,2))}if(!st.length)return open('rep');
  play('오늘의 단어',st,(r,t)=>{day().s.wd=1;saveP();finish(r,t,null,null,'오늘의 단어 완료')},()=>open('rep'),{from:0,save(){}})}
 function wHero(){const left=wLeft(),due=wDue().length,g=wGoal(),w=day().w||0,fresh=newWords(1).length;const done=!due&&(!left||!fresh);
@@ -14069,10 +15125,10 @@ function wHero(){const left=wLeft(),due=wDue().length,g=wGoal(),w=day().w||0,fre
 
 /* ===== review: spaced repetition ===== */
 const GAP=[1,2,4,8,16,35],dueList=()=>[...words.values()].filter(w=>w.due<=today()&&!BW.has(w.id));
-function review(){const due=dueList(),all=words.size,ms=P.miss.length;const s=D('scroll');mount(s,tabs());
- s.append(el('h1',{style:'margin:6px 0 20px'},'단어'),wHero(),el('h3',{style:'margin:26px 0 10px'},'하루에 새 단어'),chips([5,10,20,30].map(x=>[x,x+'개']),v=>wGoal()===v,v=>P.wg=v),el('div',{style:'height:10px'}),chips([[true,'소리 켜기'],[false,'소리 끄기']],v=>wSound()===v,v=>P.ws=v),el('h3',{style:'margin:28px 0 10px'},'레슨 복습'),due.length?el('button',{type:'button',cls:'card tap',style:'margin-bottom:22px',on:()=>drill(due)},el('span',{cls:'ic'},ic('rep')),el('span',{cls:'grow'},el('h3',{},`${due.length}개 복습하기`),T('sub','레슨에서 배운 말을 다시 해봐')),ic('go')):el('div',{cls:'card',style:'margin-bottom:22px'},el('span',{cls:'ic'},ic('ok')),el('div',{},el('h3',{},'지금은 복습할 게 없어'),T('sub',all?'배운 말은 잊어버릴 때쯤 다시 나와.':'표현 레슨을 끝내면 여기에 쌓여.'))));
+function review(){const due=dueList(),all=[...words.values()].filter(w=>!w.k).length,ms=P.miss.length;const s=D('scroll');mount(s,tabs());
+ s.append(el('h1',{style:'margin:6px 0 20px'},'단어'),wHero(),...LVN.map((n,i)=>{const t=BANK.filter(w=>w.lv===i),h=t.filter(w=>words.has(w.id)).length;return D('lv',el('b',{},n),D('goal',el('i',{style:`width:${Math.max(h?1:0,h/t.length*100)}%`})),el('span',{},`${h} / ${t.length}`))}),btn('아는 단어 빼기',sift,'soft'),el('h3',{style:'margin:26px 0 10px'},'어느 단계부터 할까?'),chips(LVN.map((n,i)=>[i,n]),v=>wLv()===v,v=>{P.wl=v;P.wr=[]}),el('h3',{style:'margin:26px 0 10px'},'하루에 새 단어'),chips([5,10,20,30].map(x=>[x,x+'개']),v=>wGoal()===v,v=>P.wg=v),el('div',{style:'height:10px'}),chips([[true,'소리 켜기'],[false,'소리 끄기']],v=>wSound()===v,v=>P.ws=v),el('h3',{style:'margin:28px 0 10px'},'레슨 복습'),due.length?el('button',{type:'button',cls:'card tap',style:'margin-bottom:22px',on:()=>drill(due)},el('span',{cls:'ic'},ic('rep')),el('span',{cls:'grow'},el('h3',{},`${due.length}개 복습하기`),T('sub','레슨에서 배운 말을 다시 해봐')),ic('go')):el('div',{cls:'card',style:'margin-bottom:22px'},el('span',{cls:'ic'},ic('ok')),el('div',{},el('h3',{},'지금은 복습할 게 없어'),T('sub',all?'배운 말은 잊어버릴 때쯤 다시 나와.':'표현 레슨을 끝내면 여기에 쌓여.'))));
  if(ms)s.append(el('h3',{style:'margin:8px 0 10px'},'대화에서 고친 문장'),btn(`${Math.min(8,ms)}문장 다시 말하기`,()=>{const l=P.miss.slice(0,8);play('고친 문장',l.map(m=>sRecall(m.better,m.ko||m.orig,{rate:ok=>{if(ok){P.miss=P.miss.filter(x=>x!==m);saveP()}}})),finish,()=>open('rep'))},'soft'));
- if(all)s.append(el('h3',{style:'margin:26px 0 4px'},`배운 단어와 표현 ${all}개`),D('paper',[...words.values()].slice(-120).reverse().map(w=>el('button',{type:'button',cls:'word tap',on:()=>say(w.en)},el('span',{style:'color:var(--deep);display:flex'},ic('ear')),el('span',{cls:'grow'},el('b',{},w.en),T('sub',w.ko))))))}
+ if(all)s.append(el('h3',{style:'margin:26px 0 4px'},`배운 단어와 표현 ${all}개`),D('paper',[...words.values()].filter(w=>!w.k).slice(-120).reverse().map(w=>el('button',{type:'button',cls:'word tap',on:()=>say(w.en)},el('span',{style:'color:var(--deep);display:flex'},ic('ear')),el('span',{cls:'grow'},el('b',{},w.en),T('sub',w.ko))))))}
 function drill(due){quietNow=false;const l=shuffle(due).slice(0,12),pool=[...words.values()];const rate=w=>ok=>{const c={...w};c.box=ok?Math.min(5,(w.box||0)+1):0;c.due=ymd(GAP[c.box]);saveW(c)};
  play('복습',l.map(w=>w.en.split(' ').length>2?sRecall(w.en,w.ko,{rate:rate(w)}):sPick(w.en,w.ko,shuffle([...new Set([...pool,...UNITS[0].w.map(x=>({ko:x[1]}))].map(x=>x.ko).filter(k=>k!==w.ko))]).slice(0,3),{audio:true,ask:'무슨 뜻일까?',rate:rate(w)})),(r,t)=>{day().s.rep=1;saveP();finish(r,t)},()=>open('rep'))}
 
@@ -14220,7 +15276,7 @@ const tagOf=f=>TAGS.includes(f.tag)?f.tag:/felt|feel|느낌|기분/.test(f.why)?
 /* every correction is logged with its date; the same one on the same day counts once */
 function slip(src,f){const l=P.slip??=[];f.forEach(x=>{const e={d:today(),src,a:str(x.from||x.orig),b:str(x.to||x.better),w:str(x.why),t:tagOf(x)};if(!l.some(y=>y.d===e.d&&y.b===e.b&&y.w===e.w))l.push(e)});if(l.length>400)l.splice(0,l.length-400)}
 const ymNow=()=>today().slice(0,7),ymAdd=(ym,n)=>{const d=new Date(+ym.slice(0,4),+ym.slice(5)-1+n,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')},ymT=ym=>(ym.slice(0,4)===today().slice(0,4)?'':ym.slice(0,4)+'년 ')+ +ym.slice(5)+'월';
-const snap=()=>{const l=[...words.values()];(P.snap??={})[ymNow()]={n:l.length,k:l.filter(w=>(w.box||0)>=3).length}};
+const snap=()=>{const l=[...words.values()].filter(w=>!w.k);(P.snap??={})[ymNow()]={n:l.length,k:l.filter(w=>(w.box||0)>=3).length}};
 function month(ym){const inm=d=>d.slice(0,7)===ym,days=Object.entries(P.days).filter(([d,x])=>inm(d)&&(x.m>=1||Object.keys(x.s||{}).length)),sum=f=>days.reduce((n,[,x])=>n+(f(x)||0),0),sl=(P.slip||[]).filter(x=>inm(x.d)),tags={};sl.forEach(x=>tags[x.t]=(tags[x.t]||0)+1);if(ym===ymNow())snap();
  const hist=(P.op?.hist||[]).filter(x=>inm(x.d)),avg=k=>{const v=hist.map(x=>x[k]).filter(Boolean);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):0};
  return{days:days.map(x=>x[0]),min:Math.round(sum(x=>x.m)),w:sum(x=>x.w),les:sum(x=>[0,1,2,3].reduce((n,k)=>n+(x.s?.['l'+k]||0),0)),op:sum(x=>x.s?.op),talk:days.filter(([,x])=>x.s?.talk).length,tags:Object.entries(tags).sort((a,b)=>b[1]-a[1]),sl,snap:P.snap?.[ym],hist,a:avg('a'),b:avg('b'),mock:(P.op?.mock||[]).filter(x=>inm(x.d)).reverse(),di:Object.entries(P.di||{}).filter(([d,x])=>inm(d)&&x.m?.length).sort(([a],[b])=>a<b?-1:1)}}
@@ -14280,10 +15336,10 @@ Every reply is only JSON with keys in this order: {"say":"your English reply","k
 /* ===== me ===== */
 function me(){const s=D('scroll');mount(s,tabs());const w=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return[Math.floor(P.days[ymd(i-6)]?.m||0),'일월화수목금토'[d.getDay()]]}),mx=Math.max(P.goal,...w.map(x=>x[0]));const h=t=>el('h3',{style:'margin:28px 0 12px'},t);
  s.append(el('div',{cls:'row',style:'margin-bottom:20px'},el('div',{cls:'grow'},el('h1',{},name()),T('sub',LV[P.level]+' 레벨')),link('사람 바꾸기',who)),
- D('stat',[[streak()+'일','연속'],[P.dn.length+'개','끝낸 레슨'],[words.size+'개','배운 말']].map(([a,b])=>el('div',{},el('b',{},a),el('span',{cls:'sub'},b)))),h('이번 주'),D('paper week',w.map(([m,d],i)=>el('div',{cls:i===6?'t':''},m?m+'분':'',el('i',{style:`height:${Math.max(6,m/mx*70)}px`}),d))),
+ D('stat',[[streak()+'일','연속'],[P.dn.length+'개','끝낸 레슨'],[[...words.values()].filter(w=>!w.k).length+'개','배운 말']].map(([a,b])=>el('div',{},el('b',{},a),el('span',{cls:'sub'},b)))),h('이번 주'),D('paper week',w.map(([m,d],i)=>el('div',{cls:i===6?'t':''},m?m+'분':'',el('i',{style:`height:${Math.max(6,m/mx*70)}px`}),d))),
  el('button',{type:'button',cls:'card tap',style:'margin-top:12px',on:()=>record()},el('span',{cls:'ic'},ic('ok')),el('span',{cls:'grow'},el('h3',{},'내 기록'),T('sub','한 달씩 모아 보고 클로드에게 보내기')),ic('go')),
  h('공부 방식'),modeChips(),h('하루 목표'),chips([20,30,60,90].map(x=>[x,x+'분']),v=>P.goal===v,v=>P.goal=v),h('듣기 속도'),chips([[true,'천천히'],[false,'보통']],v=>P.slow===v,v=>P.slow=v),h('레벨'),chips(LV.slice(1).map((t,i)=>[i+1,t]),v=>P.level===v,v=>{P.level=v;P.from=startOf(v)}),h('오픽 준비'),chips([[true,'켜기'],[false,'끄기']],v=>opOn()===v,v=>{P.op={...P.op,on:v};app.querySelector('nav')?.replaceWith(tabs())}),h('관심사'),topicChips(),
- el('div',{cls:'col',style:'margin-top:30px'},CAP&&btn(gkey()?'AI 대화 키 바꾸기':'AI 대화 연결하기',()=>connect(me),gkey()?'line':'soft'),CAP&&btn('업데이트 확인',()=>runUpdate(),'line'),T('sub','단어 뜻 일부는 위키낱말사전 바탕의 @langle/en-ko(CC BY-SA 4.0)를 줄여서 썼어.'),CAP?.StudyWidget&&T('sub','홈 화면을 길게 누르고 위젯에서 이 앱을 고르면 오늘의 단어가 보여.'),T('sub',(local?'기록은 이 기기에만 저장돼. ':'')+'화면 버전 '+WEB_V),CAP&&newApp&&link('아이콘과 위젯을 주황색으로 (앱 설치 필요)',()=>runUpdate(true))))}
+ el('div',{cls:'col',style:'margin-top:30px'},CAP&&btn(gkey()?'AI 대화 키 바꾸기':'AI 대화 연결하기',()=>connect(me),gkey()?'line':'soft'),CAP&&btn('업데이트 확인',()=>runUpdate(),'line'),T('sub','단어 뜻 일부는 위키낱말사전 바탕의 @langle/en-ko(CC BY-SA 4.0)를 줄여서 썼어.'),T('sub','학년별 단어 목록은 NGSL, NAWL(Browne, Culligan, Phillips, CC BY-SA 4.0)과 Dolch 목록(dyslexiasteps.com, CC BY 4.0)을 썼어. 뜻과 예문은 새로 쓴 거야.'),CAP?.StudyWidget&&T('sub','홈 화면을 길게 누르고 위젯에서 이 앱을 고르면 오늘의 단어가 보여.'),T('sub',(local?'기록은 이 기기에만 저장돼. ':'')+'화면 버전 '+WEB_V),CAP&&newApp&&link('아이콘과 위젯을 주황색으로 (앱 설치 필요)',()=>runUpdate(true))))}
 
 /* ===== updates for the installed app ===== */
 const OTA=window.OTA_URL||'https://raw.githubusercontent.com/minglogue/daily-english/main/';let upd=null;
