@@ -1123,7 +1123,7 @@ OLINK=[['First of all, I checked the price.','무엇보다 먼저 가격을 확�
 </script>
 <script>
 {
-const WEB_V=19;
+const WEB_V=20;
 const app=document.getElementById('app');
 const el=(t,p,...k)=>{const e=document.createElement(t);for(const a in p||{}){const v=p[a];if(a==='on')e.onclick=v;else if(a==='cls')e.className=v;else if(a==='html')e.innerHTML=v;else if(v===true)e.setAttribute(a,'');else if(v!==false&&v!=null)e.setAttribute(a,v)}e.append(...k.flat(9).filter(x=>x!=null&&x!==false&&x!==''));return e};
 const D=(c,...k)=>el('div',{cls:c},...k),T=(c,t)=>el('p',{cls:c},t);
@@ -1555,7 +1555,7 @@ function month(ym){const inm=d=>d.slice(0,7)===ym,days=Object.entries(P.days).fi
  return{days:days.map(x=>x[0]),min:Math.round(sum(x=>x.m)),w:sum(x=>x.w),les:sum(x=>[0,1,2,3].reduce((n,k)=>n+(x.s?.['l'+k]||0),0)),op:sum(x=>x.s?.op),talk:days.filter(([,x])=>x.s?.talk).length,tags:Object.entries(tags).sort((a,b)=>b[1]-a[1]),sl,snap:P.snap?.[ym],hist,a:avg('a'),b:avg('b'),mock:(P.op?.mock||[]).filter(x=>inm(x.d)).reverse(),di:Object.entries(P.di||{}).filter(([d,x])=>inm(d)&&x.m?.length).sort(([a],[b])=>a<b?-1:1)}}
 const spread=(l,n)=>l.length<=n?l:Array.from({length:n},(_,i)=>l[Math.round(i*(l.length-1)/(n-1))]),hm=m=>m>=60?`${m/60|0}시간${m%60?` ${m%60}분`:''}`:m+'분';
 function rtext(ym){const x=month(ym),p=month(ymAdd(ym,-1)),L=[],vs=(a,b,u='')=>p.days.length?` (지난달 ${b}${u})`:'';
- L.push(`영어 공부 기록 ${ym.slice(0,4)}년 ${+ym.slice(5)}월. 뭐가 늘었고 어떤 실수를 반복하는지 봐줘.`,'',`공부한 날: ${x.days.length}일${vs(0,p.days.length,'일')}, 모두 ${hm(x.min)}`,`새로 외운 단어: ${x.w}개${vs(0,p.w,'개')}`);if(x.snap)L.push(`지금까지 배운 말: ${x.snap.n}개, 그중 오래 기억하는 말 ${x.snap.k}개`);
+ L.push(`영어 공부 기록 ${ym.slice(0,4)}년 ${+ym.slice(5)}월. 뭐가 늘었고 어떤 실수를 반복하는지 봐줘.`,'',`공부한 날: ${x.days.length}일${vs(0,p.days.length,'일')}, 모두 ${hm(x.min)}`,`새로 배운 단어: ${x.w}개${vs(0,p.w,'개')}`);if(x.snap)L.push(`지금까지 배운 말: ${x.snap.n}개, 그중 오래 기억하는 말 ${x.snap.k}개`);
  L.push(`끝낸 레슨: ${x.les}번, 오픽 연습: ${x.op}번, AI 대화한 날: ${x.talk}일, 앱 안 레벨: ${LV[P.level]}`);if(x.a)L.push(`오픽 답 길이: 처음 평균 ${x.a}단어${x.b?`, 고친 뒤 평균 ${x.b}단어`:''}${p.a?` (지난달 처음 ${p.a}단어)`:''}`);
  L.push('','모의고사');x.mock.length?x.mock.forEach(m=>L.push(`- ${m.d}: ${m.of}문제 중 ${m.n}개 답함, ${m.w}단어${m.lv?`, AI 어림 등급 ${m.lv}`:''}`)):L.push('- 이번 달에는 안 봤어');
  L.push('','자주 틀린 것');x.tags.length?x.tags.slice(0,6).forEach(([t,n])=>{const e=x.sl.filter(s=>s.t===t).at(-1);L.push(`- ${t} ${n}번${vs(0,p.tags.find(y=>y[0]===t)?.[1]||0,'번')}. 예: ${[e.a&&e.b?`${e.a} → ${e.b}`:e.b,e.w].filter(Boolean).join(' / ')}`)}):L.push('- 기록된 게 없어');
@@ -1566,9 +1566,9 @@ function rsend(ym){const t=rtext(ym),mark=()=>{(P.sent??={})[ym]=today();saveP()
 function record(ym=ymNow(),back='me'){const x=month(ym),p=month(ymAdd(ym,-1)),s=D('scroll'),now=ym===ymNow(),has=new Set(x.days),h=t=>el('h3',{style:'margin:28px 0 12px'},t),row=l=>D('stat',l.map(([a,b])=>el('div',{},el('b',{},a),el('span',{cls:'sub'},b))));
  mount(D('bar',el('button',{type:'button',cls:'x','aria-label':'뒤로',on:()=>open(back)},ic('x')),el('h3',{cls:'grow',style:'text-align:center'},'내 기록'),D('x')),s,D('dock',btn('기록 모아 보내기',()=>rsend(ym))));
  const first=new Date(+ym.slice(0,4),+ym.slice(5)-1,1).getDay(),len=new Date(+ym.slice(0,4),+ym.slice(5),0).getDate();
- s.append(el('div',{cls:'row',style:'justify-content:space-between;margin-bottom:12px'},link('지난달',()=>record(ymAdd(ym,-1),back)),el('h2',{},ymT(ym)),el('button',{type:'button',cls:'link',style:now?'visibility:hidden':'',on:()=>record(ymAdd(ym,1),back)},'다음달')),
+ s.append(el('div',{cls:'row',style:'justify-content:space-between;margin-bottom:12px'},link('이전 달',()=>record(ymAdd(ym,-1),back)),el('h2',{},ymT(ym)),el('button',{type:'button',cls:'link',style:now?'visibility:hidden':'',on:()=>record(ymAdd(ym,1),back)},'다음 달')),
   D('paper cal',[...'일월화수목금토'].map(t=>el('span',{},t)),Array.from({length:first},()=>el('i',{})),Array.from({length:len},(_,i)=>{const d=ym+'-'+String(i+1).padStart(2,'0');return el('i',{cls:(has.has(d)?'d':'')+(d===today()?' n':''),'aria-label':`${i+1}일${has.has(d)?' 공부함':''}`},i+1)})),
-  el('div',{style:'height:12px'}),row([[x.days.length+'일','공부한 날'],[hm(x.min),'공부 시간'],[x.w+'개','새 단어']]),el('div',{style:'height:10px'}),row([[x.les+'번','레슨'],[x.op+'번','오픽 연습'],[x.di.length+'개','일기']]));
+  el('div',{style:'height:12px'}),row([[x.days.length+'일','공부한 날'],[x.min>=60?+(x.min/60).toFixed(1)+'시간':x.min+'분','공부 시간'],[x.w+'개','새 단어']]),el('div',{style:'height:10px'}),row([[x.les+'번','레슨'],[x.op+'번','오픽 연습'],[x.di.length+'개','일기']]));
  if(x.snap)s.append(h('단어'),D('paper',T('',`지금까지 배운 말 ${x.snap.n}개 중에 ${x.snap.k}개를 오래 기억하고 있어.`),el('span',{cls:'bar2',style:'display:block;height:8px;border-radius:4px;background:#efebe1;margin-top:12px;overflow:hidden'},el('i',{style:`width:${x.snap.n?x.snap.k/x.snap.n*100:0}%`})),p.snap&&el('p',{cls:'sub',style:'margin-top:10px'},`지난달에는 ${p.snap.n}개 중에 ${p.snap.k}개였어.`)));
  const mx=x.tags[0]?.[1]||1;s.append(h('자주 틀린 것'),x.tags.length?D('paper tags',x.tags.slice(0,6).map(([t,n])=>{const e=x.sl.filter(y=>y.t===t).at(-1),o=p.tags.find(y=>y[0]===t)?.[1];return el('div',{},D('row',el('b',{cls:'grow'},t),el('span',{},n+'번'+(p.days.length?`, 지난달 ${o||0}번`:''))),el('span',{cls:'tb'},el('i',{style:`width:${n/mx*100}%`})),T('sub',e.b?e.b+(e.w?' · '+e.w:''):e.w))})):D('paper',T('sub','일기, 오픽, AI 대화에서 고친 것이 여기에 모여.')));
  if(x.a||x.mock.length)s.append(h('오픽'),D('paper',x.a?D('word',el('span',{cls:'grow'},el('b',{},`한 답에 평균 ${x.a}단어`),T('sub',(x.b?`고친 뒤에는 ${x.b}단어`:'처음 말한 답 기준')+(p.a?` · 지난달 ${p.a}단어`:'')))):'',x.mock.map(m=>D('word',el('span',{cls:'grow'},el('b',{},m.lv?'모의고사 예상 '+m.lv:'모의고사'),T('sub',`${dday2(m.d)} · ${m.of}문제 중 ${m.n}개 · ${m.w}단어`))))))}
