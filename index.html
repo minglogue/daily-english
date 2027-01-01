@@ -61,6 +61,7 @@ nav button{flex:1;display:grid;justify-items:center;gap:2px;padding:6px 0;min-he
 .tiles{display:flex;flex-wrap:wrap;gap:8px}.tile{min-height:48px;padding:8px 16px;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 1.5px #d5dbec,0 2px 0 #d5dbec;font-weight:700;font-size:18px}.slot{min-height:120px;align-content:flex-start;border-radius:20px;background:var(--gray);padding:14px}
 .w-in{display:inline-block;width:auto;min-height:44px;padding:0 6px;border-radius:12px;background:var(--tint);box-shadow:inset 0 -3px 0 var(--blue);font:800 24px var(--f);letter-spacing:-.02em;color:var(--blue);text-align:center;vertical-align:middle;outline:0;max-width:100%}.w-in::placeholder{color:#8ba4f7;font-weight:700}
 .sen{font-size:25px;line-height:1.65;font-weight:800;letter-spacing:-.03em}.fb .sen{font-size:20px;line-height:1.4}.fb .lab{font-size:14px;font-weight:700;color:var(--sub)}.fb mark{background:none;color:var(--no);text-decoration:underline 3px;text-underline-offset:5px}.fb mark.y{color:var(--ok)}
+.prev{flex:none;color:var(--ink);padding:8px 6px}.talkbox{display:flex;flex-direction:column;gap:10px;max-height:52vh;overflow-y:auto}
 .cmp{width:100%;border-radius:20px;background:var(--gray);padding:16px 18px;display:grid;gap:10px;font-size:16px;line-height:1.55}.cmp .pair{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:baseline}.cmp .pair b{font-size:18px}.tile.bad{background:var(--nob);color:var(--no);box-shadow:inset 0 0 0 2px var(--no)}.tile.in{animation:in .16s}
 .msg{max-width:84%;padding:13px 17px;border-radius:22px;animation:in .25s;font-size:17px;font-weight:600}.msg small{display:block;font-size:15px;font-weight:500;opacity:.72;margin-top:3px}.a{align-self:flex-start;background:var(--gray);border-bottom-left-radius:7px}.b{align-self:flex-end;background:var(--blue);color:#fff;border-bottom-right-radius:7px}.msg.lit{box-shadow:0 0 0 3px #9db4ff}
 .need{align-self:flex-end;max-width:88%;border-radius:22px 22px 7px 22px;padding:13px 17px;box-shadow:inset 0 0 0 2px var(--blue);color:var(--deep);font-weight:700}
@@ -1024,7 +1025,7 @@ There → is, are → 무엇이 → 어디에 순서야. 물을 때는 is, are�
 </script>
 <script>
 {
-const WEB_V=10;
+const WEB_V=11;
 const app=document.getElementById('app');
 const el=(t,p,...k)=>{const e=document.createElement(t);for(const a in p||{}){const v=p[a];if(a==='on')e.onclick=v;else if(a==='cls')e.className=v;else if(a==='html')e.innerHTML=v;else if(v===true)e.setAttribute(a,'');else if(v!==false&&v!=null)e.setAttribute(a,v)}e.append(...k.flat(9).filter(x=>x!=null&&x!==false&&x!==''));return e};
 const D=(c,...k)=>el('div',{cls:c},...k),T=(c,t)=>el('p',{cls:c},t);
@@ -1209,18 +1210,24 @@ function peek(i,k){const u=UNITS[i],c=sheet(T('sub',u.t),el('h2',{},KIND[k][0]),
 
 /* ===== lesson player ===== */
 let quietNow=false;const quiet=()=>P.mode==='quiet'||quietNow||!canMic();
-function play(title,steps,finish,leave=()=>open('home'),keep){const len=steps.length;let i=Math.min(keep?.from||0,len-1),right=0,total=0;const fill=el('i',{style:'width:0'}),stage=el('div',{style:'flex:1;display:flex;flex-direction:column;overflow:hidden'});
+function play(title,steps,finish,leave=()=>open('home'),keep){const len=steps.length;let at=Math.min(keep?.from||0,len-1)-1,right=0,total=0,cur=null;const fill=el('i',{style:'width:0'}),stage=el('div',{style:'flex:1;display:flex;flex-direction:column;overflow:hidden'});
+ const seen=new Map(),scored=new Set();/* seen: finished screens, put back as they were */
  const quit=()=>{const c=sheet(el('h2',{},'그만할까?'),T('ko',keep?'다음에 여기부터 이어서 할 수 있어.':'여기까지 한 건 저장되지 않아.'),btn('계속하기',()=>c()),btn('나가기',()=>{c();leave()},'line'))};
- mount(D('bar',el('button',{type:'button',cls:'x','aria-label':'나가기',on:quit},ic('x')),D('prog',fill),D('x')),stage);const n=scr;
- const api={title,score(ok){total++;if(ok)right++},again(s){steps.splice(Math.min(steps.length,i+3),0,s)},
-  show(body,dock,mid){if(n!==scr)return;stage.replaceChildren(el('main',{cls:'body'+(mid?' mid':'')},body),D('dock',dock))},
-  dock(...d){if(n===scr)stage.lastChild.replaceChildren(...d.flat(9).filter(Boolean))},alive:()=>n===scr,
-  next(){if(n!==scr)return;hush();stopMic();fill.style.width=i/steps.length*100+'%';if(i>=steps.length)return finish(right,total);keep?.save(Math.min(i,len-1));const s=steps[i++];s(api)}};api.next()}
+ const prev=el('button',{type:'button',cls:'link prev',on:()=>go(at-1)},'이전');
+ mount(D('bar',el('button',{type:'button',cls:'x','aria-label':'나가기',on:quit},ic('x')),D('prog',fill),prev),stage);const n=scr;
+ const step=s=>{const replay=scored.has(s),me={title,replay,alive:()=>n===scr&&cur===me,
+  score(ok){if(replay)return;scored.add(s);total++;if(ok)right++},again(x){if(!replay)steps.splice(Math.min(steps.length,at+4),0,x)},
+  show(body,dock,mid){if(!me.alive())return;stage.replaceChildren(el('main',{cls:'body'+(mid?' mid':'')},body),D('dock',dock))},
+  dock(...d){if(me.alive())stage.lastChild.replaceChildren(...d.flat(9).filter(Boolean))},
+  next(){if(!me.alive())return;seen.set(s,{me,nodes:[...stage.childNodes],top:stage.firstChild?.scrollTop});go(at+1)}};return me};
+ const go=i=>{if(n!==scr||i<0)return;hush();stopMic();if(i>=steps.length)return finish(right,total);at=i;fill.style.width=i/steps.length*100+'%';prev.style.visibility=i?'':'hidden';keep?.save(Math.min(i,len-1));
+  const s=steps[i],old=seen.get(s);if(old){cur=old.me;stage.replaceChildren(...old.nodes);stage.firstChild.scrollTop=old.top||0}else{cur=step(s);s(cur)}};go(at+1)}
 const fb=(ok,h,t)=>D('fb'+(ok?'':' w'),el('b',{},h),t&&T('',t));
 
 const sWords=ws=>a=>{a.show([T('ask','오늘 만날 단어'),D('',ws.map(([e,k])=>el('button',{type:'button',cls:'word tap',on:()=>say(e)},el('span',{style:'color:var(--blue);display:flex'},ic('ear')),el('b',{cls:'grow'},e),el('span',{cls:'sub'},k))))],btn('다 들어봤어',a.next))};
-const sPick=(q,right,wrong,o={})=>a=>{const opts=shuffle([right,...wrong].map((t,i)=>[t,!i])),bs=opts.map(([t,r])=>{const b=el('button',{type:'button',cls:'opt tap',on:()=>{bs.forEach((x,j)=>{x.disabled=true;if(opts[j][1])x.classList.add('r')});if(!r)b.classList.add('w');ding(r);a.score(r);o.rate?.(r);if(!r&&!o.once)a.again(sPick(q,right,wrong,{...o,once:true,rate:null}));if(o.audio||o.full)say(o.full||q);a.dock(fb(r,r?'정답!':'아쉬워',o.why||(!r?'정답: '+right:'')),btn('계속',a.next))}},t);return b});
- a.show([T('ask',o.ask||'알맞은 걸 골라줘'),o.audio?ear(q,'big'):T(o.ko?'big2':'en',q),D('col',bs)],o.audio?link('다시 듣기',()=>say(q)):null);if(o.audio)say(q)};
+const peekTalk=d=>btn('대화 다시 보기',()=>{const c=sheet(el('h2',{},'대화 내용'),el('div',{cls:'talkbox'},d.map(([w,e,k])=>el('button',{type:'button',cls:'msg tap '+(w==='A'?'a':'b'),on:()=>say([{text:e,v:w==='B'?'b':'a'}])},e,el('small',{},k)))),btn('문제로 돌아가기',()=>{hush();c()}))},'soft');
+const sPick=(q,right,wrong,o={})=>a=>{const opts=shuffle([right,...wrong].map((t,i)=>[t,!i])),bs=opts.map(([t,r])=>{const b=el('button',{type:'button',cls:'opt tap',on:()=>{bs.forEach((x,j)=>{x.disabled=true;if(opts[j][1])x.classList.add('r')});if(!r)b.classList.add('w');ding(r);a.score(r);if(!a.replay)o.rate?.(r);if(!r&&!o.once)a.again(sPick(q,right,wrong,{...o,once:true,rate:null}));if(o.audio||o.full)say(o.full||q);a.dock(fb(r,r?'정답!':'아쉬워',o.why||(!r?'정답: '+right:'')),btn('계속',a.next),o.talk&&peekTalk(o.talk))}},t);return b});
+ a.show([T('ask',o.ask||'알맞은 걸 골라줘'),o.audio?ear(q,'big'):T(o.ko?'big2':'en',q),D('col',bs)],[o.audio&&link('다시 듣기',()=>say(q)),o.talk&&peekTalk(o.talk)]);if(o.audio)say(q)};
 function heard(target,t){const r=match(target,t);return{ok:r.rate>=.6,all:!r.miss.size,view:el('p',{cls:'en',style:'font-size:27px'},r.words.map((w,i)=>[el('span',{cls:r.miss.has(i)?'mis':'hit'},w),' ']))}}
 const speakDock=(a,target,done,skip)=>{const m=micBtn(t=>done(t),{target});return[m.live,m.b,link(skip||'지금은 말하기 어려워',()=>{quietNow=true;toast('이번 레슨은 조용히 누르기로 바꿨어.');done(null)})]};
 const sLearn=([en,ko,tip])=>a=>{const body=[T('ask','듣고 따라 말해봐'),D('row',ear(en),D('grow',T('en',en))),T('ko',ko),tip&&T('tip',tip)];
@@ -1243,7 +1250,7 @@ function build(a,o){const ws=o.target.replace(/[.,!?]/g,'').split(' ').map((w,i)
 const sBuild=o=>a=>build(a,{...o,done:ok=>a.score(ok)});
 /* grammar drills for unit ui, ready for build() */
 function drills(ui){const g=UNITS[ui].g,G=GRAM[ui],q=g.q.map((x,i)=>{const P=x[0].split(/(?<=[.?]) /),k=P.findIndex(t=>t.includes('___'));return{target:P[k].replace('___',x[1]).replace(" '","'"),pre:P.slice(0,k).join(' '),post:P.slice(k+1).join(' '),why:x[4],...G.s[i]}}),m=g.m.map((x,i)=>({target:x[1],...G.s[i+5]}));return[...q,...m.filter(x=>!q.some(y=>y.ko===x.ko))].map(x=>({...x,rule:G.rule}))}
-const sRecall=(en,ko,o={})=>a=>{const mark=ok=>{a.score(ok);o.rate?.(ok);if(!ok&&!o.once)a.again(sRecall(en,ko,{...o,once:true,rate:null}))};
+const sRecall=(en,ko,o={})=>a=>{const mark=ok=>{a.score(ok);if(!a.replay)o.rate?.(ok);if(!ok&&!o.once)a.again(sRecall(en,ko,{...o,once:true,rate:null}))};
  if(quiet())return build(a,{target:en,ko,done:mark});
  const hint=el('p',{cls:'tip',hidden:true},en),after=t=>{if(t==null)return build(a,{target:en,ko,done:mark});const h=heard(en,t);ding(h.ok);mark(h.ok);say(en);a.show([T('ask',h.ok?'잘했어':'정답을 보고 다시 들어봐'),D('row',ear(en),D('grow',h.view)),T('ko',ko)],[fb(h.ok,h.all?'완벽해!':h.ok?'좋아!':'괜찮아, 조금 뒤에 또 나와','들린 말: '+t),btn('계속',a.next)])};
  a.show([T('ask','영어로 말해봐'),el('p',{cls:'en',style:'font-size:28px'},ko),hint,link('힌트 보기',()=>{hint.hidden=false;hint.textContent=en.split(' ').map((w,i)=>i%2?w[0]+'…':w).join(' ')})],speakDock(a,en,after))};
@@ -1263,7 +1270,7 @@ const sRole=u=>a=>{const box=el('div',{style:'display:flex;flex-direction:column
 function lesson(ui,k){const u=UNITS[ui];quietNow=false;const others=(x,list,n=3)=>shuffle([...new Set(list.map(y=>y[1]).filter(y=>y!==x))]).slice(0,n);let st;
  if(k===0){const[p1,p2,p3,p4,p5]=u.p;const lp=p=>sPick(p[0],p[1],others(p[1],u.p,2),{audio:true,ask:'듣고 뜻을 골라줘'}),lw=w=>sPick(w[0],w[1],others(w[1],u.w,2),{audio:true,ask:'무슨 단어일까?'});const w=shuffle(u.w);
   st=[sWords(u.w),lw(w[0]),lw(w[1]),lw(w[2]),sLearn(p1),sLearn(p2),lp(p1),sRecall(p2[0],p2[1]),sLearn(p3),sRecall(p1[0],p1[1]),sLearn(p4),lp(p3),sLearn(p5),sRecall(p4[0],p4[1]),lp(p5),sRecall(p3[0],p3[1]),sRecall(p5[0],p5[1])]}
- if(k===1){const L=u.d.map(x=>[x[1],x[2]]).filter(x=>x[0].split(' ').length>2);st=[sDialog(u.d),...u.q.map(q=>sPick(q[0],q[1],q.slice(2),{ko:true,ask:'들은 내용을 떠올려봐'})),sDialog(u.d,'이번에는 뜻을 보면서 들어봐'),...shuffle(L).slice(0,3).map(x=>sLearn([...x])),...shuffle(L).slice(0,2).map(x=>sPick(x[0],x[1],others(x[1],L,2),{audio:true,ask:'듣고 뜻을 골라줘'}))]}
+ if(k===1){const L=u.d.map(x=>[x[1],x[2]]).filter(x=>x[0].split(' ').length>2);st=[sDialog(u.d),...u.q.map(q=>sPick(q[0],q[1],q.slice(2),{ko:true,ask:'들은 내용을 떠올려봐',talk:u.d})),sDialog(u.d,'이번에는 뜻을 보면서 들어봐'),...shuffle(L).slice(0,3).map(x=>sLearn([...x])),...shuffle(L).slice(0,2).map(x=>sPick(x[0],x[1],others(x[1],L,2),{audio:true,ask:'듣고 뜻을 골라줘'}))]}
  if(k===2){const d=drills(ui);st=[sText(u.g.t,u.g.s),sForms(u.g),...d.map(sBuild),...(quiet()?[]:d.slice(-2).map(x=>sRecall(x.target,x.ko)))]}
  if(k===3)st=[sDialog(u.d,'한 번 듣고 시작하자'),sRole(u),...shuffle(u.p).slice(0,2).map(p=>sRecall(p[0],p[1]))];
  play(u.t,st,(r,t)=>{delete P.at;if(!isDone(u,k))P.dn=[...P.dn,key(u,k)];const d=day();d.s['l'+k]=(d.s['l'+k]||0)+1;P.from=ui;saveP();
@@ -1296,7 +1303,7 @@ function wWrong(a,w,x){const again=()=>sType(w,{once:true})(a),t=(TWIST[w.en]||[
   D('cmp',el('b',{},close?'철자를 봐':'뭐가 다를까?'),close?el('div',{},spell(x,en),T('sub','표시한 글자를 확인해봐.')):t?T('',t.why):form?T('',`낱말은 맞는데 모양이 달라. 이 문장에는 ${en} 모양 그대로 들어가야 해.`):D('pair',ko&&[el('b',{},x),el('span',{},ko)],el('b',{},en),el('span',{},w.ko)),!t&&!close&&!form&&ai()&&box)],[btn('다시 써보기',again),link('넘어가기',a.next)]);
  if(!t&&!close&&!form&&ai()){if(gkey())run();else box.replaceChildren(link('네 문장이 무슨 뜻인지 물어보기',run))}wsay(w.s)}
 const sType=(w,o={})=>a=>{const[pre,post]=cut(w),t=norm(w.en).join(' '),wide=n=>`${Math.max(3.6,n*.64+1)}em`,i=el('input',{id:'w-in',cls:'w-in',style:'width:'+wide(w.en.length),autocomplete:'off',autocapitalize:'none',autocorrect:'off',spellcheck:'false',enterkeyhint:'done',lang:'en','aria-label':'빈칸에 들어갈 영어 단어'});let hint=0;const note=D('tip');note.hidden=true;
- const mark=ok=>{if(!o.once){a.score(ok);wRate(w,ok);if(!ok)a.again(sType(w,{once:true}))}ding(ok)};
+ const mark=ok=>{if(!o.once&&!a.replay){a.score(ok);wRate(w,ok);if(!ok)a.again(sType(w,{once:true}))}ding(ok)};
  const go=()=>{const x=norm(latin(i.value)).join(' ');if(!x)return i.focus();const tw=(TWIST[w.en]||[]).find(k=>norm(k.x).join(' ')===x);
   if(x===t){mark(hint<3);return wRight(a,w,'',o.once)}
   if(tw?.ok){note.hidden=false;note.replaceChildren(el('b',{},'뜻은 통해! '),tw.why,el('br'),'오늘 배울 말은 다른 단어야. 다시 떠올려봐.');i.value='';return i.focus()}
@@ -1389,7 +1396,7 @@ async function runUpdate(){if(updating?.isConnected)return;const c=updating=D('c
 
 /* ===== start ===== */
 let away=0;CAP?.App?.addListener?.('appStateChange',({isActive})=>{if(!isActive)away=Date.now();else if(upd&&onHome())useUpdate();else if(away&&Date.now()-away>6e4)quietCheck()});
-CAP?.App?.addListener?.('backButton',()=>{const d=app.querySelector('.dim');if(d)return d.remove();const x=app.querySelector('.x[aria-label]');if(x)return x.click();if(P&&tab!=='home')return open('home');CAP.App.exitApp?.()});
+CAP?.App?.addListener?.('backButton',()=>{const d=app.querySelector('.dim');if(d)return d.remove();const pv=app.querySelector('.prev');if(pv&&pv.style.visibility!=='hidden')return pv.click();const x=app.querySelector('.x[aria-label]');if(x)return x.click();if(P&&tab!=='home')return open('home');CAP.App.exitApp?.()});
 (async()=>{let up=false;const boot=async()=>{try{META=local?ls.get('et-meta'):await read(path('meta'))}catch(e){return mount(D('scroll col',el('h2',{},'연결이 안 돼'),T('sub','인터넷을 확인해줘.'),btn('다시 하기',boot)))}const l=ls.get('et-last');arr(META?.people).some(x=>x.id===l)?enter(l):who();if(CAP){const o=ls.get('et-ota');if(o?.v===WEB_V&&o.tries)ls.set('et-ota',{...o,tries:0});setTimeout(quietCheck,1500)}};
  const slow=setTimeout(()=>{if(!up)mount(D('scroll col',el('h2',{},'연결이 늦어지고 있어'),btn('이 기기에만 저장하고 시작',()=>{up=true;local=true;boot()},'line')))},10000);await ready.store.catch(()=>{local=true});clearTimeout(slow);if(up){local=true;return}up=true;boot()})();
 }
